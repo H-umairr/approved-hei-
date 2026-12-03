@@ -7,7 +7,7 @@ Everything you need to publish **Approved Hai?** from your **organization** deve
 | App | Approved Hai? (Flutter), version `1.0.0+1` (versionName 1.0.0, versionCode 1) |
 | Package (applicationId) | `pk.approvedhai.approved_hai`. **This is permanent once you upload.** Change it now if you want something else. |
 | Target SDK | 36 (Android 16), from Flutter 3.47's `flutter.targetSdkVersion`. Play has required API 36 for new apps since 31 Aug 2026. |
-| Min SDK | 23 |
+| Min SDK | 24 (Android 7.0; Flutter 3.47 default) |
 | Developer contact | iam.umairimran@gmail.com |
 | Privacy policy URL | `https://h-umairr.github.io/approved-hei-/privacy-policy.html` (live after step 1.2.2) |
 | Category | Tools |
@@ -50,7 +50,7 @@ The screenshots show the app's real screens, rendered from the code with sample 
 | Result stamp clipped to "APPR" | Fixed: the stamp sizes itself and the rings pulse behind it. | `result_view.dart` |
 | Settings → Theme "Syste / m" wrap | Fixed: one-line labels that shrink instead of wrapping. | `settings_view.dart` |
 | Notifications | Runtime permission asked only after Billo's explanation sheet (never at launch). Android 13+ gets the system dialog, and a second chance after one "Don't allow". Android 12 and below, or a hard "no", get a friendly "open Settings" prompt. Exact alarms are optional (`SCHEDULE_EXACT_ALARM`, user-granted) and fall back to inexact. | `notification_service.dart` |
-| Target API 36, min 23, 16 KB pages | Flutter 3.47 / NDK r28 defaults. | `build.gradle.kts` |
+| Target API 36, min 24, 16 KB pages | Flutter 3.47 / NDK r28 defaults. | `build.gradle.kts` |
 
 ### 1.2 Your four one-time steps (about 10 minutes)
 
@@ -432,7 +432,7 @@ No account, no ads. Not affiliated with PTA, FBR or Pakistan Customs.
 **App**
 - [ ] GitHub secrets added and Pages turned on (1.2).
 - [ ] Release build signed with the upload key, not debug (done; CI enforces it).
-- [ ] `targetSdk` = 36, `minSdk` = 23, versionCode raised for every upload.
+- [ ] `targetSdk` = 36, `minSdk` = 24, versionCode raised for every upload.
 - [ ] Merged manifest: no `RECORD_AUDIO`, `READ_MEDIA_*`, `AD_ID`, location or `USE_EXACT_ALARM` (1.3).
 - [ ] Privacy policy link inside the app opens the hosted page (works once Pages is on).
 - [x] In-app privacy wording matches the Data safety form (done).
