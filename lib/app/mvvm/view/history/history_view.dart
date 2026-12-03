@@ -10,7 +10,7 @@ import '../../../custom_widgets/animations/app_animations.dart';
 import '../../../custom_widgets/buttons/pressable.dart';
 import '../../../custom_widgets/feedback/states.dart';
 import '../../../custom_widgets/icons3d/icon_3d.dart';
-import '../../../custom_widgets/navigation/app_navigation.dart';
+import '../../../custom_widgets/navigation/page_scaffold.dart';
 import '../../../custom_widgets/surfaces/check_tile.dart';
 import '../../model/check_record.dart';
 import '../../view_model/history/history_view_model.dart';
@@ -36,162 +36,117 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final gutter = Space.gutter(context);
     final q = ref.watch(historyViewModelProvider);
     final vm = ref.read(historyViewModelProvider.notifier);
     final list = ref.watch(filteredHistoryProvider);
     final all = ref.watch(historyStreamProvider).value ?? const [];
     final batches = {for (final b in ref.watch(batchesStreamProvider).value ?? const <Batch>[]) b.id: b};
 
-    return Scaffold(
-      backgroundColor: p.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: Space.contentMaxWidth),
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(gutter, Space.sm, gutter, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text('History', style: AppTextStyles.display.copyWith(color: p.text)),
-                        Text(
-                          all.isEmpty
-                              ? 'Har check yahan save hota hai'
-                              : '${all.length} checks · sirf aap ke phone par',
-                          style: AppTextStyles.body.copyWith(color: p.textSecondary),
-                        ),
-                        const SizedBox(height: Space.md),
-                        TextField(
-                          key: const Key('historySearch'),
-                          controller: _search,
-                          onChanged: vm.search,
-                          textInputAction: TextInputAction.search,
-                          decoration: InputDecoration(
-                            hintText: 'IMEI, model ya note se dhoondein',
-                            prefixIcon: Icon(LucideIcons.search, size: 18, color: p.textTertiary),
-                            suffixIcon: q.text.isEmpty
-                                ? null
-                                : IconButton(
-                                    tooltip: 'Saaf karein',
-                                    icon: Icon(LucideIcons.x, size: 18, color: p.textTertiary),
-                                    onPressed: () {
-                                      _search.clear();
-                                      vm.search('');
-                                    },
-                                  ),
-                            filled: true,
-                            fillColor: p.surface,
-                            border: OutlineInputBorder(
-                              borderRadius: Radii.mdAll,
-                              borderSide: BorderSide(color: p.border),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: Radii.mdAll,
-                              borderSide: BorderSide(color: p.border),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: Space.sm),
-                        SizedBox(
-                          height: 38,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            children: [
-                              for (final f in HistoryFilter.values)
-                                Padding(
-                                  padding: const EdgeInsets.only(right: Space.xs),
-                                  child: _FilterChip(
-                                    label: f.label,
-                                    selected: q.filter == f,
-                                    onTap: () => vm.filter(f),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: Space.md),
-                      ],
-                    ),
-                  ),
-                ),
-                ...list.when(
-                  loading: () => [
-                    SliverPadding(
-                      padding: EdgeInsets.symmetric(horizontal: gutter),
-                      sliver: SliverList.list(
-                        children: [
-                          for (var i = 0; i < 4; i++)
-                            const Padding(padding: EdgeInsets.only(bottom: 8), child: SkeletonCard()),
-                        ],
-                      ),
-                    ),
-                  ],
-                  error: (e, _) => [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: ErrorView(
-                        message: 'History nahi khul saki.',
-                        onRetry: () => ref.invalidate(historyStreamProvider),
-                      ),
-                    ),
-                  ],
-                  data: (records) {
-                    if (all.isEmpty) {
-                      return [
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: Padding(
-                            padding: EdgeInsets.only(bottom: navBarClearance(context)),
-                            child: EmptyView(
-                              title: 'Abhi koi check nahi',
-                              message: 'Pehla IMEI check karein — har result yahan save hoga.',
-                              actionLabel: 'Check karein',
-                              icon: LucideIcons.search,
-                              onAction: () => context.go(AppRoutes.home),
-                            ),
-                          ),
-                        ),
-                      ];
-                    }
-                    if (records.isEmpty) {
-                      return [
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: Padding(
-                            padding: EdgeInsets.only(bottom: navBarClearance(context)),
-                            child: const EmptyView(
-                              title: 'Kuch nahi mila',
-                              message: 'Doosra lafz ya filter try karein.',
-                            ),
-                          ),
-                        ),
-                      ];
-                    }
-                    final items = _group(records, batches);
-                    return [
-                      SliverPadding(
-                        padding: EdgeInsets.fromLTRB(gutter, 0, gutter, navBarClearance(context) + Space.md),
-                        sliver: SliverList.builder(
-                          itemCount: items.length,
-                          itemBuilder: (context, i) => Padding(
-                            padding: const EdgeInsets.only(bottom: Space.xs),
-                            child: items[i].reveal(context, index: i),
-                          ),
-                        ),
-                      ),
-                    ];
-                  },
-                ),
-              ],
-            ),
+    Widget state(Widget child) => SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.only(top: Space.xl),
+        child: child,
+      ),
+    );
+
+    final search = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextField(
+          key: const Key('historySearch'),
+          controller: _search,
+          onChanged: vm.search,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: 'IMEI, model ya note se dhoondein',
+            prefixIcon: Icon(LucideIcons.search, size: 18, color: p.textTertiary),
+            suffixIcon: q.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Saaf karein',
+                    icon: Icon(LucideIcons.x, size: 18, color: p.textTertiary),
+                    onPressed: () {
+                      _search.clear();
+                      vm.search('');
+                    },
+                  ).pop(context, from: 0.7),
+            filled: true,
+            fillColor: p.surface,
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 13),
           ),
         ),
-      ),
+        const SizedBox(height: Space.sm),
+        SizedBox(
+          height: 36,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            children: [
+              for (final (i, f) in HistoryFilter.values.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(right: Space.xs),
+                  child: _FilterChip(
+                    label: f.label,
+                    selected: q.filter == f,
+                    onTap: () => vm.filter(f),
+                  ).pop(context, delay: Motion.stagger * i),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final List<Widget> body = list.when(
+      loading: () => [
+        SliverList.list(
+          children: [
+            for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: 8), child: SkeletonCard()),
+          ],
+        ),
+      ],
+      error: (e, _) => [
+        state(ErrorView(message: 'History nahi khul saki.', onRetry: () => ref.invalidate(historyStreamProvider))),
+      ],
+      data: (records) {
+        if (all.isEmpty) {
+          return [
+            state(
+              EmptyView(
+                title: 'Abhi koi check nahi',
+                message: 'Pehla IMEI check karein — har result yahan save hoga.',
+                actionLabel: 'Check karein',
+                icon: LucideIcons.search,
+                onAction: () => context.go(AppRoutes.home),
+              ),
+            ),
+          ];
+        }
+        if (records.isEmpty) {
+          return [state(const EmptyView(title: 'Kuch nahi mila', message: 'Doosra lafz ya filter try karein.'))];
+        }
+        final items = _group(records, batches);
+        return [
+          SliverList.builder(
+            itemCount: items.length,
+            itemBuilder: (context, i) => Padding(
+              key: items[i].key,
+              padding: const EdgeInsets.only(bottom: Space.xs),
+              child: items[i].reveal(context, index: i.clamp(0, 10)),
+            ),
+          ),
+        ];
+      },
+    );
+
+    return AppSliverPage(
+      title: 'History',
+      subtitle: all.isEmpty ? 'Har check yahan save hota hai' : '${all.length} checks · sirf aap ke phone par',
+      showBack: false,
+      bottom: all.isEmpty ? null : search,
+      slivers: body,
     );
   }
 
@@ -205,6 +160,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
         if (seen.add(b.id)) {
           out.add(
             _BatchCard(
+              key: ValueKey('batch-${b.id}'),
               batch: b,
               records: [
                 for (final x in records)
@@ -235,7 +191,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
 }
 
 class _BatchCard extends StatelessWidget {
-  const _BatchCard({required this.batch, required this.records});
+  const _BatchCard({super.key, required this.batch, required this.records});
   final Batch batch;
   final List<CheckRecord> records;
 

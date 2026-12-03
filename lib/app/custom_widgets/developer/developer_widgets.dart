@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -9,18 +11,26 @@ import '../../config/app_text_styles.dart';
 import '../../config/app_tokens.dart';
 import '../buttons/pressable.dart';
 
-/// Deep ink backdrop with slow-drifting cobalt / mint / violet light and a
-/// faint dot grid — the "studio" feel behind the developer hero.
-class AuroraBackdrop extends StatefulWidget {
-  const AuroraBackdrop({super.key, this.child});
+/// Midnight surface with one slow-drifting lime glow and a faint dot grid —
+/// the "studio" light behind the developer hero and the credit card.
+/// [shift] moves the glow (used for scroll parallax).
+class MidnightGlow extends StatefulWidget {
+  const MidnightGlow({super.key, this.child, this.shift = 0, this.grid = true, this.intensity = 1});
   final Widget? child;
 
+  /// Extra vertical offset of the glow, in logical px.
+  final double shift;
+  final bool grid;
+
+  /// 0..1 strength of the lime light.
+  final double intensity;
+
   @override
-  State<AuroraBackdrop> createState() => _AuroraBackdropState();
+  State<MidnightGlow> createState() => _MidnightGlowState();
 }
 
-class _AuroraBackdropState extends State<AuroraBackdrop> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 16));
+class _MidnightGlowState extends State<MidnightGlow> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 18));
 
   @override
   void didChangeDependencies() {
@@ -28,7 +38,7 @@ class _AuroraBackdropState extends State<AuroraBackdrop> with SingleTickerProvid
     if (Motion.reduced(context)) {
       _c
         ..stop()
-        ..value = 0.3;
+        ..value = 0.15;
     } else if (!_c.isAnimating) {
       _c.repeat();
     }
@@ -42,20 +52,19 @@ class _AuroraBackdropState extends State<AuroraBackdrop> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(painter: _AuroraPainter(_c), child: widget.child),
+    child: CustomPaint(
+      painter: _GlowPainter(_c, shift: widget.shift, grid: widget.grid, intensity: widget.intensity),
+      child: widget.child,
+    ),
   );
 }
 
-class _AuroraPainter extends CustomPainter {
-  _AuroraPainter(this.anim) : super(repaint: anim);
+class _GlowPainter extends CustomPainter {
+  _GlowPainter(this.anim, {required this.shift, required this.grid, required this.intensity}) : super(repaint: anim);
   final Animation<double> anim;
-
-  static const _base = [Color(0xFF070D24), Color(0xFF0F1A3A)];
-  static const _blobs = [
-    (Color(0xFF2F62F5), 0.62, 0.0, 0.22, 0.30),
-    (Color(0xFF7CF0B8), 0.42, 2.1, 0.80, 0.42),
-    (Color(0xFF7B5CFF), 0.52, 4.2, 0.55, 0.85),
-  ];
+  final double shift;
+  final bool grid;
+  final double intensity;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -66,353 +75,324 @@ class _AuroraPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: _base,
+          colors: [AppColors.midnightRaised, AppColors.midnight, AppColors.midnightDeep],
+          stops: [0, 0.55, 1],
         ).createShader(rect),
     );
     final t = anim.value * 2 * math.pi;
-    final r = size.longestSide * 0.55;
-    for (final (color, alpha, phase, cx, cy) in _blobs) {
-      final c = Offset(
-        size.width * (cx + 0.12 * math.sin(t + phase)),
-        size.height * (cy + 0.10 * math.cos(t * 1.3 + phase)),
-      );
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [
-              color.withValues(alpha: alpha * 0.55),
-              color.withValues(alpha: 0),
-            ],
-          ).createShader(Rect.fromCircle(center: c, radius: r)),
-      );
-    }
-    // Dot grid, fading out toward the bottom.
-    const gap = 22.0;
+    final r = size.longestSide * 0.62;
+    final c = Offset(size.width * (0.78 + 0.08 * math.sin(t)), size.height * (0.08 + 0.06 * math.cos(t * 1.3)) + shift);
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            AppColors.lime.withValues(alpha: 0.20 * intensity),
+            AppColors.lime.withValues(alpha: 0.05 * intensity),
+            AppColors.lime.withValues(alpha: 0),
+          ],
+          stops: const [0, 0.45, 1],
+        ).createShader(Rect.fromCircle(center: c, radius: r)),
+    );
+    if (!grid) return;
+    const gap = 24.0;
     final dot = Paint();
     for (var y = gap / 2; y < size.height; y += gap) {
-      dot.color = Colors.white.withValues(alpha: 0.07 * (1 - y / size.height));
+      dot.color = Colors.white.withValues(alpha: 0.055 * (1 - y / size.height));
       for (var x = gap / 2; x < size.width; x += gap) {
-        canvas.drawCircle(Offset(x, y), 0.9, dot);
+        canvas.drawCircle(Offset(x, y), 0.8, dot);
       }
     }
   }
 
   @override
-  bool shouldRepaint(_AuroraPainter old) => false;
+  bool shouldRepaint(_GlowPainter old) =>
+      old.shift != shift || old.grid != grid || old.intensity != intensity || old.anim != anim;
 }
 
-/// Glossy monogram sphere with a slowly turning light ring around it.
-class MonogramOrb extends StatefulWidget {
-  const MonogramOrb({super.key, this.size = 120, this.initials = AppDeveloper.initials, this.ring = true});
-  final double size;
-  final String initials;
-  final bool ring;
-
-  @override
-  State<MonogramOrb> createState() => _MonogramOrbState();
-}
-
-class _MonogramOrbState extends State<MonogramOrb> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 6));
+/// Plays a 0→1 "draw-in" once, after [delay]. Already drawn under reduce
+/// motion or when [animate] is false.
+mixin _DrawIn<T extends StatefulWidget> on State<T>, SingleTickerProviderStateMixin<T> {
+  late final AnimationController draw = AnimationController(vsync: this, duration: drawDuration);
+  Duration get drawDuration;
+  Duration get drawDelay;
+  bool get drawAnimated;
+  bool _queued = false;
+  Timer? _timer;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (widget.ring && !Motion.reduced(context)) {
-      if (!_c.isAnimating) _c.repeat();
-    } else {
-      _c.stop();
+    if (!drawAnimated || Motion.reduced(context)) {
+      _timer?.cancel();
+      draw.value = 1;
+    } else if (!_queued) {
+      _queued = true;
+      _timer = Timer(drawDelay, draw.forward);
     }
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _timer?.cancel();
+    draw.dispose();
     super.dispose();
   }
+}
+
+/// The "UH" monogram: a midnight squircle whose lime ring draws itself in
+/// around the initials.
+class Monogram extends StatefulWidget {
+  const Monogram({super.key, this.size = 88, this.animate = true, this.delay = const Duration(milliseconds: 150)});
+  final double size;
+  final bool animate;
+  final Duration delay;
+
+  @override
+  State<Monogram> createState() => _MonogramState();
+}
+
+class _MonogramState extends State<Monogram> with SingleTickerProviderStateMixin, _DrawIn<Monogram> {
+  @override
+  Duration get drawDuration => const Duration(milliseconds: 1100);
+  @override
+  Duration get drawDelay => widget.delay;
+  @override
+  bool get drawAnimated => widget.animate;
 
   @override
   Widget build(BuildContext context) {
     final s = widget.size;
-    final sphere = Container(
-      width: s,
-      height: s,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const RadialGradient(
-          center: Alignment(-0.35, -0.45),
-          radius: 1.05,
-          colors: [Color(0xFF7FA2FF), Color(0xFF2F62F5), Color(0xFF1534A4), Color(0xFF0B1F6B)],
-          stops: [0, 0.38, 0.78, 1],
+    final r = BorderRadius.circular(s * 0.3);
+    return Semantics(
+      label: AppDeveloper.name,
+      image: true,
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: s,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: r,
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF2C2C33), AppColors.midnight],
+            ),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: s * 0.3, offset: Offset(0, s * 0.08)),
+              BoxShadow(color: AppColors.lime.withValues(alpha: 0.12), blurRadius: s * 0.5),
+            ],
+          ),
+          child: AnimatedBuilder(
+            animation: draw,
+            builder: (_, _) {
+              final t = Motion.emphasized.transform(draw.value);
+              return CustomPaint(
+                painter: _MonogramRingPainter(t, radius: s * 0.3, stroke: math.max(1.4, s * 0.024)),
+                child: Center(
+                  child: Opacity(
+                    opacity: Curves.easeOut.transform((draw.value * 1.6).clamp(0.0, 1.0)),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          const TextSpan(text: AppDeveloper.initials),
+                          TextSpan(
+                            text: '.',
+                            style: TextStyle(color: AppColors.lime.withValues(alpha: t)),
+                          ),
+                        ],
+                      ),
+                      textScaler: TextScaler.noScaling,
+                      style: AppTextStyles.wordmark(s * 0.34).copyWith(color: Colors.white, height: 1),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
         ),
-        boxShadow: [
-          BoxShadow(color: AppColors.cobalt.withValues(alpha: 0.55), blurRadius: s * 0.35, offset: Offset(0, s * 0.12)),
-        ],
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Specular highlight.
-          Positioned(
-            top: s * 0.1,
-            left: s * 0.2,
-            child: Container(
-              width: s * 0.42,
-              height: s * 0.24,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.elliptical(s * 0.21, s * 0.12)),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.white.withValues(alpha: 0.55), Colors.white.withValues(alpha: 0)],
-                ),
-              ),
-            ),
-          ),
-          Text(
-            widget.initials,
-            style: AppTextStyles.wordmark(s * 0.34).copyWith(
-              color: Colors.white,
-              shadows: [
-                Shadow(
-                  color: const Color(0xFF0B1F6B).withValues(alpha: 0.6),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-    if (!widget.ring) return sphere;
-    final ringSize = s * 1.22;
-    return SizedBox.square(
-      dimension: ringSize,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          RotationTransition(
-            turns: _c,
-            child: CustomPaint(
-              size: Size.square(ringSize),
-              painter: _RingPainter(stroke: s * 0.025),
-            ),
-          ),
-          sphere,
-        ],
       ),
     );
   }
 }
 
-class _RingPainter extends CustomPainter {
-  _RingPainter({required this.stroke});
+class _MonogramRingPainter extends CustomPainter {
+  _MonogramRingPainter(this.t, {required this.radius, required this.stroke});
+  final double t;
+  final double radius;
   final double stroke;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).deflate(stroke);
-    canvas.drawArc(
-      rect,
-      0,
-      2 * math.pi,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..strokeCap = StrokeCap.round
-        ..shader = SweepGradient(
-          colors: [
-            AppColors.mint.withValues(alpha: 0),
-            AppColors.mint,
-            const Color(0xFF7FA2FF),
-            const Color(0xFF7B5CFF).withValues(alpha: 0),
-          ],
-          stops: const [0, 0.35, 0.6, 1],
-        ).createShader(rect),
-    );
+    if (t <= 0) return;
+    final inset = stroke * 2.2;
+    final rr = RRect.fromRectAndRadius((Offset.zero & size).deflate(inset), Radius.circular(radius - inset));
+    final path = Path()..addRRect(rr);
+    final metric = path.computeMetrics().first;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..color = AppColors.lime.withValues(alpha: 0.9);
+    canvas.drawPath(metric.extractPath(0, metric.length * t), paint);
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.stroke != stroke;
+  bool shouldRepaint(_MonogramRingPainter old) => old.t != t || old.stroke != stroke;
 }
 
-/// Text with a slow light sweep across it (white → mint → white).
-class ShimmerText extends StatefulWidget {
-  const ShimmerText(this.text, {super.key, required this.style, this.textAlign = TextAlign.center});
-  final String text;
-  final TextStyle style;
-  final TextAlign textAlign;
+/// A hand-drawn lime underline that writes itself in under the name.
+class SignatureStroke extends StatefulWidget {
+  const SignatureStroke({
+    super.key,
+    this.width = 220,
+    this.animate = true,
+    this.delay = const Duration(milliseconds: 520),
+  });
+  final double width;
+  final bool animate;
+  final Duration delay;
 
   @override
-  State<ShimmerText> createState() => _ShimmerTextState();
+  State<SignatureStroke> createState() => _SignatureStrokeState();
 }
 
-class _ShimmerTextState extends State<ShimmerText> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200));
+class _SignatureStrokeState extends State<SignatureStroke>
+    with SingleTickerProviderStateMixin, _DrawIn<SignatureStroke> {
+  @override
+  Duration get drawDuration => const Duration(milliseconds: 1000);
+  @override
+  Duration get drawDelay => widget.delay;
+  @override
+  bool get drawAnimated => widget.animate;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    Motion.reduced(context) ? _c.stop() : _c.repeat();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Text(
-      widget.text,
-      style: widget.style.copyWith(color: Colors.white),
-      textAlign: widget.textAlign,
-    );
-    if (Motion.reduced(context)) return text;
-    return AnimatedBuilder(
-      animation: _c,
-      child: text,
-      builder: (_, child) => ShaderMask(
-        blendMode: BlendMode.srcIn,
-        shaderCallback: (bounds) => LinearGradient(
-          colors: const [Colors.white, Colors.white, AppColors.mint, Color(0xFFBFD3FF), Colors.white, Colors.white],
-          stops: const [0, 0.35, 0.48, 0.56, 0.68, 1],
-          transform: _Slide(-1.2 + _c.value * 2.4),
-        ).createShader(bounds),
-        child: child,
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: AnimatedBuilder(
+      animation: draw,
+      builder: (_, _) => CustomPaint(
+        size: Size(widget.width, widget.width * 0.11),
+        painter: _SignaturePainter(Curves.easeInOutCubic.transform(draw.value)),
       ),
-    );
-  }
+    ),
+  );
 }
 
-class _Slide extends GradientTransform {
-  const _Slide(this.dx);
-  final double dx;
+class _SignaturePainter extends CustomPainter {
+  _SignaturePainter(this.t);
+  final double t;
+
   @override
-  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) => Matrix4.translationValues(bounds.width * dx, 0, 0);
+  void paint(Canvas canvas, Size size) {
+    if (t <= 0) return;
+    final w = size.width;
+    final h = size.height;
+    // One confident swoosh with a small return flick at the end.
+    final path = Path()
+      ..moveTo(w * 0.02, h * 0.70)
+      ..cubicTo(w * 0.22, h * 0.30, w * 0.50, h * 0.95, w * 0.74, h * 0.48)
+      ..cubicTo(w * 0.84, h * 0.28, w * 0.93, h * 0.22, w * 0.98, h * 0.34)
+      ..cubicTo(w * 0.94, h * 0.46, w * 0.88, h * 0.58, w * 0.83, h * 0.66);
+    final metrics = path.computeMetrics().toList();
+    final total = metrics.fold<double>(0, (a, m) => a + m.length);
+    var left = total * t;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(2, h * 0.16)
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = AppColors.lime;
+    for (final PathMetric m in metrics) {
+      if (left <= 0) break;
+      canvas.drawPath(m.extractPath(0, math.min(left, m.length)), paint);
+      left -= m.length;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SignaturePainter old) => old.t != t;
 }
 
-/// Where a contact tile leads.
-enum DevLink { linkedin, instagram, whatsapp, email }
+/// Where a contact leads.
+enum DevLink {
+  whatsapp('WhatsApp', AppDeveloper.phoneDisplay),
+  email('Email', AppDeveloper.email),
+  linkedin('LinkedIn', 'in/${AppDeveloper.linkedinHandle}'),
+  instagram('Instagram', '@${AppDeveloper.instagramHandle}');
 
-/// A small glossy brand mark for a contact tile (drawn, not a copied logo file).
-class BrandBadge extends StatelessWidget {
-  const BrandBadge(this.link, {super.key, this.size = 44});
+  const DevLink(this.title, this.handle);
+  final String title;
+  final String handle;
+
+  String get url => switch (this) {
+    DevLink.whatsapp => AppDeveloper.whatsappUrl,
+    DevLink.email => AppDeveloper.emailUrl,
+    DevLink.linkedin => AppDeveloper.linkedinUrl,
+    DevLink.instagram => AppDeveloper.instagramUrl,
+  };
+
+  /// What a long-press copies.
+  String get copyText => switch (this) {
+    DevLink.whatsapp => AppDeveloper.phoneDisplay,
+    DevLink.email => AppDeveloper.email,
+    DevLink.linkedin => AppDeveloper.linkedinUrl,
+    DevLink.instagram => AppDeveloper.instagramUrl,
+  };
+}
+
+/// A monochrome glyph for a contact (drawn, not a copied logo file).
+class DevGlyph extends StatelessWidget {
+  const DevGlyph(this.link, {super.key, this.size = 22, this.color = Colors.white});
   final DevLink link;
   final double size;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final s = size;
-    final r = BorderRadius.circular(s * 0.3);
-    final (Gradient g, Color glow) = switch (link) {
-      DevLink.linkedin => (
-        const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF2F8BE6), Color(0xFF0A66C2)],
-        ),
-        const Color(0xFF0A66C2),
-      ),
-      DevLink.instagram => (
-        const LinearGradient(
-          begin: Alignment.bottomLeft,
-          end: Alignment.topRight,
-          colors: [Color(0xFFFEDA75), Color(0xFFFA7E1E), Color(0xFFD62976), Color(0xFF962FBF), Color(0xFF4F5BD5)],
-        ),
-        const Color(0xFFD62976),
-      ),
-      DevLink.whatsapp => (
-        const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF5BE584), Color(0xFF1DA851)],
-        ),
-        const Color(0xFF25D366),
-      ),
-      DevLink.email => (
-        const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF5B86FF), Color(0xFF1638A8)],
-        ),
-        AppColors.cobalt,
-      ),
-    };
-    final Widget mark = switch (link) {
-      DevLink.linkedin => Text('in', style: AppTextStyles.wordmark(s * 0.46).copyWith(color: Colors.white, height: 1)),
-      DevLink.instagram => Container(
-        width: s * 0.56,
-        height: s * 0.56,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(s * 0.17),
-          border: Border.all(color: Colors.white, width: s * 0.06),
-        ),
-        child: Stack(
-          children: [
-            Center(
-              child: Container(
-                width: s * 0.22,
-                height: s * 0.22,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: s * 0.055),
-                ),
-              ),
-            ),
-            Positioned(
-              top: s * 0.05,
-              right: s * 0.05,
-              child: Container(
-                width: s * 0.07,
-                height: s * 0.07,
-                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-              ),
-            ),
-          ],
-        ),
-      ),
-      DevLink.whatsapp => Icon(LucideIcons.messageCircle, color: Colors.white, size: s * 0.52),
-      DevLink.email => Icon(LucideIcons.mail, color: Colors.white, size: s * 0.48),
-    };
-    return Container(
-      width: s,
-      height: s,
-      decoration: BoxDecoration(
-        borderRadius: r,
-        gradient: g,
-        boxShadow: [BoxShadow(color: glow.withValues(alpha: 0.38), blurRadius: s * 0.32, offset: Offset(0, s * 0.12))],
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Top gloss.
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: r,
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.center,
-                  colors: [Colors.white.withValues(alpha: 0.28), Colors.white.withValues(alpha: 0)],
-                ),
-              ),
-            ),
+    return SizedBox.square(
+      dimension: s,
+      child: Center(
+        child: switch (link) {
+          DevLink.linkedin => Text(
+            'in',
+            textScaler: TextScaler.noScaling,
+            style: AppTextStyles.wordmark(s * 0.82).copyWith(color: color, height: 1, letterSpacing: -0.5),
           ),
-          mark,
-        ],
+          DevLink.instagram => CustomPaint(size: Size.square(s * 0.86), painter: _InstaGlyph(color)),
+          DevLink.whatsapp => Icon(LucideIcons.messageCircle, color: color, size: s * 0.92),
+          DevLink.email => Icon(LucideIcons.mail, color: color, size: s * 0.92),
+        },
       ),
     );
   }
 }
 
-/// Compact "Designed & developed by Umair Hashmi" card for the bottom of
-/// About and Settings. Opens the developer screen.
+class _InstaGlyph extends CustomPainter {
+  const _InstaGlyph(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide;
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.09
+      ..color = color;
+    final box = (Offset.zero & size).deflate(s * 0.06);
+    canvas.drawRRect(RRect.fromRectAndRadius(box, Radius.circular(s * 0.28)), stroke);
+    canvas.drawCircle(size.center(Offset.zero), s * 0.2, stroke);
+    canvas.drawCircle(Offset(s * 0.74, s * 0.26), s * 0.055, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_InstaGlyph old) => old.color != color;
+}
+
+/// Compact "Designed & developed by Umair Hashmi" card for About and
+/// Settings. Opens the developer screen.
 class DeveloperCreditCard extends StatelessWidget {
   const DeveloperCreditCard({super.key, required this.onTap});
   final VoidCallback onTap;
@@ -420,48 +400,77 @@ class DeveloperCreditCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final r = BorderRadius.circular(Radii.xl);
     return Pressable(
       onTap: onTap,
-      semanticLabel: 'Developer: ${AppDeveloper.name}',
-      borderRadius: Radii.lgAll,
-      child: ClipRRect(
-        borderRadius: Radii.lgAll,
-        child: AuroraBackdrop(
-          child: Container(
-            padding: const EdgeInsets.all(Space.md),
-            decoration: BoxDecoration(
-              borderRadius: Radii.lgAll,
-              border: Border.all(color: Colors.white.withValues(alpha: p.isDark ? 0.12 : 0.06)),
+      semanticLabel: '${AppDeveloper.credit} ${AppDeveloper.name}. Developer ka page kholein',
+      borderRadius: r,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: r,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.midnight.withValues(alpha: p.isDark ? 0.5 : 0.22),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
             ),
-            child: Row(
-              children: [
-                const MonogramOrb(size: 46),
-                const SizedBox(width: Space.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('DESIGNED & DEVELOPED BY', style: AppTextStyles.micro.copyWith(color: AppColors.mint)),
-                      const SizedBox(height: 2),
-                      ShimmerText(
-                        AppDeveloper.name,
-                        textAlign: TextAlign.start,
-                        style: AppTextStyles.headline.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                      Text(
-                        'Contact, kaam aur aur apps',
-                        style: AppTextStyles.caption.copyWith(color: Colors.white.withValues(alpha: 0.65)),
-                      ),
-                    ],
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: r,
+          child: MidnightGlow(
+            grid: false,
+            intensity: 0.8,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.md),
+              decoration: BoxDecoration(
+                borderRadius: r,
+                border: Border.all(color: Colors.white.withValues(alpha: p.isDark ? 0.1 : 0.04)),
+              ),
+              child: Row(
+                children: [
+                  const Monogram(size: 52, animate: false),
+                  const SizedBox(width: Space.sm + 2),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppDeveloper.credit.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.micro.copyWith(color: AppColors.lime, letterSpacing: 1.1),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          AppDeveloper.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.wordmark(21).copyWith(color: Colors.white),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Apps, design aur contact',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.caption.copyWith(color: AppColors.midnightHint),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), shape: BoxShape.circle),
-                  child: const Icon(LucideIcons.arrowUpRight, color: Colors.white, size: 18),
-                ),
-              ],
+                  const SizedBox(width: Space.xs),
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: AppColors.lime,
+                      shape: BoxShape.circle,
+                      boxShadow: [BoxShadow(color: AppColors.lime.withValues(alpha: 0.35), blurRadius: 14)],
+                    ),
+                    child: const Icon(LucideIcons.arrowUpRight, color: AppColors.midnight, size: 19),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -30,6 +30,11 @@ class ResultUi {
 }
 
 /// Actions on one result: PTA check through DIRBS, re-check duty, notes.
+///
+/// PTA flow: [checkPta] opens the DIRBS sheet through [dirbsBridgeProvider],
+/// waits for the answer the sheet read off PTA's page, saves it (message
+/// verbatim + status from message and icon) and bumps [ResultUi.stampTick]
+/// so the result screen, which watches the record, drops the stamp again.
 class ResultViewModel extends Notifier<ResultUi> {
   ResultViewModel(this.id);
   final int id;
@@ -46,10 +51,17 @@ class ResultViewModel extends Notifier<ResultUi> {
     if (!ref.mounted) return;
     switch (res) {
       case Ok(:final value):
-        final rec = await _repo.setPta(id, value);
+        // The sheet sends message + icon; fakes and SMS replies send plain text.
+        final answer = DirbsAnswer.decode(value);
+        if (answer.message.isEmpty) {
+          state = state.copyWith(ptaBusy: false, ptaFailure: const Failure.captchaCancelled());
+          const Failure.captchaCancelled().message.showWarning();
+          return;
+        }
+        final rec = await _repo.setPta(id, answer.message, icon: answer.icon);
         if (!ref.mounted) return;
         state = state.copyWith(ptaBusy: false, stampTick: state.stampTick + 1);
-        final s = rec?.ptaStatus ?? PtaStatus.unknown;
+        final s = rec?.ptaStatus ?? answer.status;
         if (s == PtaStatus.approved) {
           HapticService.success();
         } else if (s.isBad) {

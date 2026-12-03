@@ -44,6 +44,23 @@ class FakeScanSource implements ImeiScanSource {
   @override
   Future<bool> toggleTorch() async => _torch = !_torch;
 
+  /// Tap-to-focus points received, and whether the fake "supports" focus.
+  final focusPoints = <Offset>[];
+  bool focusSupported = true;
+  double _zoom = 0;
+
+  @override
+  Future<bool> focusAt(Offset point, Size view) async {
+    focusPoints.add(point);
+    return focusSupported;
+  }
+
+  @override
+  double get zoom => _zoom;
+
+  @override
+  Future<double> setZoom(double zoom) async => _zoom = zoom.clamp(0.0, 1.0);
+
   @override
   Future<void> dispose() async {
     disposed = true;

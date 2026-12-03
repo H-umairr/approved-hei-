@@ -6,7 +6,11 @@ import '../../config/app_text_styles.dart';
 import '../../config/app_tokens.dart';
 import 'pressable.dart';
 
-enum ButtonTone { cobalt, ink, light, mint }
+/// Button fills. [primary] is the lime brand button (midnight label);
+/// [ink] the strong midnight (lime in dark mode) one; [light] a white button
+/// for midnight surfaces; [mint] is the legacy name for a flat lime button on
+/// midnight surfaces (same colours as [primary], no glow).
+enum ButtonTone { primary, ink, light, mint }
 
 /// Big friendly button. `loading` swaps the label for a spinner and blocks taps.
 class PrimaryButton extends StatelessWidget {
@@ -16,7 +20,7 @@ class PrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.loading = false,
-    this.tone = ButtonTone.cobalt,
+    this.tone = ButtonTone.primary,
     this.expand = true,
     this.height = 54,
   });
@@ -33,10 +37,10 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final (bg, fg) = switch (tone) {
-      ButtonTone.cobalt => (p.primary, p.onPrimary),
+      ButtonTone.primary => (p.primary, p.onPrimary),
       ButtonTone.ink => (p.inverse, p.onInverse),
-      ButtonTone.light => (AppColors.white, AppColors.cobalt),
-      ButtonTone.mint => (AppColors.mint, AppColors.ink),
+      ButtonTone.light => (AppColors.white, AppColors.midnight),
+      ButtonTone.mint => (AppColors.lime, AppColors.midnight),
     };
     final disabled = onPressed == null && !loading;
     final child = AnimatedSwitcher(
@@ -73,8 +77,14 @@ class PrimaryButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(Radii.lg),
-            boxShadow: tone == ButtonTone.cobalt && !disabled
-                ? [BoxShadow(color: p.primary.withValues(alpha: 0.32), blurRadius: 16, offset: const Offset(0, 6))]
+            boxShadow: tone == ButtonTone.primary && !disabled
+                ? [
+                    BoxShadow(
+                      color: p.primaryDeep.withValues(alpha: p.isDark ? 0.22 : 0.4),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
                 : null,
           ),
           child: child,

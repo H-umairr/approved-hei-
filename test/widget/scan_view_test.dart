@@ -3,6 +3,7 @@ import 'package:approved_hai/app/config/app_routes.dart';
 import 'package:approved_hai/app/config/app_theme.dart';
 import 'package:approved_hai/app/mvvm/model/imei.dart';
 import 'package:approved_hai/app/mvvm/view/scan/scan_view.dart';
+import 'package:approved_hai/app/mvvm/view/scan/scan_widgets.dart';
 import 'package:approved_hai/app/services/haptic_service.dart';
 import 'package:approved_hai/app/services/imei_scan_source.dart';
 import 'package:approved_hai/app/services/prefs_service.dart';
@@ -114,6 +115,22 @@ void main() {
     expect(results, [
       [a],
     ]);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('tapping the preview focuses there and shows the focus ring', (tester) async {
+    final fake = FakeScanSourceFactory();
+    await open(tester, fake);
+    await settle(tester);
+    final gestures = find.byKey(const ValueKey('scan-gestures'));
+    expect(gestures, findsOneWidget);
+    final box = tester.getRect(gestures);
+    // Left of the guide's hint text, mid-screen.
+    await tester.tapAt(Offset(box.left + 12, box.center.dy));
+    await settle(tester);
+    expect(fake.last!.focusPoints, hasLength(1));
+    expect(find.byType(FocusRing), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

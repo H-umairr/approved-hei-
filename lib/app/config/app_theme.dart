@@ -6,8 +6,10 @@ import 'app_colors.dart';
 import 'app_text_styles.dart';
 import 'app_tokens.dart';
 
-/// ThemeData for light and dark, built from [AppPalette]. Apple-like: no ink
-/// splashes, Cupertino page transitions on both platforms, soft surfaces.
+/// ThemeData for light and dark, built from [AppPalette] ("Midnight + lime").
+/// Apple-like: no ink splashes, Cupertino page transitions on both platforms,
+/// soft surfaces. Lime is a fill only; anything drawn as a thin line or text
+/// on a light surface (cursor, focus ring, spinners) uses [AppPalette.primaryText].
 abstract final class AppTheme {
   static ThemeData light() => _build(AppPalette.light);
   static ThemeData dark() => _build(AppPalette.dark);
@@ -15,10 +17,13 @@ abstract final class AppTheme {
   static ThemeData _build(AppPalette p) {
     final scheme = ColorScheme(
       brightness: p.brightness,
-      primary: p.primary,
-      onPrimary: p.onPrimary,
-      secondary: p.accent,
-      onSecondary: AppColors.ink,
+      // Material widgets use `primary` for text and outlines on light
+      // surfaces, so it maps to the readable brand ink (midnight / lime);
+      // the lime fill lives in `secondary`.
+      primary: p.inverse,
+      onPrimary: p.onInverse,
+      secondary: p.primary,
+      onSecondary: p.onPrimary,
       error: p.blocked.solid,
       onError: AppColors.white,
       surface: p.surface,
@@ -101,13 +106,13 @@ abstract final class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: Radii.mdAll,
-          borderSide: BorderSide(color: p.primary, width: 1.6),
+          borderSide: BorderSide(color: p.primaryText, width: 1.6),
         ),
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: p.primary,
-        selectionColor: p.primary.withValues(alpha: 0.24),
-        selectionHandleColor: p.primary,
+        cursorColor: p.primaryText,
+        selectionColor: p.primary.withValues(alpha: p.isDark ? 0.32 : 0.55),
+        selectionHandleColor: p.primaryText,
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.all(AppColors.white),
@@ -117,14 +122,14 @@ abstract final class AppTheme {
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       sliderTheme: SliderThemeData(
-        activeTrackColor: p.primary,
+        activeTrackColor: p.inverse,
         inactiveTrackColor: p.fill,
         thumbColor: AppColors.white,
-        overlayColor: p.primary.withValues(alpha: 0.12),
+        overlayColor: p.primary.withValues(alpha: 0.2),
         trackHeight: 6,
       ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.primary),
-      cupertinoOverrideTheme: CupertinoThemeData(primaryColor: p.primary, brightness: p.brightness),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.primaryText),
+      cupertinoOverrideTheme: CupertinoThemeData(primaryColor: p.primaryText, brightness: p.brightness),
     );
   }
 }

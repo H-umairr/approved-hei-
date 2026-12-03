@@ -75,69 +75,81 @@ class _ShareViewState extends ConsumerState<ShareView> {
     return PageScaffold(
       title: 'Share card',
       backIcon: LucideIcons.x,
-      body: async.when(
-        loading: () => const LoadingView(),
-        error: (_, _) => const ErrorView(message: 'Check nahi mila.'),
-        data: (r) {
-          if (r == null) return const EmptyView(title: 'Check nahi mila', message: 'Shayad history se delete ho gaya.');
-          return Column(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
-                  child: Center(
-                    child: FittedBox(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(24),
-                          boxShadow: const [BoxShadow(color: Color(0x331D4ED8), blurRadius: 30, offset: Offset(0, 12))],
+      body: AnimatedSwitcher(
+        duration: Motion.base,
+        child: async.when(
+          loading: () => const LoadingView(key: ValueKey('loading')),
+          error: (_, _) => const ErrorView(key: ValueKey('error'), message: 'Check nahi mila.'),
+          data: (r) {
+            if (r == null) {
+              return const EmptyView(
+                key: ValueKey('empty'),
+                title: 'Check nahi mila',
+                message: 'Shayad history se delete ho gaya.',
+              );
+            }
+            return Column(
+              key: const ValueKey('card'),
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
+                    child: Center(
+                      child: FittedBox(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(24),
+                            boxShadow: const [
+                              BoxShadow(color: Color(0x2E111114), blurRadius: 32, offset: Offset(0, 14)),
+                            ],
+                          ),
+                          child: RepaintBoundary(
+                            key: _cardKey,
+                            child: ShareCard(record: r, shopName: shop),
+                          ),
                         ),
-                        child: RepaintBoundary(
-                          key: _cardKey,
-                          child: ShareCard(record: r, shopName: shop),
-                        ),
-                      ),
-                    ).pop(context, from: 0.9),
+                      ).pop(context, from: 0.9),
+                    ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  Space.lg,
-                  Space.xs,
-                  Space.lg,
-                  MediaQuery.paddingOf(context).bottom + Space.md,
-                ),
-                child: Builder(
-                  builder: (context) => Column(
-                    children: [
-                      PrimaryButton(
-                        key: const Key('shareWhatsapp'),
-                        label: 'WhatsApp par bhejein',
-                        icon: LucideIcons.send,
-                        tone: ButtonTone.mint,
-                        loading: _busy,
-                        onPressed: () => _share(r, withCaption: true, origin: _originOf(context)),
-                      ),
-                      const SizedBox(height: Space.xs),
-                      GhostButton(
-                        key: const Key('shareSave'),
-                        label: 'Image save karein',
-                        icon: LucideIcons.download,
-                        onPressed: _busy ? null : () => _share(r, withCaption: false, origin: _originOf(context)),
-                      ),
-                      const SizedBox(height: Space.xxs),
-                      Text(
-                        'Poora IMEI card par nahi aata.',
-                        style: AppTextStyles.caption.copyWith(color: context.palette.textTertiary),
-                      ),
-                    ],
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    Space.lg,
+                    Space.xs,
+                    Space.lg,
+                    MediaQuery.paddingOf(context).bottom + Space.md,
+                  ),
+                  child: Builder(
+                    builder: (context) => Column(
+                      children: [
+                        PrimaryButton(
+                          key: const Key('shareWhatsapp'),
+                          label: 'WhatsApp par bhejein',
+                          icon: LucideIcons.send,
+                          tone: ButtonTone.primary,
+                          loading: _busy,
+                          onPressed: () => _share(r, withCaption: true, origin: _originOf(context)),
+                        ),
+                        const SizedBox(height: Space.xs),
+                        GhostButton(
+                          key: const Key('shareSave'),
+                          label: 'Image save karein',
+                          icon: LucideIcons.download,
+                          onPressed: _busy ? null : () => _share(r, withCaption: false, origin: _originOf(context)),
+                        ),
+                        const SizedBox(height: Space.xxs),
+                        Text(
+                          'Poora IMEI card par nahi aata.',
+                          style: AppTextStyles.caption.copyWith(color: context.palette.textTertiary),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -155,7 +167,7 @@ class ShareCard extends StatelessWidget {
     const p = AppPalette.light;
     final status = record.ptaStatus;
     final tone = ptaTone(p, status);
-    final heroColor = status == null || status == PtaStatus.unknown ? AppColors.cobalt : tone.solid;
+    final heroColor = status == null || status == PtaStatus.unknown ? AppColors.midnight : tone.solid;
     final when = DateFormat('d MMM y, h:mm a').format(record.ptaCheckedAt ?? record.updatedAt);
     final total = record.totalPkr;
 
@@ -181,7 +193,7 @@ class ShareCard extends StatelessWidget {
                       end: Alignment.bottomRight,
                       colors: [
                         Color.lerp(heroColor, AppColors.white, 0.12)!,
-                        Color.lerp(heroColor, AppColors.ink, 0.25)!,
+                        Color.lerp(heroColor, AppColors.midnight, 0.25)!,
                       ],
                     ),
                   ),
@@ -260,7 +272,7 @@ class ShareCard extends StatelessWidget {
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                  color: p.surfaceMuted,
+                  color: AppColors.midnight,
                   child: Row(
                     children: [
                       Text.rich(
@@ -269,11 +281,11 @@ class ShareCard extends StatelessWidget {
                             TextSpan(text: AppStrings.appNameBare),
                             TextSpan(
                               text: '?',
-                              style: TextStyle(color: AppColors.cobalt),
+                              style: TextStyle(color: AppColors.lime),
                             ),
                           ],
                         ),
-                        style: AppTextStyles.wordmark(16).copyWith(color: p.text),
+                        style: AppTextStyles.wordmark(16).copyWith(color: AppColors.white),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -281,7 +293,11 @@ class ShareCard extends StatelessWidget {
                           'Source: DIRBS · WeBOC. ${AppStrings.disclaimerShort}',
                           maxLines: 2,
                           textAlign: TextAlign.right,
-                          style: AppTextStyles.micro.copyWith(color: p.textTertiary, fontSize: 8.5, letterSpacing: 0),
+                          style: AppTextStyles.micro.copyWith(
+                            color: AppColors.midnightHint,
+                            fontSize: 8.5,
+                            letterSpacing: 0,
+                          ),
                         ),
                       ),
                     ],

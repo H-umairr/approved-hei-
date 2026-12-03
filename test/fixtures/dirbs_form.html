@@ -1,0 +1,568 @@
+<!-- Saved from https://dirbs.pta.gov.pk/ on 2026-12-03 (GET, before submit). CSRF token scrubbed. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="DIRBS" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- CSRF Token -->
+    <meta name="csrf-token" content="TEST_CSRF_TOKEN">
+    <title>
+        DVS |    Device Verification System
+    </title>
+
+    <script>
+        window.App ={"csrfToken":"TEST_CSRF_TOKEN"}
+    </script>
+    
+    <link rel="shortcut icon" type="image/png" href="https://dirbs.pta.gov.pk/img/pta-logo-tab.png">
+    <!-- Web Fonts  -->
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800%7CShadows+Into+Light" rel="stylesheet" type="text/css">
+    <!-- Styles -->
+
+    <!-- Vendor CSS -->
+
+    <link rel="stylesheet" href="https://dirbs.pta.gov.pk/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://dirbs.pta.gov.pk/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://dirbs.pta.gov.pk/css/animate.min.css">
+    <link rel="stylesheet" href="https://dirbs.pta.gov.pk/css/foundation.css">
+    <link rel="stylesheet" href="https://dirbs.pta.gov.pk/css/theme.css">
+    <link rel="stylesheet" href="https://dirbs.pta.gov.pk/css/theme-elements.css">
+    <link rel="stylesheet" href="https://dirbs.pta.gov.pk/css/skins/default.css">
+    <link rel="stylesheet" href="https://dirbs.pta.gov.pk/css/custom.css">
+    <link rel="stylesheet" href="https://dirbs.pta.gov.pk/css/custom-accessible.css">
+
+    <!-- Head Libs -->
+    <script type="text/javascript" src="https://dirbs.pta.gov.pk/js/libs/modernizr.min.js"></script>
+    <script src='https://www.google.com/recaptcha/api.js'></script>
+
+    <!--[if IE 9]>
+    <link media="all" type="text/css" rel="stylesheet" href="https://www.pta.gov.pk/themes/pta/css/ie/ie-nine-style.css">
+    <![endif]-->
+
+    <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+    <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-118987399-1"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-118987399-1');
+</script></head>
+
+<body>
+<!--[if IE 9]>
+<div class="container-fluid ie-cls-9">
+    <div class="row">
+        <div class="col-md-12 text-center bg-danger">
+            <p class="">Your browser does not support some functions and accessibility options. It is recommended to upgrade your browser for better user experience.</p>
+        </div>
+    </div>
+</div>
+<![endif]-->
+<!--[if lt IE 9]>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12 text-center bg-danger">
+            <h1 class="">Your browser does not support features of this website. Please upgrade your browser to latest version.</h1>
+        </div>
+    </div>
+</div>
+<![endif]-->
+<div class="body">
+    <!-- begin page loader -->
+<div class="page-loader-wrapper">
+    <div class="loader">
+        <div class="preloader">
+            <div class="spinner-layer pl-green">
+                <div class="circle-clipper left">
+                    <div class="circle"></div>
+                </div>
+                <div class="circle-clipper right">
+                    <div class="circle"></div>
+                </div>
+            </div>
+        </div>
+        <p>Please wait...</p>
+    </div>
+</div><!-- end page loader -->
+    
+    <div role="main" class="main">
+<style>
+    @import url('https://fonts.googleapis.com/css?family=Montserrat');
+
+    .onoffswitch3
+    {
+        position: relative;
+        -webkit-user-select:none; -moz-user-select:none; -ms-user-select: none;
+    }
+
+    .onoffswitch3-checkbox {
+        display: none;
+    }
+
+    .onoffswitch3-label {
+        display: block; overflow: hidden; cursor: pointer;
+        border: 0px solid #999999; border-radius: 0px;
+    }
+
+    .onoffswitch3-inner {
+        display: block; width: 200%; margin-left: -100%;
+        -moz-transition: margin 0.3s ease-in 0s; -webkit-transition: margin 0.3s ease-in 0s;
+        -o-transition: margin 0.3s ease-in 0s; transition: margin 0.3s ease-in 0s;
+    }
+
+    .onoffswitch3-inner > span {
+        display: block; float: left; position: relative; width: 50%; height: 38px; padding: 0; line-height: 30px;
+        font-size: 14px; color: white; font-family: 'Montserrat', sans-serif; font-weight: bold;
+        -moz-box-sizing: border-box; -webkit-box-sizing: border-box; box-sizing: border-box;
+    }
+
+    .onoffswitch3-inner .onoffswitch3-active {
+        padding-left: 0px;
+        background-color: transparent; color: #FFFFFF;
+    }
+
+    .onoffswitch3-inner .onoffswitch3-inactive {
+        width: 100px;
+        padding-left: 16px;
+        background-color: transparent; color: #FFFFFF;
+        text-align: right;
+    }
+
+    .onoffswitch3-switch {
+        display: block; width: 50%; margin: 0px; text-align: center;
+        border: 0px solid #999999;border-radius: 0px;
+        position: absolute; top: 0; bottom: 0;
+    }
+    .onoffswitch3-active .onoffswitch3-switch {
+        background: #57a021; left: 0;
+        width: 165px;
+    }
+    .onoffswitch3-inactive{
+        background: #A1A1A1; right: 0;
+        width: 20px;
+    }
+    .onoffswitch3-checkbox:checked + .onoffswitch3-label .onoffswitch3-inner {
+        margin-left: 0;
+    }
+
+    .glyphicon-remove{
+        padding: 3px 0px 0px 0px;
+        color: #fff;
+        background-color: #000;
+        height: 25px;
+        width: 25px;
+        border-radius: 15px;
+        border: 2px solid #fff;
+    }
+
+    .scroll-text{
+        color: #fff;
+    }
+</style>
+
+<header id="header" class="minimum-height" data-plugin-options="{'stickyEnabled': true, 'stickyEnableOnBoxed': true, 'stickyEnableOnMobile': true, 'stickyChangeLogoWrapper': false, 'stickyStartAt': 1, 'stickySetTop': '0', 'stickyChangeLogo': true}">
+    <div class="header-body header-dirbs">
+        <div id="borderTop"></div>
+        <div class="container">
+            <div class="header-container">
+                <div class="header-row">
+                    <nav class="header-nav-top">
+                        <ul class="nav nav-pills pull-right">
+                            <li class="">
+                                <a href="https://www.pta.gov.pk" target="_blank">PTA Home</a>
+                                <span class="vertical-separator topbar-p"></span>
+                            </li>
+                            
+                            <li class="">
+                                <a href="https://dirbs.pta.gov.pk/faqs">DIRBS FAQs</a>
+                            </li>
+                            <li class="">
+                                <div class="flag-wrapper">
+                                    <a href="https://dirbs.pta.gov.pk" class="">English</a>
+                                    <span class="vertical-separator" style="border-left: 1px solid #fff;"></span>
+                                    <a href="https://dirbs.pta.gov.pk/ur" >اردو</a>
+                                </div>
+                            </li>
+
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+            <div class="header-container">
+                <div class="header-row">
+                    <div class="header-column" id="sticky">
+                        <div class="header-logo">
+                            <a href="https://dirbs.pta.gov.pk">
+                                <img alt="logo" width="" height="" data-sticky-width="" data-sticky-height="" data-sticky-top="0" src="https://dirbs.pta.gov.pk/img/pta_logo.png">
+                            </a>
+                        </div>
+                        <div class="logo-text hidden-xs">
+                            <h1><a href="https://dirbs.pta.gov.pk">Pakistan Telecommunication Authority</a></h1>
+                        </div>
+                    </div>
+                    <div class="header-column">
+                        <div class="dirbs-logo">
+                            <a href="https://dirbs.pta.gov.pk"><img alt="DIRBS Logo" src="https://dirbs.pta.gov.pk/img/dirbs_logo.png"></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="theme-background hidden-sm hidden-xs" style="background: #57A021;">
+            <div class="header-container container">
+                <div class="header-row">
+                    <div class="header-nav">
+                        <div class="header-nav-main header-nav-main-light header-nav-main-effect-1 header-nav-main-sub-effect-1" style="min-height: 35px;">
+                            <div class="onoffswitch3">
+                                <input type="checkbox" name="onoffswitch3" class="onoffswitch3-checkbox" id="myonoffswitch3" checked>
+                                <label class="onoffswitch3-label" for="myonoffswitch3">
+                                    <span class="onoffswitch3-inner">
+                                        <span class="onoffswitch3-active">
+						                        <marquee class="scroll-text" onmouseover="this.stop();" onmouseout="this.start();">
+                                                	<span style="margin: 0px 35px;">
+                                                    	Mobile registration facility is now available at mobile franchises/customer service centers nationwide.
+                                                	</span>
+                                                	<span style="margin: 0px 35px;">
+                                                    	Mobile device registration is available via
+                                                    	<a href="https://dirbs.pta.gov.pk/drs" style="color:#fff;text-decoration:underline">https://dirbs.pta.gov.pk/drs</a>   ,
+                                                    	USSD *8484# or franchisee centre of cellular mobile operators only.
+                                                    	There are no registration counters at airport as registration can be availed within 60 days
+                                                    	via online automated service.
+                                                	</span>
+                                            	</marquee>
+                                            <span class="onoffswitch3-switch hidden-xs">Consumer Awareness</span>
+                                        </span>
+                                        <span class="onoffswitch3-inactive"><span class="onoffswitch3-switch">Show</span></span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+    <!-- .page-header -->
+    <section class="page-header page-header-custom-background" style="background-image: url('img/page-header-bg5.jpg')">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-9 black-text">
+                    <h1> Device Verification System<span></span></h1>
+                </div>
+                
+                <div class="col-md-3 black-text text-left">
+                    <h1 style="font-size: 152%;font-weight: 600;margin-bottom: -3rem;">Help Line: <u>0800-55055</u><span></span></h1>
+                    <br>
+    				<small style="color:black;font-size: 95%;"><b>Visiting Hours:</b></small>
+    				<br>
+                    <small style="color:black;font-size: 95%;"><b>Monday to Thursday (08:30 AM to 04:00 PM)</b></small>
+                    <br>
+                    <small style="color:black;font-size: 95%;"><b>Friday (08:30 AM to 01:00 PM) - (02:00 PM - 4:00 PM ) </b></small>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- /.page-header -->
+    <article>
+        <!-- .container -->
+        <div class="container">
+            <!-- .row -->
+            <div class="row">
+                <!-- .col-md-3 -->
+                <div class="col-md-3">
+                    <div class="pin-wrapper">
+                        <aside class="sidebar side-nav" id="sidebar">
+    <h4 class="heading-primary side-title">DIRBS Menu</h4>
+    <ul class="vertical accordion-menu menu" data-accordion-menu="1qzpik-accordion-menu" role="tree" aria-multiselectable="true">
+        
+        <li role="treeitem">
+            <a href="https://dirbs.pta.gov.pk/about-dirbs" class=active>About DIRBS</a>
+        </li>
+        <li role="treeitem">
+            <a href="https://www.weboc.gov.pk/(S(ycvayswdqgmhcqkhb1tavhu2))/Shared/MobileDeviceDutyInformation.aspx" target="_blank">
+                Know Individual Mobile Duties Via FBR
+            </a>
+        </li>
+        <li role="treeitem">
+            <a href="https://dirbs.pta.gov.pk/media">Media</a>
+        </li>
+        
+        <li role="treeitem">
+            <a href="https://dirbs.pta.gov.pk/faqs">FAQs</a>
+        </li>
+        <li role="treeitem">
+            <a href="https://dirbs.pta.gov.pk/users-guide" >Step By Step Mobile Registration Guide</a>
+        </li>
+        <li role="treeitem">
+            <a href="https://dirbs.pta.gov.pk/sop" >SOP</a>
+        </li>
+        
+	<li role="treeitem">
+            <a href="https://dirbs.pta.gov.pk/facilitation-center" >Mobile Operators Facilitation Centers</a>
+        </li>
+    </ul>
+</aside>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+                <!-- /.col-md-3 -->
+                <!-- .col-md-9 -->
+                <div class="col-md-9 left-side-bar" id="">
+                    <!-- -->
+                    <article class="dirbs-banner">
+                        <h4 class="heading-title">
+                            <strong>Instructions For SMS Based Verification</strong>
+                        </h4>
+                        <ul class="list list-icons list-icons-sm">
+                            <li><i class="fa fa-caret-right"></i> <h4>Go to messages</h4></li>
+                            <li><i class="fa fa-caret-right"></i> <h4>Create a new message</h4></li>
+                            <li><i class="fa fa-caret-right"></i> <h4>Type IMEI</h4></li>
+                            <li><i class="fa fa-caret-right"></i> <h4>Send to <b>8484</b><h4></li>
+                        </ul>
+                        <br>
+                    </article>
+                    <!-- -->
+                    <article class="dirbs-banner">
+                        <h4 class="heading-title">
+                            <strong>
+                            Public Notice:
+                            </strong>
+                            All mobile devices including non-compliant (having SIM/IMEI functionality) active on Pakistani mobile networks till 15th January 2019, will remain operational without service interruption. Non-compliant mobile devices will be paired with user's mobile number.
+                        </h4>
+                        <br>
+                    </article>
+                    <!-- -->
+                    <article class="dirbs-banner">
+                        <h4 class="heading-title">
+                        To check the status of your mobile device, kindly dial *#06# from the dialer of mobile device, after receiving each 15 digit IMEI number (dual SIM), send each 15 digit IMEI number via SMS to short code 8484.
+                        </h4>
+                        <br>
+                    </article>
+                    <article class="dirbs-banner">
+                        <h4 class="heading-title"><b>Check status of your device</b></h4>
+                        <p>To find mobile phone IMEI, dial <big><b>*#06#</b></big> on mobile dialer</p>
+                        <div class="seo-score scrollme">
+                            <div class="seo-score-content">
+                                <div class="contact-form">
+                                    <form class="seo-score-form input-inline" method="post" action="https://dirbs.pta.gov.pk/" id="imei-form">
+    <input name="_token" type="hidden" value="TEST_CSRF_TOKEN"/>
+    <div class="row">
+        <div class="col-md-9">
+            <input id="imei" name="imei" maxlength="15" align="center" class="input-custom site" required="required"
+                   placeholder="Enter 15 digit IMEI e.g. 123456789012345"  > <!--onpaste="return false;"-->
+            
+            <div class="row">
+                <div class="col-lg-8 col-lg-offset-2">
+                    <div class="g-recaptcha" data-sitekey="6LfjlGcUAAAAAGxeUCGDGvqsaKg2sUChX47IWpyY"
+                         style="margin-top: 1.5rem;"></div>
+
+                </div>
+            </div>
+            
+        </div>
+        <div class="col-md-3">
+            <button type="submit" name="submit" id="submit" class="btn btn-medium btn--green btn-hover-shadow">
+                <i class="fa fa-check" aria-hidden="true"></i>
+                <span class="text">Check</span>
+            </button>
+        </div>
+    </div>
+</form>
+                                </div>
+                            </div>
+                            <style>
+                                .g-recaptcha {
+                                    height: 78px;
+                                    position: relative;
+                                }
+                                .g-recaptcha > div > div > iframe {
+                                    transform: translateX(-50%);
+                                    -webkit-transform: translateX(-50%);
+                                    transform-origin: 0 0;
+                                    -webkit-transform-origin: 0 0;
+                                    position: absolute;
+                                    top: 0;
+                                    left: 50%;
+                                    display: block;
+                                    margin-right: auto;
+                                    margin-left: auto;
+                                }
+
+                                @media (max-width:767px){
+                                    .g-recaptcha > div > div > iframe {
+                                        transform: scale(0.77) translateX(-50%);
+                                        -webkit-transform: scale(0.77) translateX(-50%);
+                                    }
+                                }
+                                .seo-score-content:after {
+                                    content: '';
+                                    width: 60%;
+                                    height: 1px;
+                                    background: rgba(0,0,0,.08);
+                                    display: block;
+                                    margin: 30px auto 0;
+                                }
+                                .qrbox, .smsbox {
+                                    margin-top: 50px;
+                                }
+                                .qrbox {
+                                    position: relative;
+                                }
+                                .qrbox:after {
+                                    content: '';
+                                    position: absolute;
+                                    top: 15%;
+                                    right: 0;
+                                    width: 1px;
+                                    height: 70%;
+                                    display: block;
+                                    background: rgba(0,0,0,.08);
+                                }
+                                .smsbox .list-icons-sm i.fa {
+                                    display: block;
+                                }
+                            </style>
+                            <div class="row">
+                                <div class="col-sm-6 qrbox">
+                                    <h4><b>Download DIRBS DVS Android App</b></h4>
+                                    <ul class="list list-icons list-icons-sm">
+                                        <img src="https://dirbs.pta.gov.pk/img/qrcode.png" class="img-responsive" style="border:
+                                        1px solid #ccc; border-radius: 5px; margin-bottom:10px"><li><i class="fa fa-caret-right"></i>Scan QR Code</li>
+                                    </ul>
+                                </div>
+                                <div class="col-sm-6 qrbox">
+                                        <a href="https://play.google.com/store/apps/details?id=pk.gov.dirbs.dvs_public_pta" target="_blank">
+                                            <img src="img/google-badge.png" class="img-responsive" style="max-width: 200px">
+                                        </a>
+                                        <ul class="list list-icons list-icons-sm">
+                                            <li><i class="fa fa-caret-right"></i>Download from Play store</li>
+                                        </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                <!-- /.col-md-9 -->
+            </div>
+            <!-- /.row -->
+        </div>
+        <!-- /.container -->
+    </article>
+
+<footer id="footer">
+    <div class="footer-bg">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="contact-details">
+                        <h4 style="min-height: 52px;"><img src="https://dirbs.pta.gov.pk/img/pta_logo_white.png"
+                                                           style="width: 75px"></h4>
+                        <ul class="contact">
+                            <li><p><i class="fa fa-map-marker"></i> <strong>Address:</strong> PTA Headquarters, Sector
+                                    F- 5/1, Islamabad-44000, Pakistan</p></li>
+                            <li><p><i class="fa fa-phone"></i> <strong>Phone:</strong> +92 51 9225329-30</p></li>
+                            <li><p><i class="fa fa-envelope"></i> <strong>Email:</strong> <a
+                                            href="mailto:typeapproval@pta.gov.pk">typeapproval@pta.gov.pk</a></p></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <h4 style="min-height: 52px;">General Information</h4>
+                    <div class="">
+                        <ul class="list list-icons list-icons-sm">
+                            <li><i class="fa fa-caret-right"></i><a href="https://www.pta.gov.pk/category/vision-896957822-2023-05-30"
+                                                                    target="_blank">About Us</a></li>
+                            <li><i class="fa fa-caret-right"></i><a
+                                        href="https://www.pta.gov.pk/category/sim-information-system-668-865977816-2023-05-30" target="_blank">E-Services</a>
+                            </li>
+                            <li><i class="fa fa-caret-right"></i><a
+                                        href="https://www.pta.gov.pk/category/press-releases"
+                                        target="_blank">Media Center</a></li>
+                            <li><i class="fa fa-caret-right"></i><a href="https://www.pta.gov.pk/category/divisions-directorates"
+                                                                    target="_blank">Contact Us</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <h4 style="min-height: 52px;">Consumer Facilitation</h4>
+                    <div class="">
+                        <ul class="list list-icons list-icons-sm">
+                            <li><i class="fa fa-caret-right"></i><a href="https://www.pta.gov.pk/category/consumer-awareness-1257015118-2023-05-30"
+                                                                    target="_blank">Consumer Alert</a></li>
+                            <li><i class="fa fa-caret-right"></i><a href="https://www.pta.gov.pk/category/guidelines-1251819379-2023-05-30"
+                                                                    target="_blank">Guidelines</a></li>
+                            <li><i class="fa fa-caret-right"></i><a
+                                        href="https://www.pta.gov.pk/category/public-complaints-resolution-mechanism-407381753-2023-05-30"
+                                        target="_blank">Public Complaint Mechanism</a></li>
+                            <li><i class="fa fa-caret-right"></i><a
+                                        href="https://www.pta.gov.pk/category/contact-details-of-telecom-licenses-598675071-2023-05-30"
+                                        target="_blank">Contact Detail of Telecom Licensees </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-copyright">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-4 col-sm-7 col-xs-12 copyright-cls">
+                        <p>© Copyright 2026 PTA, Pakistan Telecommunication Authority.</p>
+                    </div>
+                    <div class="col-md-3 col-md-push-5 col-sm-5 col-xs-12 copyright-cls">
+                        <p><a href="https://www.pta.gov.pk/category/privacy-policy-59131587-2023-05-30" target="_blank">Privacy Policy</a> | <a
+                                    href="https://www.pta.gov.pk/category/terms-of-use-1297997424-2023-05-30" target="_blank">Terms of Use</a> | <a
+                                    href="https://www.pta.gov.pk/sitemap" target="_blank">Sitemap</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+</div>
+</div>
+
+<!-- Scripts -->
+
+<script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+<script type="text/javascript" src="https://dirbs.pta.gov.pk/js/libs/jquery.appear.min.js"></script>
+<script type="text/javascript" src="https://dirbs.pta.gov.pk/js/libs/jquery.easing.min.js"></script>
+<script type="text/javascript" src="https://dirbs.pta.gov.pk/js/libs/bootstrap.min.js"></script>
+<script type="text/javascript" src="https://dirbs.pta.gov.pk/js/libs/common.min.js"></script>
+<script type="text/javascript" src="https://dirbs.pta.gov.pk/js/libs/theme.js"></script>
+<script type="text/javascript" src="https://dirbs.pta.gov.pk/js/libs/theme.init.js"></script>
+
+<!-- Foundation JS -->
+<script type="text/javascript" src="https://dirbs.pta.gov.pk/js/libs/foundation/what-input.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/foundation/6.4.3/js/foundation.js"></script>
+
+<script>
+    $(document).foundation();
+    //
+    $(document).ready(function() {
+        //
+        $('.modal').modal('show');
+    });
+</script>
+
+<!-- Custom Accessible JS -->
+<script type="text/javascript" src="https://dirbs.pta.gov.pk/js/libs/custom-accessible.js"></script>
+<script type="text/javascript" src="https://dirbs.pta.gov.pk/js/libs/custom.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.17.0/dist/jquery.validate.js"></script>
+<script src="https://dirbs.pta.gov.pk/js/libs/imei-form-validation.js">
+</script>
+
+
+</body>
+</html>

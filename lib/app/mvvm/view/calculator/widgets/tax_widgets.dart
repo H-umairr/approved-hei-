@@ -14,12 +14,12 @@ abstract final class TaxColors {
   static const order = [TaxLine.regulatoryDuty, TaxLine.salesTax, TaxLine.customsDuty, TaxLine.incomeTax, TaxLine.levy];
 
   static Color of(String label) => switch (label) {
-    TaxLine.regulatoryDuty => const Color(0xFF3F72F6), // cobalt light
+    TaxLine.regulatoryDuty => AppColors.lime, // brand
     TaxLine.salesTax => const Color(0xFFF5A524), // amber
     TaxLine.customsDuty => const Color(0xFF2CC6A8), // teal
     TaxLine.incomeTax => const Color(0xFF9B7BF7), // violet
     TaxLine.levy => const Color(0xFFF472B6), // pink
-    _ => const Color(0xFF94A3B8),
+    _ => const Color(0xFFA2A2AA),
   };
 
   /// Legend names.

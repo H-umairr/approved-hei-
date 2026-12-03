@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approved Hai? — Privacy Policy</title>
+<meta name="description" content="Approved Hai? — Privacy Policy for the Approved Hai? Android app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F2F4;--card:#FFFFFF;--ink:#111114;--muted:#5C5C66;--line:#E3E3E8;--accent:#4D6600;--lime:#D4FF3A}
+@media (prefers-color-scheme:dark){:root{--bg:#0A0A0C;--card:#17171B;--ink:#F2F2F4;--muted:#A4A4AD;--line:#2A2A30;--accent:#D4FF3A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#111114;color:#fff;padding:40px 16px 32px}
+header .wrap{max-width:760px;margin:0 auto}
+header .mark{display:inline-block;background:var(--lime);color:#111114;font-weight:800;border-radius:999px;padding:4px 14px;font-size:13px;letter-spacing:.08em}
+header h1{margin:14px 0 0;font-size:32px;line-height:1.15;letter-spacing:-.02em}
+main{max-width:760px;margin:-16px auto 48px;background:var(--card);border-radius:20px;padding:28px 24px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+h2{font-size:21px;margin:32px 0 8px;letter-spacing:-.01em}
+h3{font-size:17px;margin:24px 0 6px}
+p,li{color:var(--ink)}
+a{color:var(--accent);font-weight:600}
+code{background:rgba(127,127,140,.14);padding:1px 6px;border-radius:6px;font-size:.92em}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+footer{max-width:760px;margin:0 auto 40px;padding:0 16px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="mark">APPROVED HAI?</span><h1>Privacy Policy</h1></div></header>
+<main>
+<p><strong>Effective date:</strong> 3 December 2026<br><strong>App:</strong> Approved Hai? (Android package <code>pk.approvedhai.approved_hai</code>)<br><strong>Developer:</strong> Umair Hashmi, Pakistan. Contact: <a href="mailto:iam.umairimran@gmail.com">iam.umairimran@gmail.com</a></p>
+<p>Approved Hai? is an independent, free app. It helps you check a phone's PTA status and estimate its mobile tax before you buy. It has <strong>no accounts, no ads and no analytics of our own</strong>. We run <strong>no servers</strong>, so we never receive your checks, your history or your IMEI numbers.</p>
+<p>This policy explains what the app does with information, in plain words.</p>
+<h2>1. Short version</h2>
+<ul>
+<li>Your history, notes, shop name and settings are saved <strong>only on your phone</strong>.</li>
+<li>An IMEI leaves your phone only when <strong>you</strong> tap Check. It goes <strong>straight from your phone</strong> to the official public pages of Pakistan Customs (WeBOC, weboc.gov.pk) and PTA (DIRBS, dirbs.pta.gov.pk). We do not see it.</li>
+<li>The app downloads public content: news headlines, the USD→PKR rate and the tax-rate table. Nothing about you is sent to get them.</li>
+<li>The camera and photos are used only to read an IMEI. Images are processed on your phone and never uploaded.</li>
+<li>The scanner uses Google ML Kit, which sends Google anonymous diagnostic data (see section 5).</li>
+<li>We do not sell, rent or share your data with anyone.</li>
+</ul>
+<h2>2. Information stored on your phone</h2>
+<table><thead><tr><th>Data</th><th>Why</th><th>Where it lives</th></tr></thead><tbody>
+<tr><td>IMEI numbers you check, results, tax amounts, dates</td><td>Your history and offline repeat checks</td><td>The app's private database on your phone</td></tr>
+<tr><td>Notes you add to a check</td><td>So you can remember a phone or a customer</td><td>Same database</td></tr>
+<tr><td>Shop name (optional)</td><td>Printed on share cards</td><td>App settings on your phone</td></tr>
+<tr><td>Settings (theme, sound, reminders, city for prayer times, news sources)</td><td>To remember your choices</td><td>App settings on your phone</td></tr>
+<tr><td>Error log</td><td>To help you report a problem</td><td>A small log file on your phone. IMEIs in it are masked.</td></tr>
+</tbody></table>
+<p>You can delete any history entry from the History screen. Uninstalling the app, or clearing its storage in Android settings, deletes all of this data. We cannot delete it for you because we never have a copy.</p>
+<h2>3. Information that leaves your phone, and where it goes</h2>
+<p>The app talks only to the services below. Each connection uses HTTPS.</p>
+<table><thead><tr><th>When</th><th>Sent to</th><th>What is sent</th><th>Why</th></tr></thead><tbody>
+<tr><td>You tap <strong>Check</strong> (tax)</td><td>Pakistan Customs WeBOC, <code>www.weboc.gov.pk</code></td><td>The IMEI you entered</td><td>To show the official duty information for that IMEI</td></tr>
+<tr><td>You tap <strong>PTA status</strong></td><td>PTA DIRBS, <code>dirbs.pta.gov.pk</code>, opened in an in-app browser</td><td>The IMEI is filled in for you. You solve the site's own captcha and submit it yourself.</td><td>To show the official PTA status</td></tr>
+<tr><td>You open the News tab</td><td>Public RSS feeds of Pakistani tech-news websites, and their image servers for thumbnails</td><td>A normal web request. No personal data.</td><td>To list headlines. Tapping one opens the article on the publisher's site.</td></tr>
+<tr><td>Calculator needs today's rate (once a day, or when you pull to refresh)</td><td>Public currency-rate file (<code>currency-api.pages.dev</code> / <code>cdn.jsdelivr.net</code>)</td><td>A normal web request. No personal data.</td><td>Today's USD→PKR rate</td></tr>
+<tr><td>Tax-rate refresh</td><td>Public file in our GitHub repository (<code>raw.githubusercontent.com</code> / <code>cdn.jsdelivr.net</code>)</td><td>A normal web request. No personal data.</td><td>The latest published tax slabs</td></tr>
+</tbody></table>
+<p>Like any website, these servers see your phone's IP address and basic request details when the app connects. They handle that data under their own privacy policies. We do not control them and we receive nothing from them.</p>
+<p><strong>Government websites.</strong> WeBOC and DIRBS are run by the Government of Pakistan, not by us. When you check an IMEI, that government site receives the IMEI under its own terms and policies. Approved Hai? is <strong>not affiliated with</strong> PTA, FBR, Pakistan Customs or any government body.</p>
+<h2>4. Camera, photos and notifications</h2>
+<ul>
+<li><strong>Camera.</strong> Used only while the scanner is open, to read the barcode or printed IMEI on a phone box or screen. Frames are analysed on your phone and are not saved or uploaded. You can deny the camera and type the IMEI instead.</li>
+<li><strong>Photos.</strong> If you choose "pick from gallery", Android's photo picker gives the app only the one image you select. It is read on your phone to find an IMEI and is not uploaded or kept.</li>
+<li><strong>Notifications.</strong> Optional reminders, such as prayer times for the city you pick and app tips, are scheduled on your phone. Prayer times are calculated on your phone from the city you choose. The app does not use your location.</li>
+</ul>
+<h2>5. Google ML Kit (scanner)</h2>
+<p>The barcode and text scanner uses Google's ML Kit libraries, which run on your phone. Google states that ML Kit may send Google diagnostic and usage data. That data includes the device model, OS version, app package name and version, performance metrics, error codes and a per-installation identifier that does not identify you. Google uses it to keep ML Kit working well. The images and IMEIs you scan are <strong>not</strong> sent. See Google's ML Kit data disclosure: <a href="https://developers.google.com/ml-kit/android-data-disclosure">https://developers.google.com/ml-kit/android-data-disclosure</a></p>
+<h2>6. Sharing</h2>
+<p>We do not share personal data with third parties. When <strong>you</strong> share a result card or an error log, Android's share sheet sends it to the app and person you pick. Share cards show the IMEI masked, for example <code>3569 •••• •••• 809</code>.</p>
+<h2>7. Children</h2>
+<p>The app is meant for adults and teenagers buying or selling phones. It is not directed to children under 13 and does not knowingly collect information from them.</p>
+<h2>8. Security</h2>
+<p>Your data stays inside the app's private storage, which Android protects. All network connections use HTTPS. Because we keep no copy, nothing about you sits on our servers.</p>
+<h2>9. Your choices</h2>
+<ul>
+<li>Use the calculator, phone prices, news and guide without entering any IMEI.</li>
+<li>Deny the camera, photo or notification permission at any time in Android settings.</li>
+<li>Turn news sources and reminders on or off in Settings.</li>
+<li>Delete history entries in the app, or delete everything by uninstalling or clearing app storage.</li>
+</ul>
+<h2>10. Changes</h2>
+<p>If this policy changes, we will update this page and its effective date, and mention the change in the app's release notes.</p>
+<h2>11. Contact</h2>
+<p>Questions or requests: <strong><a href="mailto:iam.umairimran@gmail.com">iam.umairimran@gmail.com</a></strong><br>Developer: Umair Hashmi</p>
+</main>
+<footer>Approved Hai? is an independent app. It is not affiliated with PTA, FBR, Pakistan Customs or any government body.</footer>
+</body>
+</html>

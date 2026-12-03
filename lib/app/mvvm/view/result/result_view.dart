@@ -153,8 +153,21 @@ class _Body extends ConsumerWidget {
   }
 }
 
-/// Status hero: gradient in the status colour, stamp drop, Billo mood,
-/// confetti on Approved. Before DIRBS: a cobalt "PTA status check karein" card.
+/// Readable text colour on [bg]: white on dark fills, near-black on light ones.
+Color _onColor(Color bg) =>
+    ThemeData.estimateBrightnessForColor(bg) == Brightness.dark ? Colors.white : const Color(0xFF111114);
+
+/// Status colour as a three-stop hero gradient (light → solid → deep).
+List<Color> _toneGradient(Tone t) => [
+  Color.lerp(t.solid, Colors.white, 0.16)!,
+  t.solid,
+  Color.lerp(t.solid, Colors.black, 0.3)!,
+];
+
+/// Status hero: gradient in the status colour, sonar + stamp drop, Billo
+/// mood, confetti on Approved only. Before DIRBS: the brand hero card with
+/// "PTA status check karein". Unknown wording: PTA's message, verbatim, is
+/// the headline instead of a vague line.
 class _StatusHero extends ConsumerWidget {
   const _StatusHero({required this.record, required this.ui});
   final CheckRecord record;
@@ -167,6 +180,7 @@ class _StatusHero extends ConsumerWidget {
     final vm = ref.read(resultViewModelProvider(record.id).notifier);
 
     if (status == null) {
+      final on = _onColor(p.heroGradient.colors[p.heroGradient.colors.length ~/ 2]);
       return HeroCard(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -175,20 +189,27 @@ class _StatusHero extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('AGLA QADAM', style: AppTextStyles.micro.copyWith(color: AppColors.mint)),
+                  Text('AGLA QADAM', style: AppTextStyles.micro.copyWith(color: p.accent)),
                   const SizedBox(height: Space.xxs),
-                  Text('PTA status check karein', style: AppTextStyles.title.copyWith(color: AppColors.white)),
+                  Text('PTA status check karein', style: AppTextStyles.title.copyWith(color: on)),
                   const SizedBox(height: Space.xxs),
-                  Text(
-                    'PTA ki site khulegi. Captcha aap khud tick karein — 20 second ka kaam.',
-                    style: AppTextStyles.body.copyWith(color: AppColors.white.withValues(alpha: 0.82)),
-                  ),
+                  if (ui.ptaBusy)
+                    StatusLine(
+                      'PTA ki site khuli hai — captcha tick karke Check dabayein',
+                      textAlign: TextAlign.start,
+                      color: on.withValues(alpha: 0.82),
+                    )
+                  else
+                    Text(
+                      'PTA ki site khulegi. Captcha aap khud tick karein — 20 second ka kaam.',
+                      style: AppTextStyles.body.copyWith(color: on.withValues(alpha: 0.82)),
+                    ),
                   const SizedBox(height: Space.md),
                   PrimaryButton(
                     key: const Key('ptaButton'),
                     label: 'PTA status dekhein',
                     icon: LucideIcons.shieldQuestion,
-                    tone: ButtonTone.light,
+                    tone: ButtonTone.primary,
                     loading: ui.ptaBusy,
                     onPressed: () => vm.checkPta(context, record.imei),
                   ),
@@ -196,23 +217,29 @@ class _StatusHero extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: Space.xs),
-            Billo(mood: ui.ptaBusy ? BilloMood.thinking : BilloMood.idle, size: 84),
+            SonarRings(
+              size: 104,
+              inner: 70,
+              color: p.accent,
+              rings: ui.ptaBusy ? 3 : 2,
+              maxAlpha: 0.22,
+              child: Billo(mood: ui.ptaBusy ? BilloMood.thinking : BilloMood.idle, size: 84),
+            ),
           ],
         ),
       ).reveal(context);
     }
 
     final tone = ptaTone(p, status);
-    final colors = switch (status) {
-      PtaStatus.approved => const [Color(0xFF34C77B), Color(0xFF16A34A), Color(0xFF0E7A37)],
-      PtaStatus.validUnregistered => const [Color(0xFFF5A524), Color(0xFFD97706), Color(0xFFA85404)],
-      PtaStatus.unknown => const [Color(0xFF8792AB), Color(0xFF64708A), Color(0xFF4A5470)],
-      _ => const [Color(0xFFF05252), Color(0xFFDC2626), Color(0xFFA51B1B)],
-    };
+    final colors = _toneGradient(tone);
+    final on = _onColor(tone.solid);
     final when = record.ptaCheckedAt == null ? '' : DateFormat('d MMM, h:mm a').format(record.ptaCheckedAt!);
+    final message = record.ptaMessage?.trim() ?? '';
+    final reduced = Motion.reduced(context);
 
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: Motion.reduced(context) ? 1 : 0.92, end: 1),
+      key: ValueKey('hero${ui.stampTick}'),
+      tween: Tween(begin: reduced ? 1 : 0.9, end: 1),
       duration: Motion.slow,
       curve: Motion.spring,
       builder: (_, s, child) => Transform.scale(scale: s, child: child),
@@ -226,7 +253,7 @@ class _StatusHero extends ConsumerWidget {
               borderRadius: Radii.xlAll,
               gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
               boxShadow: [
-                BoxShadow(color: tone.solid.withValues(alpha: 0.35), blurRadius: 28, offset: const Offset(0, 14)),
+                BoxShadow(color: tone.solid.withValues(alpha: 0.38), blurRadius: 28, offset: const Offset(0, 14)),
               ],
             ),
             child: Row(
@@ -236,12 +263,9 @@ class _StatusHero extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'PTA STATUS',
-                        style: AppTextStyles.micro.copyWith(color: AppColors.white.withValues(alpha: 0.85)),
-                      ),
+                      Text('PTA STATUS', style: AppTextStyles.micro.copyWith(color: on.withValues(alpha: 0.85))),
                       const SizedBox(height: Space.xs),
-                      if (status.stamp.isNotEmpty)
+                      if (status.stamp.isNotEmpty) ...[
                         SizedBox(
                           height: 64,
                           child: Align(
@@ -250,36 +274,57 @@ class _StatusHero extends ConsumerWidget {
                               key: ValueKey('rings${ui.stampTick}'),
                               size: 120,
                               inner: 40,
-                              color: AppColors.white,
+                              color: on,
                               rings: 2,
                               maxAlpha: 0.3,
                               child: StampDrop(
                                 key: ValueKey('stamp${ui.stampTick}'),
                                 text: status.stamp,
-                                color: AppColors.white,
+                                color: on,
                                 delay: const Duration(milliseconds: 250),
                               ),
                             ),
                           ),
-                        )
-                      else
-                        Text('Pata nahi chala', style: AppTextStyles.title.copyWith(color: AppColors.white)),
-                      const SizedBox(height: Space.sm),
-                      Text(
-                        record.ptaMessage ?? '',
-                        style: AppTextStyles.body.copyWith(color: AppColors.white, fontWeight: FontWeight.w600),
-                      ),
+                        ),
+                        const SizedBox(height: Space.sm),
+                        Text(
+                          message,
+                          key: const Key('ptaMessage'),
+                          style: AppTextStyles.body.copyWith(color: on, fontWeight: FontWeight.w600),
+                        ).reveal(context, index: 3),
+                      ] else ...[
+                        // Unmapped wording: PTA's own words are the answer.
+                        Text(
+                          'PTA ne yeh jawab diya',
+                          style: AppTextStyles.bodyStrong.copyWith(color: on.withValues(alpha: 0.9)),
+                        ),
+                        const SizedBox(height: Space.xs),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(Space.sm),
+                          decoration: BoxDecoration(
+                            color: on.withValues(alpha: 0.12),
+                            borderRadius: Radii.mdAll,
+                            border: Border.all(color: on.withValues(alpha: 0.22)),
+                          ),
+                          child: SelectableText(
+                            message.isEmpty ? 'PTA ne koi paigham nahi diya.' : message,
+                            key: const Key('ptaMessage'),
+                            style: AppTextStyles.headline.copyWith(color: on, height: 1.35),
+                          ),
+                        ).reveal(context, index: 2),
+                      ],
                       if (when.isNotEmpty) ...[
-                        const SizedBox(height: Space.xxs),
+                        const SizedBox(height: Space.xs),
                         Text(
                           'PTA DIRBS · $when',
-                          style: AppTextStyles.caption.copyWith(color: AppColors.white.withValues(alpha: 0.75)),
+                          style: AppTextStyles.caption.copyWith(color: on.withValues(alpha: 0.75)),
                         ),
                       ],
                     ],
                   ),
                 ),
-                Billo(mood: status.mood, size: 92),
+                Billo(mood: status.mood, size: 92).pop(context, delay: const Duration(milliseconds: 420)),
               ],
             ),
           ),
@@ -419,12 +464,12 @@ class _StaleBadge extends ConsumerWidget {
         key: const Key('staleBadge'),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          color: AppColors.white.withValues(alpha: 0.18),
+          color: Colors.white.withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(Radii.pill),
         ),
         child: Text(
           'Purana result · ${relativeTime(fetched)}',
-          style: AppTextStyles.caption.copyWith(color: AppColors.white, fontWeight: FontWeight.w700),
+          style: AppTextStyles.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -440,42 +485,44 @@ class _TaxCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
     final vm = ref.read(resultViewModelProvider(record.id).notifier);
+    final bg = p.isDark ? p.surfaceRaised : p.inverse;
+    final on = _onColor(bg);
     final Widget body = switch (record.dutyStatus) {
       DutyStatus.found => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (record.totalPkr != null)
-            AnimatedRupees(record.totalPkr!.round(), style: AppTextStyles.money.copyWith(color: AppColors.white))
+            AnimatedRupees(record.totalPkr!.round(), style: AppTextStyles.money.copyWith(color: on))
           else
-            Text(record.totalText ?? '', style: AppTextStyles.moneySm.copyWith(color: AppColors.white)),
+            Text(record.totalText ?? '', style: AppTextStyles.moneySm.copyWith(color: on)),
           const SizedBox(height: Space.xxs),
           Text(
             'WeBOC: ${record.totalText ?? ''}',
-            style: AppTextStyles.caption.copyWith(color: AppColors.white.withValues(alpha: 0.7)),
+            style: AppTextStyles.caption.copyWith(color: on.withValues(alpha: 0.7)),
           ),
           _StaleBadge(record: record),
           const SizedBox(height: Space.xxs),
           Text(
             'Der se register karne par jurmana bhi lag sakta hai.',
-            style: AppTextStyles.caption.copyWith(color: AppColors.white.withValues(alpha: 0.7)),
+            style: AppTextStyles.caption.copyWith(color: on.withValues(alpha: 0.7)),
           ),
         ],
       ),
       DutyStatus.notFound => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('WeBOC par record nahi mila', style: AppTextStyles.headline.copyWith(color: AppColors.white)),
+          Text('WeBOC par record nahi mila', style: AppTextStyles.headline.copyWith(color: on)),
           const SizedBox(height: Space.xxs),
           Text(
             'Model aur qeemat se calculator andaza laga sakta hai.',
-            style: AppTextStyles.body.copyWith(color: AppColors.white.withValues(alpha: 0.75)),
+            style: AppTextStyles.body.copyWith(color: on.withValues(alpha: 0.75)),
           ),
           const SizedBox(height: Space.sm),
           PrimaryButton(
             key: const Key('openCalculator'),
             label: 'Calculator kholein',
             icon: LucideIcons.calculator,
-            tone: ButtonTone.mint,
+            tone: ButtonTone.primary,
             expand: false,
             onPressed: () => context.push(AppRoutes.calculator),
           ),
@@ -484,12 +531,12 @@ class _TaxCard extends ConsumerWidget {
       _ => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Tax abhi nahi mila', style: AppTextStyles.headline.copyWith(color: AppColors.white)),
+          Text('Tax abhi nahi mila', style: AppTextStyles.headline.copyWith(color: on)),
           const SizedBox(height: Space.sm),
           PrimaryButton(
             label: 'Dobara try karein',
             icon: LucideIcons.refreshCw,
-            tone: ButtonTone.mint,
+            tone: ButtonTone.primary,
             expand: false,
             loading: busy,
             onPressed: vm.recheckDuty,
@@ -500,7 +547,7 @@ class _TaxCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(Space.lg),
       decoration: BoxDecoration(
-        color: p.isDark ? p.surfaceRaised : AppColors.ink,
+        color: bg,
         borderRadius: Radii.xlAll,
         border: p.isDark ? Border.all(color: p.border) : null,
         boxShadow: Elevation.soft(p.isDark),
@@ -510,9 +557,9 @@ class _TaxCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Text('PTA TAX · WEBOC', style: AppTextStyles.micro.copyWith(color: AppColors.mint)),
+              Text('PTA TAX · WEBOC', style: AppTextStyles.micro.copyWith(color: p.accent)),
               const Spacer(),
-              if (busy) const PulseDot(color: AppColors.mint, size: 6),
+              if (busy) PulseDot(color: p.accent, size: 6),
             ],
           ),
           const SizedBox(height: Space.xs),

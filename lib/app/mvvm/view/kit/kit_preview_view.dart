@@ -12,6 +12,7 @@ import '../../../custom_widgets/buttons/app_buttons.dart';
 import '../../../custom_widgets/developer/developer_widgets.dart';
 import '../../../custom_widgets/feedback/app_hud.dart';
 import '../../../custom_widgets/icons3d/icon_3d.dart';
+import '../../../custom_widgets/navigation/page_scaffold.dart';
 import '../../../custom_widgets/snackbars/app_snackbar.dart';
 import '../../../custom_widgets/surfaces/app_card.dart';
 import '../../view_model/settings/app_settings_view_model.dart';
@@ -52,94 +53,74 @@ class _KitPreviewViewState extends ConsumerState<KitPreviewView> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final settings = ref.watch(appSettingsProvider);
-    final gutter = Space.gutter(context);
 
-    return Scaffold(
-      backgroundColor: p.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: Space.contentMaxWidth),
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(gutter, Space.md, gutter, Space.xxxl),
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(AppStrings.appName, style: AppTextStyles.wordmark(26).copyWith(color: p.text)),
-                          Text('Design kit', style: AppTextStyles.caption.copyWith(color: p.textSecondary)),
-                        ],
-                      ),
-                    ),
-                    IconDisc(
-                      icon: p.isDark ? LucideIcons.sun : LucideIcons.moon,
-                      semanticLabel: 'Theme badlein',
-                      onTap: () => ref
-                          .read(appSettingsProvider.notifier)
-                          .setThemeMode(p.isDark ? ThemeMode.light : ThemeMode.dark),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Space.lg),
-                StaggeredColumn(
-                  spacing: Space.lg,
-                  children: [
-                    _hero(),
-                    DeveloperCreditCard(onTap: () => Navigator.of(context).push(DeveloperView.route())),
-                    _section('3D icons', _icons()),
-                    _section('Buttons', _buttons()),
-                    _section('Motion', _motion()),
-                    _section('Feedback', _feedback()),
-                    _section(
-                      'Settings',
-                      AppCard(
-                        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.xxs),
-                        child: Column(
-                          children: [
-                            SwitchListTile.adaptive(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text('Haptics', style: AppTextStyles.bodyStrong.copyWith(color: p.text)),
-                              value: settings.haptics,
-                              onChanged: ref.read(appSettingsProvider.notifier).setHaptics,
-                            ),
-                            SwitchListTile.adaptive(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text('Sound', style: AppTextStyles.bodyStrong.copyWith(color: p.text)),
-                              value: settings.sound,
-                              onChanged: ref.read(appSettingsProvider.notifier).setSound,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+    return AppSliverPage(
+      title: 'Design kit',
+      subtitle: '${AppStrings.appName} · Midnight + lime',
+      actions: [
+        IconDisc(
+          icon: p.isDark ? LucideIcons.sun : LucideIcons.moon,
+          size: 40,
+          semanticLabel: 'Theme badlein',
+          onTap: () => ref.read(appSettingsProvider.notifier).setThemeMode(p.isDark ? ThemeMode.light : ThemeMode.dark),
+        ),
+      ],
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              StaggeredColumn(
+                spacing: Space.lg,
+                children: [
+                  _hero(),
+                  DeveloperCreditCard(onTap: () => Navigator.of(context).push(DeveloperView.route())),
+                  _section('3D icons', _icons()),
+                  _section('Buttons', _buttons()),
+                  _section('Motion', _motion()),
+                  _section('Feedback', _feedback()),
+                  _section(
+                    'Settings',
                     AppCard(
-                      onTap: () => Navigator.of(context).push(AboutAppView.route()),
-                      semanticLabel: 'About aur disclaimer',
-                      child: Row(
+                      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.xxs),
+                      child: Column(
                         children: [
-                          Icon(LucideIcons.shieldCheck, color: p.primaryText),
-                          const SizedBox(width: Space.sm),
-                          Expanded(
-                            child: Text(
-                              'About aur disclaimer',
-                              style: AppTextStyles.bodyStrong.copyWith(color: p.text),
-                            ),
+                          SwitchListTile.adaptive(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text('Haptics', style: AppTextStyles.bodyStrong.copyWith(color: p.text)),
+                            value: settings.haptics,
+                            onChanged: ref.read(appSettingsProvider.notifier).setHaptics,
                           ),
-                          Icon(LucideIcons.chevronRight, color: p.textTertiary),
+                          SwitchListTile.adaptive(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text('Sound', style: AppTextStyles.bodyStrong.copyWith(color: p.text)),
+                            value: settings.sound,
+                            onChanged: ref.read(appSettingsProvider.notifier).setSound,
+                          ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                  AppCard(
+                    onTap: () => Navigator.of(context).push(AboutAppView.route()),
+                    semanticLabel: 'About aur disclaimer',
+                    child: Row(
+                      children: [
+                        Icon(LucideIcons.shieldCheck, color: p.primaryText),
+                        const SizedBox(width: Space.sm),
+                        Expanded(
+                          child: Text('About aur disclaimer', style: AppTextStyles.bodyStrong.copyWith(color: p.text)),
+                        ),
+                        Icon(LucideIcons.chevronRight, color: p.textTertiary),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
-      ),
+      ],
     );
   }
 
@@ -159,22 +140,19 @@ class _KitPreviewViewState extends ConsumerState<KitPreviewView> {
       children: [
         Row(
           children: [
-            const PulseDot(color: AppColors.mint),
+            const PulseDot(color: AppColors.lime),
             const SizedBox(width: Space.xxs),
-            Text('IMEI CHECK', style: AppTextStyles.micro.copyWith(color: AppColors.mint)),
+            Text('IMEI CHECK', style: AppTextStyles.micro.copyWith(color: AppColors.lime)),
             const Spacer(),
             const Icon3D(Icon3DKind.shield, size: 44, float: true),
           ],
         ),
         const SizedBox(height: Space.xs),
-        Text('Phone lene se pehle,\ncheck karein.', style: AppTextStyles.title.copyWith(color: AppColors.white)),
+        Text('Phone lene se pehle,\ncheck karein.', style: AppTextStyles.title.copyWith(color: context.palette.onHero)),
         const SizedBox(height: Space.xs),
-        Text(
-          '35 209 811 234 567 8',
-          style: AppTextStyles.imei.copyWith(color: AppColors.white.withValues(alpha: 0.85)),
-        ),
+        Text('35 209 811 234 567 8', style: AppTextStyles.imei.copyWith(color: context.palette.onHeroMuted)),
         const SizedBox(height: Space.md),
-        PrimaryButton(label: 'Check karein', icon: LucideIcons.scanLine, tone: ButtonTone.light, onPressed: _fakeLoad),
+        PrimaryButton(label: 'Check karein', icon: LucideIcons.scanLine, onPressed: _fakeLoad),
       ],
     ),
   );
@@ -218,15 +196,15 @@ class _KitPreviewViewState extends ConsumerState<KitPreviewView> {
   Widget _buttons() => Column(
     spacing: Space.sm,
     children: [
-      PrimaryButton(label: 'Cobalt', icon: LucideIcons.scanLine, loading: _loading, onPressed: _fakeLoad),
+      PrimaryButton(label: 'Lime', icon: LucideIcons.scanLine, loading: _loading, onPressed: _fakeLoad),
       Row(
         spacing: Space.sm,
         children: [
           Expanded(
-            child: PrimaryButton(label: 'Ink', tone: ButtonTone.ink, onPressed: () {}),
+            child: PrimaryButton(label: 'Midnight', tone: ButtonTone.ink, onPressed: () {}),
           ),
           Expanded(
-            child: PrimaryButton(label: 'Mint', tone: ButtonTone.mint, onPressed: () {}),
+            child: PrimaryButton(label: 'Light', tone: ButtonTone.light, onPressed: () {}),
           ),
         ],
       ),
@@ -271,16 +249,20 @@ class _KitPreviewViewState extends ConsumerState<KitPreviewView> {
             child: SonarRings(
               size: 150,
               inner: 56,
-              color: pal.primary,
+              color: pal.isDark ? pal.primary : pal.primaryDeep,
               child: Container(
                 width: 58,
                 height: 58,
                 decoration: BoxDecoration(
-                  color: pal.primary,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [pal.primaryLight, pal.primary, pal.primaryDeep],
+                  ),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.cobalt.withValues(alpha: 0.34),
+                      color: pal.primaryDeep.withValues(alpha: 0.45),
                       blurRadius: 12,
                       offset: const Offset(0, 3),
                     ),

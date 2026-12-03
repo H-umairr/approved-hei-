@@ -15,7 +15,7 @@ import '../../../custom_widgets/buttons/pressable.dart';
 import '../../../custom_widgets/icons3d/icon_3d.dart';
 import '../../../custom_widgets/inputs/imei_field.dart';
 import '../../../custom_widgets/mascot/billo.dart';
-import '../../../custom_widgets/navigation/app_navigation.dart';
+import '../../../custom_widgets/navigation/page_scaffold.dart';
 import '../../../custom_widgets/snackbars/app_snackbar.dart';
 import '../../../custom_widgets/surfaces/app_card.dart';
 import '../../../custom_widgets/surfaces/check_tile.dart';
@@ -24,8 +24,8 @@ import '../../model/imei.dart';
 import '../../view_model/check/check_flow_view_model.dart';
 import '../../view_model/history/history_view_model.dart';
 
-/// Home (spec §4): greeting, the cobalt check card with Billo peeking over
-/// it, quick tiles, and the latest checks.
+/// Home (spec §4): greeting + wordmark under a pinned bar, the midnight check
+/// card with Billo peeking over it, quick tiles, and the latest checks.
 class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});
 
@@ -92,113 +92,133 @@ class _HomeViewState extends ConsumerState<HomeView> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final gutter = Space.gutter(context);
     final flow = ref.watch(checkFlowProvider);
     final recent = ref.watch(historyStreamProvider);
 
-    return Scaffold(
-      backgroundColor: p.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: Space.contentMaxWidth),
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(gutter, Space.sm, gutter, navBarClearance(context) + Space.md),
+    final wordmark = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(_greeting(), style: AppTextStyles.body.copyWith(color: p.textSecondary)),
+        Semantics(
+          header: true,
+          child: Text.rich(
+            TextSpan(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(_greeting(), style: AppTextStyles.body.copyWith(color: p.textSecondary)),
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: AppStrings.appNameBare,
-                                  style: TextStyle(color: p.text),
-                                ),
-                                TextSpan(
-                                  text: '?',
-                                  style: TextStyle(color: p.isDark ? AppColors.mint : p.primary),
-                                ),
-                              ],
-                            ),
-                            style: AppTextStyles.wordmark(28),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconDisc(
-                      icon: LucideIcons.settings,
-                      semanticLabel: 'Settings',
-                      onTap: () => context.push(AppRoutes.settings),
-                    ),
-                  ],
-                ).reveal(context),
-                const SizedBox(height: Space.xxl + Space.md),
-                _hero(flow).reveal(context, index: 1),
-                const SizedBox(height: Space.xl),
-                Text('Jaldi kaam', style: AppTextStyles.headline.copyWith(color: p.text)).reveal(context, index: 2),
-                const SizedBox(height: Space.sm),
-                _tiles().reveal(context, index: 3),
-                const SizedBox(height: Space.xl),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text('Pichle checks', style: AppTextStyles.headline.copyWith(color: p.text)),
-                    ),
-                    TextButton(
-                      onPressed: () => context.go(AppRoutes.history),
-                      child: Text('Sab dekhein', style: AppTextStyles.label.copyWith(color: p.primaryText)),
-                    ),
-                  ],
-                ).reveal(context, index: 4),
-                const SizedBox(height: Space.xs),
-                recent
-                    .when(
-                      data: (all) => all.isEmpty
-                          ? _emptyRecent()
-                          : Column(
-                              spacing: Space.xs,
-                              children: [
-                                for (final r in all.take(3))
-                                  CheckTile(record: r, onTap: () => context.push(AppRoutes.result(r.id))),
-                              ],
-                            ),
-                      loading: () => const Skeleton(height: 72, radius: Radii.lg),
-                      error: (_, _) => const SizedBox.shrink(),
-                    )
-                    .reveal(context, index: 5),
-                const SizedBox(height: Space.xl),
-                Pressable(
-                  onTap: () => context.push(AppRoutes.about),
-                  semanticLabel: 'About aur disclaimer',
-                  child: Padding(
-                    padding: const EdgeInsets.all(Space.xs),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(LucideIcons.info, size: 14, color: p.textTertiary),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            AppStrings.disclaimerShort,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.caption.copyWith(color: p.textTertiary),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                TextSpan(
+                  text: AppStrings.appNameBare,
+                  style: TextStyle(color: p.text),
+                ),
+                TextSpan(
+                  text: '?',
+                  style: TextStyle(color: p.primaryText),
                 ),
               ],
             ),
+            style: AppTextStyles.wordmark(30),
           ),
         ),
-      ),
+      ],
+    ).reveal(context);
+
+    return AppSliverPage(
+      title: AppStrings.appName,
+      showBack: false,
+      largeTitle: wordmark,
+      actions: [
+        IconDisc(
+          icon: LucideIcons.settings,
+          size: 40,
+          semanticLabel: 'Settings',
+          onTap: () => context.push(AppRoutes.settings),
+        ).pop(context, delay: Motion.stagger * 2),
+      ],
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: Space.xxl + Space.lg),
+              _hero(flow).reveal(context, index: 1),
+              const SizedBox(height: Space.xl),
+              Text('Jaldi kaam', style: AppTextStyles.headline.copyWith(color: p.text)).reveal(context, index: 2),
+              const SizedBox(height: Space.sm),
+              _tiles(),
+              const SizedBox(height: Space.xl),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('Pichle checks', style: AppTextStyles.headline.copyWith(color: p.text)),
+                  ),
+                  Pressable(
+                    onTap: () => context.go(AppRoutes.history),
+                    semanticLabel: 'Sab dekhein',
+                    borderRadius: BorderRadius.circular(Radii.pill),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xs),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('Sab dekhein', style: AppTextStyles.label.copyWith(color: p.primaryText, fontSize: 14)),
+                          const SizedBox(width: 2),
+                          Icon(LucideIcons.chevronRight, size: 16, color: p.primaryText),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ).reveal(context, index: 7),
+              const SizedBox(height: Space.xs),
+              AnimatedSwitcher(
+                duration: Motion.base,
+                switchInCurve: Motion.standard,
+                child: recent.when(
+                  data: (all) => all.isEmpty
+                      ? KeyedSubtree(key: const ValueKey('empty'), child: _emptyRecent())
+                      : Column(
+                          key: const ValueKey('list'),
+                          spacing: Space.xs,
+                          children: [
+                            for (final (i, r) in all.take(3).indexed)
+                              KeyedSubtree(
+                                key: ValueKey(r.id),
+                                child: CheckTile(
+                                  record: r,
+                                  onTap: () => context.push(AppRoutes.result(r.id)),
+                                ).reveal(context, index: 8 + i),
+                              ),
+                          ],
+                        ),
+                  loading: () => const Skeleton(key: ValueKey('loading'), height: 72, radius: Radii.lg),
+                  error: (_, _) => const SizedBox.shrink(key: ValueKey('error')),
+                ),
+              ),
+              const SizedBox(height: Space.xl),
+              Pressable(
+                onTap: () => context.push(AppRoutes.about),
+                semanticLabel: 'About aur disclaimer',
+                child: Padding(
+                  padding: const EdgeInsets.all(Space.xs),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(LucideIcons.info, size: 14, color: p.textTertiary),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          AppStrings.disclaimerShort,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.caption.copyWith(color: p.textTertiary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -206,16 +226,17 @@ class _HomeViewState extends ConsumerState<HomeView> {
     final digits = _digits;
     final hint = Imei.hint(digits);
     final valid = Imei.isValid(digits);
-    final white70 = AppColors.white.withValues(alpha: 0.78);
+    final p = context.palette;
+    final muted = p.onHeroMuted;
 
     final Widget line;
     if (flow.busy) {
       line = Row(
         children: [
-          const PulseDot(color: AppColors.mint, size: 6),
+          const PulseDot(color: AppColors.lime, size: 6),
           const SizedBox(width: 4),
           Expanded(
-            child: StatusLine(flow.status, color: AppColors.white, textAlign: TextAlign.start),
+            child: StatusLine(flow.status, color: p.onHero, textAlign: TextAlign.start),
           ),
         ],
       );
@@ -223,11 +244,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
       line = Row(
         key: const ValueKey('valid'),
         children: [
-          const Icon(LucideIcons.circleCheck, size: 16, color: AppColors.mint),
+          const Icon(LucideIcons.circleCheck, size: 16, color: AppColors.lime),
           const SizedBox(width: 6),
           Text(
             'Valid IMEI',
-            style: AppTextStyles.caption.copyWith(color: AppColors.mint, fontWeight: FontWeight.w700),
+            style: AppTextStyles.caption.copyWith(color: AppColors.lime, fontWeight: FontWeight.w700),
           ),
         ],
       ).pop(context, from: 0.8);
@@ -235,7 +256,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
       line = Text(
         hint,
         key: ValueKey(hint),
-        style: AppTextStyles.caption.copyWith(color: white70),
+        style: AppTextStyles.caption.copyWith(color: muted),
       );
     } else {
       line = Wrap(
@@ -243,7 +264,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
         spacing: Space.xs,
         runSpacing: 4,
         children: [
-          Text('*#06# dial karein, IMEI screen par aa jayega.', style: AppTextStyles.caption.copyWith(color: white70)),
+          Text('*#06# dial karein, IMEI screen par aa jayega.', style: AppTextStyles.caption.copyWith(color: muted)),
           if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
             _GlassChip(
               icon: LucideIcons.phone,
@@ -262,13 +283,13 @@ class _HomeViewState extends ConsumerState<HomeView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('IMEI CHECK', style: AppTextStyles.micro.copyWith(color: AppColors.mint)),
+              Text('IMEI CHECK', style: AppTextStyles.micro.copyWith(color: AppColors.lime)),
               const SizedBox(height: Space.xxs),
               Padding(
                 padding: const EdgeInsets.only(right: 72),
                 child: Text(
                   'Phone approved hai?\nTax kitna hai?',
-                  style: AppTextStyles.title.copyWith(color: AppColors.white),
+                  style: AppTextStyles.title.copyWith(color: p.onHero),
                 ),
               ),
               const SizedBox(height: Space.md),
@@ -286,12 +307,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       ? IconButton(
                           tooltip: 'Paste',
                           onPressed: _paste,
-                          icon: const Icon(LucideIcons.clipboardPaste, color: AppColors.cobalt, size: 20),
+                          icon: const Icon(LucideIcons.clipboardPaste, color: AppColors.lime, size: 20),
                         )
                       : IconButton(
                           tooltip: 'Saaf karein',
                           onPressed: () => setState(_controller.clear),
-                          icon: const Icon(LucideIcons.x, color: Color(0xFF8A94AE), size: 20),
+                          icon: const Icon(LucideIcons.x, color: AppColors.midnightHint, size: 20),
                         ),
                 ),
               ),
@@ -307,7 +328,6 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       key: const Key('checkButton'),
                       label: 'Check karein',
                       icon: LucideIcons.search,
-                      tone: ButtonTone.light,
                       loading: flow.busy,
                       onPressed: _check,
                     ),
@@ -348,7 +368,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
           spacing: Space.sm,
           runSpacing: Space.sm,
           children: [
-            for (final (kind, title, sub, onTap) in tiles)
+            for (final (i, (kind, title, sub, onTap)) in tiles.indexed)
               SizedBox(
                 width: w,
                 child: AppCard(
@@ -373,7 +393,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       ),
                     ],
                   ),
-                ),
+                ).reveal(context, index: 3 + i),
               ),
           ],
         );
@@ -400,7 +420,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
   }
 }
 
-/// Translucent white button for the cobalt card.
+/// Translucent white button for the midnight card.
 class _GlassButton extends StatelessWidget {
   const _GlassButton({required this.icon, required this.label, required this.onTap});
   final IconData icon;
@@ -416,9 +436,9 @@ class _GlassButton extends StatelessWidget {
       height: 54,
       padding: const EdgeInsets.symmetric(horizontal: Space.md),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.14),
+        color: AppColors.white.withValues(alpha: 0.08),
         borderRadius: Radii.lgAll,
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.24)),
+        border: Border.all(color: AppColors.white.withValues(alpha: 0.12)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -446,7 +466,7 @@ class _GlassChip extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.14),
+        color: AppColors.white.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(Radii.pill),
       ),
       child: Row(

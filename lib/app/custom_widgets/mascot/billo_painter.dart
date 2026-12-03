@@ -19,19 +19,20 @@ class BilloPainter extends CustomPainter {
   static const Rect _board = Rect.fromLTWH(0, 0, 300, 320);
   static const Rect _face = Rect.fromLTRB(56, 26, 244, 214);
 
-  // Palette from the concept art.
-  static const _ink = Color(0xFF0F1A3A);
+  // Palette from the concept art, recoloured for Midnight + lime: a midnight
+  // collar with a lime stitch, a lime lens ring, lime-green eyes.
+  static const _ink = Color(0xFF111114);
   static const _pink = Color(0xFFFF8FB1);
   static const _earPink = Color(0xFFFFB3C7);
-  static const _line = Color(0xFF6B7390);
-  static const _whisker = Color(0xFF8E96AE);
-  static const _foot = Color(0xFFE9ECF5);
-  static const _headStops = [Color(0xFFFFFFFF), Color(0xFFE9ECF5), Color(0xFFB9C0D3)];
+  static const _line = Color(0xFF6B6B74);
+  static const _whisker = Color(0xFF8E8E98);
+  static const _foot = Color(0xFFEBEBEF);
+  static const _headStops = [Color(0xFFFFFFFF), Color(0xFFEBEBEF), Color(0xFFBCBCC5)];
   static const _patchStops = [Color(0xFFFFC27A), Color(0xFFE0812F)];
-  static const _eyeStops = [Color(0xFF7CF0B8), Color(0xFF14935A)];
+  static const _eyeStops = [Color(0xFFE2FF6E), Color(0xFF6E9A0C)];
   static const _bellStops = [Color(0xFFFFF1B0), Color(0xFFE0A100)];
-  static const _collarStops = [Color(0xFF3B6BF0), Color(0xFF1638A8)];
-  static const _glassStops = [Color(0xF2FFFFFF), Color(0x8CBFD3FF)];
+  static const _collarStops = [Color(0xFF34343C), Color(0xFF0B0B0E)];
+  static const _glassStops = [Color(0xF2FFFFFF), Color(0x8CE4F5B0)];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -98,7 +99,7 @@ class BilloPainter extends CustomPainter {
     final shadowRect = _oval(150, 298, 96 * (1 - lift), 13 * (1 - lift));
     canvas.drawOval(
       shadowRect,
-      _radial(shadowRect, [const Color(0x471D3B8F), const Color(0x001D3B8F)], cx: 0.5, cy: 0.5, r: 0.5),
+      _radial(shadowRect, [const Color(0x47111114), const Color(0x00111114)], cx: 0.5, cy: 0.5, r: 0.5),
     );
 
     canvas.save();
@@ -136,13 +137,13 @@ class BilloPainter extends CustomPainter {
     // Feet with a little underside shading.
     for (final x in [124.0, 176.0]) {
       final foot = _oval(x, 290, 22, 12);
-      canvas.drawOval(foot, _radial(foot, const [Color(0xFFF6F8FC), _foot, Color(0xFFC9CFDF)], cy: 0.25));
+      canvas.drawOval(foot, _radial(foot, const [Color(0xFFF7F7F9), _foot, Color(0xFFCBCBD2)], cy: 0.25));
     }
     // Soft contact shadow where the head sits on the body (clay depth).
     canvas.drawOval(
       _oval(150, 204, 66, 13),
       Paint()
-        ..color = const Color(0x52858DA8)
+        ..color = const Color(0x52888890)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
     );
   }
@@ -249,7 +250,7 @@ class BilloPainter extends CustomPainter {
 
   /// Fur standing on end (shocked).
   void _paintTufts(Canvas canvas, double k) {
-    final paint = Paint()..color = const Color(0xFFDDE1EC);
+    final paint = Paint()..color = const Color(0xFFDFDFE5);
     for (final deg in [-160.0, -128.0, -98.0, -70.0, -40.0, -8.0, 172.0]) {
       final a = deg * math.pi / 180;
       Offset at(double da, double grow) =>
@@ -315,7 +316,7 @@ class BilloPainter extends CustomPainter {
           ..shader = const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0x400F1A3A), Color(0x000F1A3A)],
+            colors: [Color(0x40111114), Color(0x00111114)],
             stops: [0, 0.4],
           ).createShader(eye),
       );
@@ -427,7 +428,7 @@ class BilloPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.2
         ..strokeCap = StrokeCap.round
-        ..color = const Color(0x597CA2FF),
+        ..color = const Color(0x8CD4FF3A),
     );
     final bell = _oval(150, 226, 14, 14);
     canvas.drawCircle(
@@ -466,7 +467,7 @@ class BilloPainter extends CustomPainter {
       RRect.fromRectAndRadius(handle, const Radius.circular(6)),
       Paint()
         ..shader = const LinearGradient(
-          colors: [Color(0xFF34477E), _ink, Color(0xFF070D22)],
+          colors: [Color(0xFF3C3C45), _ink, Color(0xFF050506)],
           stops: [0, 0.55, 1],
         ).createShader(handle),
     );
@@ -474,7 +475,7 @@ class BilloPainter extends CustomPainter {
 
     // Ring and glass.
     final ring = _oval(214, 200, 34, 34);
-    canvas.drawOval(ring, _radial(ring, const [Color(0xFF4F7EF8), Color(0xFF1D4ED8), Color(0xFF14349C)], cx: 0.35));
+    canvas.drawOval(ring, _radial(ring, const [Color(0xFFEBFF9A), Color(0xFFD4FF3A), Color(0xFF94BC10)], cx: 0.35));
     final glass = _oval(214, 200, 26, 26);
     canvas.drawOval(glass, _radial(glass, _glassStops, cx: 0.35));
     canvas.drawPath(
@@ -504,7 +505,7 @@ class BilloPainter extends CustomPainter {
 
     // The paw holding it.
     final paw = _oval(190, 222, 16, 12);
-    canvas.drawOval(paw, _radial(paw, const [Color(0xFFFFFFFF), Color(0xFFF4F6FB), Color(0xFFCDD3E2)], cy: 0.25));
+    canvas.drawOval(paw, _radial(paw, const [Color(0xFFFFFFFF), Color(0xFFF5F5F8), Color(0xFFCFCFD6)], cy: 0.25));
     canvas.restore();
   }
 
@@ -532,7 +533,7 @@ class BilloPainter extends CustomPainter {
     final a = pose.sparkle.clamp(0.0, 1.0);
     if (a < 0.01) return;
     const spots = [(52.0, 64.0, 13.0), (252.0, 50.0, 15.0), (268.0, 146.0, 10.0), (36.0, 172.0, 9.0)];
-    const colors = [Color(0xFFFFC233), Color(0xFF7CF0B8)];
+    const colors = [Color(0xFFFFC233), Color(0xFFD4FF3A)];
     for (var i = 0; i < spots.length; i++) {
       final (x, y, r) = spots[i];
       final tw = 0.55 + 0.45 * math.sin(2 * math.pi * (pose.sparklePhase + i * 0.27));
@@ -562,7 +563,7 @@ class BilloPainter extends CustomPainter {
         bubble,
         _radial(bubble, [
           Colors.white.withValues(alpha: alpha),
-          const Color(0xFFDCE6FF).withValues(alpha: alpha),
+          const Color(0xFFEFFFC2).withValues(alpha: alpha),
         ], cx: 0.35),
       );
       final z = r * 0.42;
@@ -577,7 +578,7 @@ class BilloPainter extends CustomPainter {
           ..strokeWidth = math.max(1.6, r * 0.2)
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
-          ..color = const Color(0xFF1D4ED8).withValues(alpha: alpha),
+          ..color = const Color(0xFF111114).withValues(alpha: alpha),
       );
     }
   }

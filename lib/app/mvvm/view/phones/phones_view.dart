@@ -12,7 +12,7 @@ import '../../../custom_widgets/animations/app_animations.dart';
 import '../../../custom_widgets/buttons/app_buttons.dart';
 import '../../../custom_widgets/buttons/pressable.dart';
 import '../../../custom_widgets/feedback/states.dart';
-import '../../../custom_widgets/navigation/app_navigation.dart';
+import '../../../custom_widgets/navigation/page_scaffold.dart';
 import '../../model/tax.dart';
 import '../../view_model/phones/phones_view_model.dart';
 import '../calculator/widgets/tax_widgets.dart';
@@ -47,105 +47,92 @@ class _PhonesViewState extends ConsumerState<PhonesView> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final gutter = Space.gutter(context);
     final async = ref.watch(phonesViewModelProvider);
     final s = async.value;
 
-    final header = SliverPadding(
-      padding: EdgeInsets.fromLTRB(gutter, Space.sm, gutter, 0),
-      sliver: SliverToBoxAdapter(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Phones', style: AppTextStyles.display.copyWith(color: p.text)),
-            Text(
-              s == null
-                  ? 'Qeemat aur tax ek nazar mein'
-                  : [
-                      if (s.catalog.updated != null)
-                        'Prices updated: ${DateFormat('d MMM y').format(s.catalog.updated!)}',
-                      '\$1 = Rs ${s.rate.pkrPerUsd.toStringAsFixed(2)}',
-                    ].join(' · '),
-              style: AppTextStyles.body.copyWith(color: p.textSecondary),
-            ),
-            const SizedBox(height: Space.md),
-            TextField(
-              key: const Key('phonesSearch'),
-              controller: _search,
-              onChanged: _vm.setQuery,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'iPhone 16, Galaxy S25, Hot 50…',
-                prefixIcon: Icon(LucideIcons.search, size: 18, color: p.textTertiary),
-                suffixIcon: (s?.query.isEmpty ?? true)
-                    ? null
-                    : IconButton(
-                        tooltip: 'Saaf karein',
-                        icon: Icon(LucideIcons.x, size: 18, color: p.textTertiary),
-                        onPressed: () {
-                          _search.clear();
-                          _vm.setQuery('');
-                        },
-                      ),
-                filled: true,
-                fillColor: p.surface,
-                border: OutlineInputBorder(
-                  borderRadius: Radii.mdAll,
-                  borderSide: BorderSide(color: p.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: Radii.mdAll,
-                  borderSide: BorderSide(color: p.border),
-                ),
-              ),
-            ),
-            const SizedBox(height: Space.sm),
-            if (s != null)
-              SizedBox(
-                height: 38,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    _Chip(label: 'Sab', selected: s.brand == null, onTap: () => _vm.setBrand(null)),
-                    for (final b in s.catalog.brands)
-                      _Chip(label: b, selected: s.brand == b, onTap: () => _vm.setBrand(b)),
-                  ],
-                ),
-              ),
-            const SizedBox(height: Space.md),
-          ],
+    final subtitle = s == null
+        ? 'Qeemat aur tax ek nazar mein'
+        : [
+            if (s.catalog.updated != null) 'Updated ${DateFormat('d MMM').format(s.catalog.updated!)}',
+            '\$1 = Rs ${s.rate.pkrPerUsd.toStringAsFixed(2)}',
+          ].join(' · ');
+
+    final search = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextField(
+          key: const Key('phonesSearch'),
+          controller: _search,
+          onChanged: _vm.setQuery,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: 'iPhone 16, Galaxy S25, Hot 50…',
+            prefixIcon: Icon(LucideIcons.search, size: 18, color: p.textTertiary),
+            suffixIcon: (s?.query.isEmpty ?? true)
+                ? null
+                : IconButton(
+                    tooltip: 'Saaf karein',
+                    icon: Icon(LucideIcons.x, size: 18, color: p.textTertiary),
+                    onPressed: () {
+                      _search.clear();
+                      _vm.setQuery('');
+                    },
+                  ).pop(context, from: 0.7),
+            filled: true,
+            fillColor: p.surface,
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 13),
+          ),
         ),
-      ),
+        if (s != null) ...[
+          const SizedBox(height: Space.sm),
+          SizedBox(
+            height: 36,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              children: [
+                _Chip(label: 'Sab', selected: s.brand == null, onTap: () => _vm.setBrand(null)).pop(context),
+                for (final (i, b) in s.catalog.brands.indexed)
+                  _Chip(
+                    label: b,
+                    selected: s.brand == b,
+                    onTap: () => _vm.setBrand(b),
+                  ).pop(context, delay: Motion.stagger * (i + 1).clamp(0, 8)),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
 
     final List<Widget> body = async.when(
       loading: () => [
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: gutter),
-          sliver: SliverList.list(
-            children: [
-              for (var i = 0; i < 6; i++)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: Space.xs),
-                  child: SkeletonCard(height: 84),
-                ),
-            ],
-          ),
+        SliverList.list(
+          children: [
+            for (var i = 0; i < 6; i++)
+              const Padding(
+                padding: EdgeInsets.only(bottom: Space.xs),
+                child: SkeletonCard(height: 84),
+              ),
+          ],
         ),
       ],
       error: (_, _) => [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: ErrorView(message: 'Phones ki list nahi khul saki.', onRetry: _vm.retry),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(top: Space.xl),
+            child: ErrorView(message: 'Phones ki list nahi khul saki.', onRetry: _vm.retry),
+          ),
         ),
       ],
       data: (s) {
         if (s.results.isEmpty) {
           return [
-            SliverFillRemaining(
-              hasScrollBody: false,
+            SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.only(bottom: navBarClearance(context)),
+                padding: const EdgeInsets.only(top: Space.xl),
                 child: EmptyView(
                   title: 'Koi phone nahi mila',
                   message: 'Spelling check karein, ya calculator mein dollar value khud dalein.',
@@ -158,38 +145,45 @@ class _PhonesViewState extends ConsumerState<PhonesView> {
           ];
         }
         return [
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(gutter, 0, gutter, navBarClearance(context) + Space.md),
-            sliver: SliverList.builder(
-              itemCount: s.results.length + 1,
-              itemBuilder: (context, i) {
-                if (i == s.results.length) return _Footer(source: s.catalog.source);
-                final q = s.results[i];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: Space.xs),
-                  child: _PhoneRow(quote: q, onTap: () => _openDetail(q)).reveal(context, index: i),
-                );
-              },
-            ),
+          SliverList.builder(
+            itemCount: s.results.length + 1,
+            itemBuilder: (context, i) {
+              if (i == s.results.length) return _Footer(source: s.catalog.source);
+              final q = s.results[i];
+              return Padding(
+                key: ValueKey(q.phone.id),
+                padding: const EdgeInsets.only(bottom: Space.xs),
+                child: _PhoneRow(quote: q, onTap: () => _openDetail(q)).reveal(context, index: i.clamp(0, 10)),
+              );
+            },
           ),
         ];
       },
     );
 
-    return Scaffold(
-      backgroundColor: p.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: Space.contentMaxWidth),
-            child: CustomScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [header, ...body],
-            ),
+    return AppSliverPage(
+      title: 'Phones',
+      subtitle: subtitle,
+      showBack: false,
+      bottom: search,
+      slivers: [
+        SliverToBoxAdapter(
+          child: AnimatedSwitcher(
+            duration: Motion.base,
+            child: s != null && s.results.isNotEmpty
+                ? Padding(
+                    key: ValueKey(s.results.length),
+                    padding: const EdgeInsets.only(bottom: Space.xs, left: Space.xxs),
+                    child: Text(
+                      s.filtering ? '${s.results.length} phones mile' : '${s.results.length} phones',
+                      style: AppTextStyles.caption.copyWith(color: p.textTertiary),
+                    ),
+                  )
+                : const SizedBox(key: ValueKey('none'), height: 0),
           ),
         ),
-      ),
+        ...body,
+      ],
     );
   }
 

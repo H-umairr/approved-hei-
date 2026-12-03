@@ -21,7 +21,7 @@ abstract final class BrandColors {
     'Motorola': Color(0xFF5B5FC7),
   };
 
-  static Color of(String brand) => _colors[brand] ?? const Color(0xFF64708A);
+  static Color of(String brand) => _colors[brand] ?? const Color(0xFF6B6B73);
 }
 
 /// A shaded phone drawn in the brand's colour: rounded body with a lit edge,
@@ -131,7 +131,7 @@ class _PhonePainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF1E2A52), Color(0xFF0B1126)],
+          colors: [Color(0xFF2A2A31), Color(0xFF0A0A0C)],
         ).createShader(screenRect),
     );
 

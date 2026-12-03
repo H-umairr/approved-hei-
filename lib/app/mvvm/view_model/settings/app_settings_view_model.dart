@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../services/haptic_service.dart';
+import '../../../services/notification_service.dart';
 import '../../../services/prefs_service.dart';
 import '../../../services/sound_service.dart';
 
@@ -74,6 +75,8 @@ class AppSettingsViewModel extends Notifier<AppSettings> {
   Future<void> setShopName(String name) async {
     state = state.copyWith(shopName: name.trim());
     await _prefs.setShopName(name);
+    // A shop name switches Billo's tips to dukaan lines.
+    await ref.read(notificationServiceProvider).reschedule(notifPrefsOf(_prefs));
   }
 }
 

@@ -29,7 +29,8 @@ class ImeiInputFormatter extends TextInputFormatter {
   }
 }
 
-/// The IMEI box on the cobalt hero card: white field, big tabular digits.
+/// The IMEI box on the midnight hero card: a dark inset field (#26262B),
+/// white tabular digits, muted hint, lime cursor and a lime focus ring.
 class ImeiField extends StatelessWidget {
   const ImeiField({
     super.key,
@@ -47,22 +48,28 @@ class ImeiField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final Widget? trailing;
 
-  /// Sits on the cobalt card (white fill) or on a plain surface.
+  /// Sits on the midnight hero card (dark fill) or on a plain surface.
   final bool onDark;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final fill = onDark ? AppColors.white : p.surface;
-    final ink = onDark ? AppColors.ink : p.text;
-    return Container(
+    final fill = onDark ? p.heroField : p.surface;
+    final ink = onDark ? p.onHero : p.text;
+    final hint = onDark ? p.onHeroMuted : p.textTertiary;
+    final accent = onDark ? AppColors.lime : p.primaryText;
+    Widget box(bool focused) => AnimatedContainer(
+      duration: Motion.fast,
+      curve: Motion.standard,
       decoration: BoxDecoration(
         color: fill,
         borderRadius: Radii.mdAll,
-        border: onDark ? null : Border.all(color: p.border),
-        boxShadow: onDark
-            ? [BoxShadow(color: AppColors.ink.withValues(alpha: 0.18), blurRadius: 14, offset: const Offset(0, 6))]
-            : Elevation.none,
+        border: Border.all(
+          color: focused
+              ? accent.withValues(alpha: onDark ? 0.7 : 1)
+              : (onDark ? AppColors.white.withValues(alpha: 0.06) : p.border),
+          width: focused ? 1.4 : 1,
+        ),
       ),
       padding: const EdgeInsets.only(left: Space.md, right: Space.xxs),
       child: Row(
@@ -80,7 +87,8 @@ class ImeiField extends StatelessWidget {
               onSubmitted: onSubmitted,
               onChanged: onChanged,
               style: AppTextStyles.imei.copyWith(color: ink, fontSize: 18),
-              cursorColor: AppColors.cobalt,
+              cursorColor: accent,
+              keyboardAppearance: onDark || p.isDark ? Brightness.dark : Brightness.light,
               decoration: InputDecoration(
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -89,7 +97,7 @@ class ImeiField extends StatelessWidget {
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 16),
                 hintText: '15 digit IMEI',
-                hintStyle: AppTextStyles.body.copyWith(color: const Color(0xFF8A94AE), fontSize: 16),
+                hintStyle: AppTextStyles.body.copyWith(color: hint, fontSize: 16),
               ),
             ),
           ),
@@ -97,5 +105,8 @@ class ImeiField extends StatelessWidget {
         ],
       ),
     );
+    final f = focusNode;
+    if (f == null) return box(false);
+    return ListenableBuilder(listenable: f, builder: (_, _) => box(f.hasFocus));
   }
 }

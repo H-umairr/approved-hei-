@@ -21,6 +21,10 @@ class PrefsService {
   static const _madhab = 'asr_madhab';
   static const _disabledFeeds = 'disabled_feeds';
   static const _notifAsked = 'notif_asked';
+  static const _notifLunch = 'notif_lunch';
+  static const _notifOsAsked = 'notif_os_asked';
+  static const _notifSalt = 'notif_salt';
+  static const _exactAsked = 'notif_exact_asked';
 
   ThemeMode get themeMode => ThemeMode.values.asNameMap()[raw.getString(_theme)] ?? ThemeMode.system;
   Future<void> setThemeMode(ThemeMode m) async => raw.setString(_theme, m.name);
@@ -43,8 +47,29 @@ class PrefsService {
   bool get notifNamaz => raw.getBool(_notifNamaz) ?? false;
   Future<void> setNotifNamaz(bool v) async => raw.setBool(_notifNamaz, v);
 
+  bool get notifLunch => raw.getBool(_notifLunch) ?? true;
+  Future<void> setNotifLunch(bool v) async => raw.setBool(_notifLunch, v);
+
+  /// The Billo pre-permission sheet was answered (either way).
   bool get notifAsked => raw.getBool(_notifAsked) ?? false;
   Future<void> setNotifAsked(bool v) async => raw.setBool(_notifAsked, v);
+
+  /// The system permission dialog was shown at least once (iOS asks only once).
+  bool get notifOsAsked => raw.getBool(_notifOsAsked) ?? false;
+  Future<void> setNotifOsAsked(bool v) async => raw.setBool(_notifOsAsked, v);
+
+  /// We already pointed the user at Android's "Alarms & reminders" screen.
+  bool get exactAlarmAsked => raw.getBool(_exactAsked) ?? false;
+  Future<void> setExactAlarmAsked(bool v) async => raw.setBool(_exactAsked, v);
+
+  /// Per-install seed for notification times and line order (made once).
+  int get notifSalt {
+    final v = raw.getInt(_notifSalt);
+    if (v != null) return v;
+    final salt = DateTime.now().microsecondsSinceEpoch % 1000003;
+    raw.setInt(_notifSalt, salt);
+    return salt;
+  }
 
   String get cityId => raw.getString(_city) ?? 'karachi';
   Future<void> setCityId(String v) async => raw.setString(_city, v);

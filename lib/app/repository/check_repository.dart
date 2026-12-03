@@ -177,11 +177,12 @@ class CheckRepository {
 
   // ---- PTA, notes, history ---------------------------------------------
 
-  /// Saves what DIRBS said; the status comes from the message.
-  Future<CheckRecord?> setPta(int id, String message) async {
+  /// Saves what DIRBS said, verbatim. The status comes from the message and
+  /// the result [icon] file name DIRBS showed next to it (`ok_512.png`).
+  Future<CheckRecord?> setPta(int id, String message, {String? icon}) async {
     await (_db.update(_db.checks)..where((c) => c.id.equals(id))).write(
       ChecksCompanion(
-        ptaStatus: Value(PtaStatus.fromMessage(message).name),
+        ptaStatus: Value(PtaStatus.fromMessage(message, icon: icon).name),
         ptaMessage: Value(message.trim()),
         ptaCheckedAt: Value(_now()),
         updatedAt: Value(_now()),

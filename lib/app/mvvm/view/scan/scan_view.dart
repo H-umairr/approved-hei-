@@ -13,6 +13,7 @@ import '../../../config/app_tokens.dart';
 import '../../../custom_widgets/animations/app_animations.dart';
 import '../../../custom_widgets/buttons/app_buttons.dart';
 import '../../../custom_widgets/buttons/pressable.dart';
+import '../../../services/haptic_service.dart';
 import '../../../services/imei_scan_source.dart';
 import '../../model/imei.dart';
 import '../../view_model/scan/scan_view_model.dart';
@@ -34,6 +35,14 @@ class _ScanViewState extends ConsumerState<ScanView> with WidgetsBindingObserver
 
   /// Height reserved for the top bar + mode pill, below the status bar.
   static const _topControls = 124.0;
+
+  /// Last tap-to-focus point the camera accepted (drives the focus ring).
+  Offset? _focusPoint;
+  int _focusTick = 0;
+
+  /// Zoom when the current pinch began, and the last value sent.
+  double _pinchFrom = 0;
+  double _zoomSent = -1;
 
   @override
   void initState() {
@@ -99,15 +108,41 @@ class _ScanViewState extends ConsumerState<ScanView> with WidgetsBindingObserver
     }
   }
 
+  Future<void> _focus(Offset point, Size view) async {
+    final ok = await _vm.focusAt(point, view);
+    if (!ok || !mounted) return;
+    unawaited(HapticService.selection());
+    setState(() {
+      _focusPoint = point;
+      _focusTick++;
+    });
+  }
+
+  void _pinchStart(ScaleStartDetails _) {
+    _pinchFrom = _vm.zoom;
+    _zoomSent = _pinchFrom;
+  }
+
+  void _pinchUpdate(ScaleUpdateDetails d) {
+    if (d.pointerCount < 2) return;
+    final z = (_pinchFrom + (d.scale - 1) * 0.35).clamp(0.0, 1.0);
+    if ((z - _zoomSent).abs() < 0.01) return;
+    _zoomSent = z;
+    unawaited(_vm.setZoom(z));
+  }
+
   void _manual(String raw) {
     final imei = _vm.submitManual(raw);
     if (imei == null || widget.batch) return;
     context.pop<List<String>>([imei]);
   }
 
+  /// The guide frame. Barcode mode has no scan window any more (any IMEI
+  /// barcode in view counts), so its guide is sized for a dual-SIM label:
+  /// two stacked Code-128 bars.
   Rect _guideFor(Size size, EdgeInsets pad, ScanMode mode, double panel) {
-    final w = math.min(size.width - 48, 420.0);
-    final h = mode == ScanMode.text ? w * 0.6 : w * 0.38;
+    final w = math.min(size.width - 40, 440.0);
+    final h = mode == ScanMode.text ? w * 0.6 : w * 0.5;
     final top = pad.top + _topControls;
     final bottom = size.height - panel;
     final double cy = (top + (bottom - top) / 2).clamp(top + h / 2, math.max(top + h / 2, bottom - h / 2)).toDouble();
@@ -119,6 +154,7 @@ class _ScanViewState extends ConsumerState<ScanView> with WidgetsBindingObserver
     final s = ref.watch(_provider);
     final pad = MediaQuery.paddingOf(context);
     final reduced = Motion.reduced(context);
+    final p = context.palette;
 
     return PopScope<List<String>>(
       canPop: !(s.batch && s.found.isNotEmpty),
@@ -145,6 +181,28 @@ class _ScanViewState extends ConsumerState<ScanView> with WidgetsBindingObserver
                     Positioned.fill(
                       child: KeyedSubtree(key: ValueKey(source), child: source.buildPreview(context, guide)),
                     ),
+                  // Fades the preview in once the camera runs, and out while a
+                  // mode switch hands the camera to the other owner.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        opacity: showCamera && s.camera != CameraState.running ? 1 : 0,
+                        duration: reduced ? Duration.zero : Motion.slow,
+                        curve: Motion.standard,
+                        child: const ColoredBox(color: ScanColors.night),
+                      ),
+                    ),
+                  ),
+                  if (showCamera && s.camera == CameraState.running)
+                    Positioned.fill(
+                      child: GestureDetector(
+                        key: const ValueKey('scan-gestures'),
+                        behavior: HitTestBehavior.translucent,
+                        onTapUp: (d) => _focus(d.localPosition, size),
+                        onScaleStart: _pinchStart,
+                        onScaleUpdate: _pinchUpdate,
+                      ),
+                    ),
                   if (showCamera) ...[
                     Positioned.fill(
                       child: IgnorePointer(child: CustomPaint(painter: ScrimPainter(guide))),
@@ -155,14 +213,30 @@ class _ScanViewState extends ConsumerState<ScanView> with WidgetsBindingObserver
                           guide: guide,
                           target: _lockRect(s.lock, size, guide),
                           locked: s.lock != null,
+                          pulse: s.accepted,
                           reduced: reduced,
                         ),
                       ),
                     ),
-                    if (s.camera == CameraState.running && s.lock == null && !reduced)
-                      Positioned.fromRect(
-                        rect: guide.deflate(10),
-                        child: const IgnorePointer(child: Laser()),
+                    Positioned.fromRect(
+                      rect: guide.deflate(10),
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          opacity: s.camera == CameraState.running && s.lock == null && !reduced ? 1 : 0,
+                          duration: Motion.fast,
+                          child: s.camera == CameraState.running && !reduced ? const Laser() : null,
+                        ),
+                      ),
+                    ),
+                    if (_focusPoint case final f?)
+                      Positioned(
+                        left: f.dx - 36,
+                        top: f.dy - 36,
+                        width: 72,
+                        height: 72,
+                        child: IgnorePointer(
+                          child: FocusRing(key: ValueKey(_focusTick), reduced: reduced),
+                        ),
                       ),
                     Positioned(
                       left: 24,
@@ -184,6 +258,23 @@ class _ScanViewState extends ConsumerState<ScanView> with WidgetsBindingObserver
                         style: AppTextStyles.body.copyWith(color: AppColors.white.withValues(alpha: 0.86)),
                       ),
                     ),
+                    if (guide.bottom + 64 < size.height - panel)
+                      Positioned(
+                        left: 32,
+                        right: 32,
+                        top: guide.bottom + 44,
+                        child: IgnorePointer(
+                          child: Text(
+                            s.mode == ScanMode.text
+                                ? 'Dhundla ho to number par tap karein.'
+                                : 'Door hai? Do ungliyon se zoom karein.',
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.caption.copyWith(color: AppColors.white.withValues(alpha: 0.5)),
+                          ),
+                        ),
+                      ),
                   ],
                   Column(
                     children: [
@@ -192,6 +283,8 @@ class _ScanViewState extends ConsumerState<ScanView> with WidgetsBindingObserver
                         batch: s.batch,
                         torchOn: s.torchOn,
                         torchEnabled: s.camera == CameraState.running,
+                        accent: p.primary,
+                        onAccent: p.onPrimary,
                         onClose: _close,
                         onTorch: _vm.toggleTorch,
                       ),
@@ -243,6 +336,8 @@ class _TopBar extends StatelessWidget {
     required this.batch,
     required this.torchOn,
     required this.torchEnabled,
+    required this.accent,
+    required this.onAccent,
     required this.onClose,
     required this.onTorch,
   });
@@ -250,6 +345,8 @@ class _TopBar extends StatelessWidget {
   final bool batch;
   final bool torchOn;
   final bool torchEnabled;
+  final Color accent;
+  final Color onAccent;
   final VoidCallback onClose;
   final VoidCallback onTorch;
 
@@ -281,17 +378,15 @@ class _TopBar extends StatelessWidget {
             duration: Motion.fast,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              boxShadow: torchOn
-                  ? [BoxShadow(color: AppColors.mint.withValues(alpha: 0.45), blurRadius: 18)]
-                  : const [],
+              boxShadow: torchOn ? [BoxShadow(color: accent.withValues(alpha: 0.45), blurRadius: 18)] : const [],
             ),
             child: IconDisc(
               key: const ValueKey('scan-torch'),
               icon: torchOn ? LucideIcons.flashlight : LucideIcons.flashlightOff,
               onTap: torchEnabled ? onTorch : null,
               semanticLabel: torchOn ? 'Torch band karein' : 'Torch jalayein',
-              background: torchOn ? AppColors.mint : AppColors.white.withValues(alpha: 0.14),
-              foreground: torchOn ? AppColors.ink : AppColors.white,
+              background: torchOn ? accent : AppColors.white.withValues(alpha: 0.14),
+              foreground: torchOn ? onAccent : AppColors.white,
               border: false,
             ),
           ),
@@ -307,10 +402,11 @@ class _StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = context.palette.primary;
     final (text, color) = switch (state) {
       ScanState(galleryBusy: true) => ('Tasveer parh rahe hain…', AppColors.white),
       ScanState(camera: CameraState.starting || CameraState.idle) => ('Camera khul raha hai…', AppColors.white),
-      ScanState(lock: != null) => ('IMEI mil gaya', AppColors.mint),
+      ScanState(lock: != null) => ('IMEI mil gaya', accent),
       _ => ('IMEI dhoond rahe hain…', AppColors.white),
     };
     return Container(
@@ -323,7 +419,7 @@ class _StatusPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          PulseDot(color: color == AppColors.mint ? AppColors.mint : AppColors.white, size: 6),
+          PulseDot(color: color, size: 6),
           Flexible(
             child: AnimatedSwitcher(
               duration: Motion.base,
@@ -391,12 +487,7 @@ class FoundPanel extends StatelessWidget {
             if (s.batch) _BatchSummary(state: s) else _SingleChips(state: s, onToggle: onToggle),
             const SizedBox(height: Space.md),
             if (s.batch)
-              PrimaryButton(
-                label: 'Done',
-                icon: LucideIcons.check,
-                tone: ButtonTone.mint,
-                onPressed: s.found.isEmpty ? null : onCheck,
-              )
+              PrimaryButton(label: 'Done', icon: LucideIcons.check, onPressed: s.found.isEmpty ? null : onCheck)
             else
               PrimaryButton(
                 label: 'Check karein',
@@ -467,6 +558,7 @@ class _BatchSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = context.palette.primary;
     final recent = state.found.reversed.take(6).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -518,7 +610,7 @@ class _BatchSummary extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.white.withValues(alpha: i == 0 ? 0.16 : 0.08),
                       borderRadius: BorderRadius.circular(Radii.pill),
-                      border: Border.all(color: i == 0 ? AppColors.mint : AppColors.white.withValues(alpha: 0.1)),
+                      border: Border.all(color: i == 0 ? accent : AppColors.white.withValues(alpha: 0.1)),
                     ),
                     child: Text(
                       Imei.mask(recent[i].imei),
@@ -545,6 +637,7 @@ class ImeiChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final on = found.selected;
+    final p = context.palette;
     return Pressable(
       onTap: onTap,
       selected: on,
@@ -559,11 +652,11 @@ class ImeiChip extends StatelessWidget {
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [AppColors.cobaltLight.withValues(alpha: 0.5), AppColors.cobaltDeep.withValues(alpha: 0.5)],
+                  colors: [p.primary.withValues(alpha: 0.22), p.primary.withValues(alpha: 0.08)],
                 )
               : null,
           color: on ? null : AppColors.white.withValues(alpha: 0.06),
-          border: Border.all(color: on ? AppColors.mint : AppColors.white.withValues(alpha: 0.14), width: on ? 1.4 : 1),
+          border: Border.all(color: on ? p.primary : AppColors.white.withValues(alpha: 0.14), width: on ? 1.4 : 1),
         ),
         child: Row(
           children: [
@@ -573,10 +666,10 @@ class ImeiChip extends StatelessWidget {
               height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: on ? AppColors.mint : Colors.transparent,
-                border: Border.all(color: on ? AppColors.mint : AppColors.white.withValues(alpha: 0.4), width: 1.5),
+                color: on ? p.primary : Colors.transparent,
+                border: Border.all(color: on ? p.primary : AppColors.white.withValues(alpha: 0.4), width: 1.5),
               ),
-              child: on ? const Icon(LucideIcons.check, size: 14, color: AppColors.ink) : null,
+              child: on ? Icon(LucideIcons.check, size: 14, color: p.onPrimary) : null,
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -588,9 +681,7 @@ class ImeiChip extends StatelessWidget {
                     found.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.micro.copyWith(
-                      color: on ? AppColors.mint : AppColors.white.withValues(alpha: 0.6),
-                    ),
+                    style: AppTextStyles.micro.copyWith(color: on ? p.primary : AppColors.white.withValues(alpha: 0.6)),
                   ),
                   FittedBox(
                     fit: BoxFit.scaleDown,

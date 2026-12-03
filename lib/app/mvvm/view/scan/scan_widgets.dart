@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -13,13 +15,14 @@ import '../../../services/imei_scan_source.dart';
 import '../../model/imei.dart';
 import '../../view_model/scan/scan_view_model.dart';
 
-/// The scanner is always dark, in both themes.
+/// The scanner is always dark (a neutral midnight), in both themes. Accents
+/// come from `context.palette` (primary / accent), never from here.
 abstract final class ScanColors {
-  static const night = Color(0xFF05080F);
-  static const panelTop = Color(0xF0121A30);
-  static const panelBottom = Color(0xFA0A0F1E);
-  static const card = Color(0xFF141B2E);
-  static const backdrop = RadialGradient(center: Alignment(0, -0.35), radius: 1.1, colors: [Color(0xFF16224A), night]);
+  static const night = Color(0xFF09090B);
+  static const panelTop = Color(0xF0161619);
+  static const panelBottom = Color(0xFA0E0E10);
+  static const card = Color(0xFF18181C);
+  static const backdrop = RadialGradient(center: Alignment(0, -0.35), radius: 1.1, colors: [Color(0xFF1F1F25), night]);
 }
 
 /// Dims everything but the guide frame.
@@ -48,28 +51,81 @@ class ScrimPainter extends CustomPainter {
   bool shouldRepaint(ScrimPainter old) => old.guide != guide;
 }
 
-/// Guide-frame corners that glide onto the detected code (§7.3 item 5).
-/// Under reduced motion they stay on the guide and only turn mint.
+/// Guide-frame corners that glide onto the detected code (§7.3 item 5) and
+/// give a short spring "bump" each time a new IMEI is accepted ([pulse]).
+/// Under reduced motion they stay on the guide and only change colour.
 class LockFrame extends StatelessWidget {
-  const LockFrame({super.key, required this.guide, this.target, required this.locked, required this.reduced});
+  const LockFrame({
+    super.key,
+    required this.guide,
+    this.target,
+    required this.locked,
+    this.pulse = 0,
+    required this.reduced,
+  });
 
   final Rect guide;
   final Rect? target;
   final bool locked;
+  final int pulse;
   final bool reduced;
 
   @override
   Widget build(BuildContext context) {
+    final accent = context.palette.primary;
     final end = reduced ? guide : (target ?? guide);
-    return TweenAnimationBuilder<Rect?>(
-      tween: RectTween(end: end),
-      duration: reduced ? Duration.zero : Motion.base,
-      curve: Motion.emphasized,
-      builder: (_, r, _) => TweenAnimationBuilder<Color?>(
-        tween: ColorTween(end: locked ? AppColors.mint : AppColors.white),
-        duration: reduced ? Duration.zero : Motion.fast,
-        builder: (_, c, _) => CustomPaint(painter: CornersPainter(r ?? guide, c ?? AppColors.white, glow: locked)),
-      ),
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('lock-pulse-$pulse'),
+      tween: Tween(begin: pulse == 0 || reduced ? 1 : 0, end: 1),
+      duration: const Duration(milliseconds: 420),
+      builder: (_, t, _) {
+        // 0 → 1: a quick outward bump that settles (sin hump).
+        final bump = math.sin(t * math.pi) * 8;
+        return TweenAnimationBuilder<Rect?>(
+          tween: RectTween(end: end),
+          duration: reduced ? Duration.zero : Motion.base,
+          curve: Motion.emphasized,
+          builder: (_, r, _) => TweenAnimationBuilder<Color?>(
+            tween: ColorTween(end: locked ? accent : AppColors.white),
+            duration: reduced ? Duration.zero : Motion.fast,
+            builder: (_, c, _) => CustomPaint(
+              painter: CornersPainter((r ?? guide).inflate(bump), c ?? AppColors.white, glow: locked || bump > 0.5),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Tap-to-focus ring: settles from 1.4× to 1× and fades out.
+class FocusRing extends StatelessWidget {
+  const FocusRing({super.key, required this.reduced});
+  final bool reduced;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.palette.primary;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: reduced ? Duration.zero : const Duration(milliseconds: 1100),
+      builder: (_, t, _) {
+        final grow = Motion.emphasized.transform((t / 0.3).clamp(0.0, 1.0));
+        final fade = t < 0.7 ? 1.0 : 1 - (t - 0.7) / 0.3;
+        return Opacity(
+          opacity: reduced ? 0 : fade.clamp(0.0, 1.0),
+          child: Transform.scale(
+            scale: 1.4 - 0.4 * grow,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.sm),
+                border: Border.all(color: accent, width: 1.6),
+                boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.3), blurRadius: 10)],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -125,7 +181,7 @@ class CornersPainter extends CustomPainter {
   bool shouldRepaint(CornersPainter old) => old.rect != rect || old.color != color || old.glow != glow;
 }
 
-/// Mint laser sweeping the guide while searching.
+/// Accent → primary (mint → lime) laser sweeping the guide while searching.
 class Laser extends StatefulWidget {
   const Laser({super.key});
   @override
@@ -143,22 +199,28 @@ class _LaserState extends State<Laser> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _c,
-    builder: (_, _) => Align(
-      alignment: Alignment(0, Motion.inOut.transform(_c.value) * 2 - 1),
-      child: Container(
-        height: 2.5,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(2),
-          gradient: LinearGradient(
-            colors: [AppColors.mint.withValues(alpha: 0), AppColors.mint, AppColors.mint.withValues(alpha: 0)],
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, _) {
+        // The colour drifts from accent (mint) to primary (lime) as it sweeps.
+        final t = Motion.inOut.transform(_c.value);
+        final c = Color.lerp(p.accent, p.primary, t)!;
+        return Align(
+          alignment: Alignment(0, t * 2 - 1),
+          child: Container(
+            height: 2.5,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(2),
+              gradient: LinearGradient(colors: [p.accent.withValues(alpha: 0), c, p.primary.withValues(alpha: 0)]),
+              boxShadow: [BoxShadow(color: c.withValues(alpha: 0.55), blurRadius: 12, spreadRadius: 1)],
+            ),
           ),
-          boxShadow: [BoxShadow(color: AppColors.mint.withValues(alpha: 0.55), blurRadius: 12, spreadRadius: 1)],
-        ),
-      ),
-    ),
-  );
+        );
+      },
+    );
+  }
 }
 
 /// Barcode / Text / Gallery segmented pill.
@@ -175,6 +237,7 @@ class ModePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final index = _items.indexWhere((e) => e.$1 == mode);
     final reduced = Motion.reduced(context);
     return Center(
@@ -200,9 +263,11 @@ class ModePill extends StatelessWidget {
                   heightFactor: 1,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: p.primary,
                       borderRadius: BorderRadius.circular(Radii.pill),
-                      boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 2))],
+                      boxShadow: [
+                        BoxShadow(color: p.primary.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 2)),
+                      ],
                     ),
                   ),
                 ),
@@ -221,7 +286,7 @@ class ModePill extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(icon, size: 15, color: m == mode ? AppColors.ink : AppColors.white),
+                              Icon(icon, size: 15, color: m == mode ? p.onPrimary : AppColors.white),
                               const SizedBox(width: 5),
                               Flexible(
                                 child: Text(
@@ -230,7 +295,7 @@ class ModePill extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTextStyles.caption.copyWith(
                                     fontWeight: FontWeight.w700,
-                                    color: m == mode ? AppColors.ink : AppColors.white.withValues(alpha: 0.85),
+                                    color: m == mode ? p.onPrimary : AppColors.white.withValues(alpha: 0.85),
                                   ),
                                 ),
                               ),
@@ -293,6 +358,7 @@ class _CameraBlockedCardState extends State<CameraBlockedCard> {
   @override
   Widget build(BuildContext context) {
     final white = AppColors.white;
+    final p = context.palette;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.md),
       child: Center(
@@ -316,14 +382,10 @@ class _CameraBlockedCardState extends State<CameraBlockedCard> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [AppColors.cobaltLight, AppColors.cobaltDeep],
-                    ),
-                    boxShadow: [BoxShadow(color: AppColors.cobalt.withValues(alpha: 0.5), blurRadius: 18)],
+                    color: p.primary,
+                    boxShadow: [BoxShadow(color: p.primary.withValues(alpha: 0.4), blurRadius: 18)],
                   ),
-                  child: const Icon(LucideIcons.cameraOff, color: AppColors.white, size: 24),
+                  child: Icon(LucideIcons.cameraOff, color: p.onPrimary, size: 24),
                 ).pop(context),
                 const SizedBox(height: Space.md),
                 Text(
@@ -373,14 +435,14 @@ class _CameraBlockedCardState extends State<CameraBlockedCard> {
                             ],
                             onSubmitted: (_) => _submit(),
                             style: AppTextStyles.imei.copyWith(color: white),
-                            cursorColor: AppColors.mint,
+                            cursorColor: p.primary,
                             decoration: InputDecoration(
                               hintText: '15 digit IMEI',
                               hintStyle: AppTextStyles.body.copyWith(color: white.withValues(alpha: 0.35)),
                               filled: true,
                               fillColor: white.withValues(alpha: 0.06),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                              suffixIcon: valid ? const Icon(LucideIcons.circleCheck, color: AppColors.mint) : null,
+                              suffixIcon: valid ? Icon(LucideIcons.circleCheck, color: p.primary) : null,
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: Radii.mdAll,
                                 borderSide: BorderSide(color: white.withValues(alpha: 0.12)),
@@ -388,7 +450,7 @@ class _CameraBlockedCardState extends State<CameraBlockedCard> {
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: Radii.mdAll,
                                 borderSide: BorderSide(
-                                  color: valid ? AppColors.mint : AppColors.cobaltLight,
+                                  color: valid ? p.primary : white.withValues(alpha: 0.5),
                                   width: 1.5,
                                 ),
                               ),
@@ -400,7 +462,7 @@ class _CameraBlockedCardState extends State<CameraBlockedCard> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.caption.copyWith(
-                              color: valid ? AppColors.mint : white.withValues(alpha: hint == null ? 0.5 : 0.8),
+                              color: valid ? p.primary : white.withValues(alpha: hint == null ? 0.5 : 0.8),
                               fontWeight: valid ? FontWeight.w700 : FontWeight.w500,
                             ),
                           ),

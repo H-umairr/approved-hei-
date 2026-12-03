@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../config/app_colors.dart';
@@ -15,6 +14,7 @@ import '../../../custom_widgets/animations/app_animations.dart';
 import '../../../custom_widgets/buttons/app_buttons.dart';
 import '../../../custom_widgets/buttons/pressable.dart';
 import '../../../custom_widgets/feedback/states.dart';
+import '../../../custom_widgets/navigation/page_scaffold.dart';
 import '../../../custom_widgets/snackbars/app_snackbar.dart';
 import '../../../custom_widgets/surfaces/app_card.dart';
 import '../../../repository/apis/fx_api.dart';
@@ -25,6 +25,7 @@ import '../phones/widgets/phone_thumb.dart';
 import 'widgets/tax_widgets.dart';
 
 /// Offline PTA tax calculator (spec §5.6). Pushed at `/calculator?usd=&phone=`.
+/// The bar (back, title, rates refresh) stays pinned; the form scrolls under it.
 class CalculatorView extends ConsumerWidget {
   const CalculatorView({super.key, this.usd, this.phoneId});
 
@@ -36,81 +37,43 @@ class CalculatorView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.palette;
     final provider = calculatorViewModelProvider(CalculatorArgs(usd: usd, phoneId: phoneId));
     final async = ref.watch(provider);
-    final gutter = Space.gutter(context);
-    return Scaffold(
-      backgroundColor: p.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: Space.contentMaxWidth),
+    final value = async.value;
+    final vm = ref.read(provider.notifier);
+
+    Future<void> refresh() async {
+      final r = await vm.refreshRates();
+      AppSnackbar.show(r.message, tone: r.ok ? SnackTone.success : SnackTone.warning);
+    }
+
+    return AppSliverPage(
+      title: 'Tax calculator',
+      subtitle: 'Offline andaza · ${fiscalYearLabel(value?.calculator.effectiveFrom)} slabs',
+      actions: [if (value != null) _RefreshButton(onRefresh: refresh)],
+      slivers: [
+        SliverToBoxAdapter(
+          child: AnimatedSwitcher(
+            duration: Motion.base,
+            switchInCurve: Motion.standard,
             child: switch (async) {
-              AsyncData(:final value) => _CalculatorBody(state: value, provider: provider),
-              AsyncError() => Column(
-                children: [
-                  Padding(padding: EdgeInsets.fromLTRB(gutter, Space.xs, gutter, 0), child: const _Header()),
-                  Expanded(
-                    child: ErrorView(
-                      message: 'Tax table load nahi hua. App dobara kholein.',
-                      onRetry: () => ref.invalidate(provider),
-                    ),
-                  ),
-                ],
+              AsyncData(:final value) => _CalculatorBody(key: const ValueKey('calc'), state: value, provider: provider),
+              AsyncError() => Padding(
+                key: const ValueKey('error'),
+                padding: const EdgeInsets.only(top: Space.xl),
+                child: ErrorView(
+                  message: 'Tax table load nahi hua. App dobara kholein.',
+                  onRetry: () => ref.invalidate(provider),
+                ),
               ),
-              _ => ListView(
-                padding: EdgeInsets.fromLTRB(gutter, Space.xs, gutter, Space.xxxl),
-                children: const [
-                  _Header(),
-                  SizedBox(height: Space.lg),
-                  LoadingView(status: 'Slabs aa rahe hain…'),
-                ],
+              _ => const Padding(
+                key: ValueKey('loading'),
+                padding: EdgeInsets.only(top: Space.lg),
+                child: LoadingView(status: 'Slabs aa rahe hain…'),
               ),
             },
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({this.effectiveFrom, this.onRefresh});
-
-  final DateTime? effectiveFrom;
-
-  /// Null hides the refresh button (while loading).
-  final Future<void> Function()? onRefresh;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Row(
-      children: [
-        IconDisc(icon: LucideIcons.chevronLeft, semanticLabel: 'Wapas', onTap: () => context.pop()),
-        const SizedBox(width: Space.sm),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Tax calculator',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.headline.copyWith(color: p.text),
-              ),
-              Text(
-                'Offline andaza · ${fiscalYearLabel(effectiveFrom)} slabs',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.caption.copyWith(color: p.textSecondary),
-              ),
-            ],
-          ),
-        ),
-        if (onRefresh != null) ...[const SizedBox(width: Space.sm), _RefreshButton(onRefresh: onRefresh!)],
       ],
     );
   }
@@ -145,16 +108,17 @@ class _RefreshButtonState extends State<_RefreshButton> {
       return Semantics(
         label: 'Rates aa rahe hain',
         child: SizedBox.square(
-          dimension: 44,
+          dimension: 40,
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: CircularProgressIndicator(strokeWidth: 2.4, color: p.primary),
+            child: CircularProgressIndicator(strokeWidth: 2.4, color: p.primaryText),
           ),
         ),
       );
     }
     return IconDisc(
       key: const Key('ratesRefresh'),
+      size: 40,
       icon: LucideIcons.refreshCw,
       semanticLabel: 'Rates refresh karein',
       onTap: _tap,
@@ -163,7 +127,7 @@ class _RefreshButtonState extends State<_RefreshButton> {
 }
 
 class _CalculatorBody extends ConsumerWidget {
-  const _CalculatorBody({required this.state, required this.provider});
+  const _CalculatorBody({super.key, required this.state, required this.provider});
 
   final CalculatorState state;
   final AsyncNotifierProvider<CalculatorViewModel, CalculatorState> provider;
@@ -171,51 +135,38 @@ class _CalculatorBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final vm = ref.read(provider.notifier);
-    final gutter = Space.gutter(context);
     final cliff = state.cliff;
     final b = state.breakdown;
-    return ListView(
-      padding: EdgeInsets.fromLTRB(gutter, Space.xs, gutter, MediaQuery.paddingOf(context).bottom + Space.xxxl),
+    return StaggeredColumn(
+      spacing: Space.md,
       children: [
-        _Header(effectiveFrom: state.calculator.effectiveFrom, onRefresh: () => _refresh(vm)),
-        const SizedBox(height: Space.lg),
-        StaggeredColumn(
-          spacing: Space.md,
-          children: [
-            _ModeSwitch(mode: state.mode, onChanged: vm.setMode),
-            _PhonePicker(
-              phone: state.phone,
-              enabled: state.catalog != null,
-              onPick: () => _openPicker(context, vm),
-              onClear: vm.clearPhone,
-            ),
-            _ValueCard(state: state, vm: vm),
-            _RateLine(rate: state.rate, onEdit: () => _editRate(context, vm, state.rate)),
-            _TotalCard(state: state),
-            if (cliff != null) _CliffTipCard(tip: cliff),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TaxLegend(breakdown: b),
-                  if (b.provisional) ...[
-                    const SizedBox(height: Space.sm),
-                    ProvisionalNotes(notes: provisionalNotes(b, featurePhone: state.featurePhone)),
-                  ],
-                ],
-              ),
-            ),
-            const _OverseasNote(),
-            const _Disclaimer(),
-          ],
+        _ModeSwitch(mode: state.mode, onChanged: vm.setMode),
+        _PhonePicker(
+          phone: state.phone,
+          enabled: state.catalog != null,
+          onPick: () => _openPicker(context, vm),
+          onClear: vm.clearPhone,
         ),
+        _ValueCard(state: state, vm: vm),
+        _RateLine(rate: state.rate, onEdit: () => _editRate(context, vm, state.rate)),
+        _TotalCard(state: state),
+        if (cliff != null) _CliffTipCard(tip: cliff),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TaxLegend(breakdown: b),
+              if (b.provisional) ...[
+                const SizedBox(height: Space.sm),
+                ProvisionalNotes(notes: provisionalNotes(b, featurePhone: state.featurePhone)),
+              ],
+            ],
+          ),
+        ),
+        const _OverseasNote(),
+        const _Disclaimer(),
       ],
     );
-  }
-
-  Future<void> _refresh(CalculatorViewModel vm) async {
-    final r = await vm.refreshRates();
-    AppSnackbar.show(r.message, tone: r.ok ? SnackTone.success : SnackTone.warning);
   }
 
   Future<void> _openPicker(BuildContext context, CalculatorViewModel vm) async {
@@ -571,7 +522,7 @@ class _ValueCardState extends State<_ValueCard> {
                   textInputAction: TextInputAction.done,
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,5}(\.\d{0,2})?'))],
                   style: AppTextStyles.money.copyWith(color: p.text),
-                  cursorColor: p.primary,
+                  cursorColor: p.primaryText,
                   decoration: const InputDecoration(
                     isDense: true,
                     filled: false,
@@ -675,9 +626,11 @@ class _SlabSlider extends StatelessWidget {
                   track: p.fill,
                   tick: p.borderStrong,
                   cliff: p.taxDue.solid,
-                  active: [p.primaryLight, p.primary],
+                  active: [Color.lerp(p.inverse, p.surface, 0.25)!, p.inverse],
                   thumbFill: AppColors.white,
-                  ring: p.primary,
+                  ring: p.inverse,
+                  dot: p.isDark ? AppColors.midnight : AppColors.lime,
+                  passedTick: p.onInverse.withValues(alpha: 0.6),
                   dark: p.isDark,
                 ),
               ),
@@ -701,6 +654,8 @@ class _SliderPainter extends CustomPainter {
     required this.active,
     required this.thumbFill,
     required this.ring,
+    required this.dot,
+    required this.passedTick,
     required this.dark,
   });
 
@@ -708,7 +663,7 @@ class _SliderPainter extends CustomPainter {
   final List<double> ticks;
   final double cliffTick;
   final double thumb;
-  final Color track, tick, cliff, thumbFill, ring;
+  final Color track, tick, cliff, thumbFill, ring, dot, passedTick;
   final List<Color> active;
   final bool dark;
 
@@ -738,7 +693,7 @@ class _SliderPainter extends CustomPainter {
         Offset(x(v), cy - (isCliff ? 11 : 8)),
         Offset(x(v), cy + (isCliff ? 11 : 8)),
         Paint()
-          ..color = isCliff ? cliff : (passed ? Colors.white.withValues(alpha: 0.7) : tick)
+          ..color = isCliff ? cliff : (passed ? passedTick : tick)
           ..strokeWidth = isCliff ? 2.2 : 1.4
           ..strokeCap = StrokeCap.round,
       );
@@ -759,7 +714,7 @@ class _SliderPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [thumbFill, const Color(0xFFE6EBF5)],
+          colors: [thumbFill, const Color(0xFFEBEBEE)],
         ).createShader(Rect.fromCircle(center: c, radius: thumb / 2)),
     );
     canvas.drawCircle(
@@ -770,7 +725,8 @@ class _SliderPainter extends CustomPainter {
         ..strokeWidth = 2
         ..color = ring,
     );
-    canvas.drawCircle(c, 4, Paint()..color = ring);
+    canvas.drawCircle(c, 5, Paint()..color = ring);
+    canvas.drawCircle(c, 3, Paint()..color = dot);
   }
 
   @override
@@ -933,47 +889,45 @@ class _TotalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final b = state.breakdown;
-    final on = p.onInverse;
-    return Container(
+    final on = p.onHero;
+    return HeroCard(
       key: const Key('totalCard'),
-      padding: const EdgeInsets.all(Space.lg),
-      decoration: BoxDecoration(
-        borderRadius: Radii.xlAll,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: p.isDark
-              ? [const Color(0xFFFFFFFF), const Color(0xFFE4EAF8)]
-              : [const Color(0xFF1B2A55), AppColors.ink, const Color(0xFF0A1230)],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: (p.isDark ? Colors.black : AppColors.ink).withValues(alpha: p.isDark ? 0.5 : 0.28),
-            blurRadius: 26,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
+      tilt: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '${b.mode.label.toUpperCase()} · KUL TAX',
-            style: AppTextStyles.micro.copyWith(color: on.withValues(alpha: 0.6)),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${b.mode.label.toUpperCase()} · KUL TAX',
+                  style: AppTextStyles.micro.copyWith(color: p.onHeroMuted),
+                ),
+              ),
+              if (b.provisional)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(Radii.pill),
+                  ),
+                  child: Text('ANDAZA', style: AppTextStyles.micro.copyWith(color: p.onHeroMuted)),
+                ).pop(context),
+            ],
           ),
           const SizedBox(height: Space.xs),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: AnimatedRupees(b.total, style: AppTextStyles.money.copyWith(color: on, fontSize: 38)),
+            child: AnimatedRupees(b.total, style: AppTextStyles.money.copyWith(color: AppColors.lime, fontSize: 40)),
           ),
           const SizedBox(height: 4),
           Text(
             'Customs value ${formatPkr(b.customsValuePkr)} (\$${_usd(b.usd)} × ${formatRate(b.rate)})',
-            style: AppTextStyles.caption.copyWith(color: on.withValues(alpha: 0.65)),
+            style: AppTextStyles.caption.copyWith(color: p.onHeroMuted),
           ),
           const SizedBox(height: Space.md),
-          TaxBreakdownBar(breakdown: b, trackColor: on.withValues(alpha: 0.1)),
+          TaxBreakdownBar(breakdown: b, trackColor: on.withValues(alpha: 0.08)),
           const SizedBox(height: Space.sm),
           Wrap(
             spacing: Space.sm,
@@ -1172,7 +1126,7 @@ class _SearchField extends StatelessWidget {
         enabledBorder: const OutlineInputBorder(borderRadius: Radii.mdAll, borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(
           borderRadius: Radii.mdAll,
-          borderSide: BorderSide(color: p.primary),
+          borderSide: BorderSide(color: p.primaryText),
         ),
       ),
     );

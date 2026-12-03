@@ -16,16 +16,17 @@ class NavSpec {
   final IconData icon;
   final String label;
 
-  /// Small cobalt dot (History after a batch finishes).
+  /// Small lime dot (History after a batch finishes).
   final bool badge;
 }
 
 /// Space a tab's scroll content needs so its last item clears the floating pill.
 double navBarClearance(BuildContext context) => MediaQuery.viewPaddingOf(context).bottom + 96;
 
-/// Floating pill (ported from AntiBott): two discs each side of the cobalt
-/// Scan disc. One ink disc slides between tabs like liquid (spec §7.3 item 1);
-/// the Scan disc breathes sonar rings when [scanBreathing] (item 2).
+/// Floating white pill (ported from AntiBott): two discs each side of the lime
+/// Scan disc. One midnight disc (lime in dark mode) slides between tabs like
+/// liquid, carrying a lime (dark: midnight) icon; the Scan disc breathes lime
+/// sonar rings when [scanBreathing].
 class AppNavBar extends StatelessWidget {
   const AppNavBar({
     super.key,
@@ -66,13 +67,17 @@ class AppNavBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: p.surfaceRaised,
                 borderRadius: BorderRadius.circular(Radii.pill),
-                border: Border.all(color: p.isDark ? p.border : p.primary.withValues(alpha: 0.22)),
+                border: Border.all(color: p.isDark ? p.border : AppColors.midnight.withValues(alpha: 0.06)),
                 boxShadow: [
-                  ...Elevation.floating(p.isDark),
                   BoxShadow(
-                    color: p.primary.withValues(alpha: p.isDark ? 0.08 : 0.12),
-                    blurRadius: 18,
-                    offset: const Offset(0, 2),
+                    color: p.isDark ? const Color(0x80000000) : AppColors.midnight.withValues(alpha: 0.12),
+                    blurRadius: 30,
+                    offset: const Offset(0, 12),
+                  ),
+                  BoxShadow(
+                    color: p.isDark ? const Color(0x40000000) : AppColors.midnight.withValues(alpha: 0.05),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
                   ),
                 ],
               ),
@@ -108,7 +113,7 @@ class AppNavBar extends StatelessWidget {
   }
 }
 
-/// The single ink disc under the selected tab. Slides with a spring and
+/// The single midnight (dark: lime) disc under the selected tab. Slides with a spring and
 /// stretches 12 % sideways mid-flight, then settles.
 class _LiquidIndicator extends StatefulWidget {
   const _LiquidIndicator({required this.left, required this.color});
@@ -165,7 +170,7 @@ class _LiquidIndicatorState extends State<_LiquidIndicator> with SingleTickerPro
             color: widget.color,
             borderRadius: BorderRadius.circular(Radii.pill),
             boxShadow: [
-              BoxShadow(color: widget.color.withValues(alpha: 0.18), blurRadius: 10, offset: const Offset(0, 3)),
+              BoxShadow(color: widget.color.withValues(alpha: 0.24), blurRadius: 12, offset: const Offset(0, 4)),
             ],
           ),
         ),
@@ -199,7 +204,7 @@ class _NavDisc extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               TweenAnimationBuilder<Color?>(
-                tween: ColorTween(end: selected ? p.onInverse : p.textTertiary),
+                tween: ColorTween(end: selected ? p.onInverseAccent : p.textSecondary),
                 duration: Motion.base,
                 builder: (_, c, _) => AnimatedScale(
                   scale: selected ? 1.0 : 0.94,
@@ -216,7 +221,7 @@ class _NavDisc extends StatelessWidget {
                     width: 10,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: p.primary,
+                      color: p.isDark ? p.primary : p.primaryDeep,
                       shape: BoxShape.circle,
                       border: Border.all(color: p.surfaceRaised, width: 2),
                     ),
@@ -230,7 +235,8 @@ class _NavDisc extends StatelessWidget {
   }
 }
 
-/// The cobalt Scan disc. With [breathing], two hairline rings swell out of it.
+/// The lime Scan disc with a midnight glyph. With [breathing], two hairline
+/// lime rings swell out of it.
 class ScanDisc extends StatelessWidget {
   const ScanDisc({super.key, required this.onTap, this.size = 58, this.breathing = false});
   final VoidCallback onTap;
@@ -250,7 +256,14 @@ class ScanDisc extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [p.primaryLight, p.primary, p.primaryDeep],
         ),
-        boxShadow: [BoxShadow(color: p.primary.withValues(alpha: 0.34), blurRadius: 12, offset: const Offset(0, 3))],
+        border: Border.all(color: AppColors.white.withValues(alpha: 0.35), width: 0.8),
+        boxShadow: [
+          BoxShadow(
+            color: p.primaryDeep.withValues(alpha: p.isDark ? 0.3 : 0.5),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Icon(LucideIcons.scanLine, size: 25, color: p.onPrimary),
     );
@@ -273,7 +286,13 @@ class ScanDisc extends StatelessWidget {
                   left: -size * 0.35,
                   top: -size * 0.35,
                   child: IgnorePointer(
-                    child: SonarRings(size: size * 1.7, inner: size, color: p.primary, rings: 2, maxAlpha: 0.35),
+                    child: SonarRings(
+                      size: size * 1.7,
+                      inner: size,
+                      color: p.isDark ? p.primary : p.primaryDeep,
+                      rings: 2,
+                      maxAlpha: p.isDark ? 0.4 : 0.6,
+                    ),
                   ),
                 ),
               disc,
@@ -308,7 +327,21 @@ class AppRail extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: Space.lg),
-              Text('A?', style: AppTextStyles.wordmark(22).copyWith(color: p.primary)),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'A',
+                      style: TextStyle(color: p.text),
+                    ),
+                    TextSpan(
+                      text: '?',
+                      style: TextStyle(color: p.primaryText),
+                    ),
+                  ],
+                ),
+                style: AppTextStyles.wordmark(22),
+              ),
               const SizedBox(height: Space.xl),
               ScanDisc(onTap: onScan, size: 52),
               const SizedBox(height: Space.xl),

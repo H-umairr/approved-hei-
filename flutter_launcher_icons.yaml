@@ -1,0 +1,12 @@
+# App icons for Android (legacy + adaptive + Android 13 themed) and iOS.
+# Source PNGs are rendered by tool/store/render_brand_assets_test.dart.
+# Regenerate: dart run flutter_launcher_icons   (or tool/store/build_store.sh)
+flutter_launcher_icons:
+  image_path: "store/assets/icon/icon-1024.png"
+  android: "ic_launcher"
+  min_sdk_android: 23
+  adaptive_icon_background: "store/assets/icon/adaptive-background.png"
+  adaptive_icon_foreground: "store/assets/icon/adaptive-foreground.png"
+  adaptive_icon_monochrome: "store/assets/icon/adaptive-monochrome.png"
+  ios: true
+  remove_alpha_ios: true

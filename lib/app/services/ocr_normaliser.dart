@@ -284,3 +284,26 @@ class FrameVoter {
     _accepted.clear();
   }
 }
+
+/// The live-OCR gate (spec §5.2): a number counts only after [needed]
+/// consecutive frames read the same value. Unlike a barcode, a single OCR
+/// frame can misread a digit and still pass Luhn by chance (1 in 10).
+///
+/// [add] returns this frame's hits that are accepted; an accepted value keeps
+/// coming back while it stays in view (for the lock-on frame).
+class OcrFrameGate {
+  OcrFrameGate({int needed = 3}) : _voter = FrameVoter(needed: needed);
+
+  final FrameVoter _voter;
+
+  List<OcrImei> add(List<OcrImei> hits) {
+    _voter.add(hits.map((h) => h.imei));
+    final ok = _voter.accepted;
+    return [
+      for (final h in hits)
+        if (ok.contains(h.imei)) h,
+    ];
+  }
+
+  void reset() => _voter.reset();
+}

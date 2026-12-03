@@ -1,19 +1,61 @@
 import 'package:flutter/material.dart';
 
-/// Approved Hai? — colour system ("Apple cobalt").
+/// Approved Hai? — colour system ("Midnight + lime").
 ///
-/// Cobalt is the brand *fill*: hero cards, the Scan disc, primary buttons,
-/// always with [AppPalette.onPrimary] (white) on top. Mint is the small
-/// accent on cobalt or ink surfaces (the "?" in the wordmark, a valid-IMEI
-/// tick). Status colours (approved / tax due / blocked / unknown) never reuse
-/// the brand colour, so a red "blocked" stamp is never confused with cobalt.
+/// A light grey canvas with white cards, one bold midnight hero card per
+/// screen, and electric lime as the brand *fill*: primary buttons, the Scan
+/// disc, the selected-tab icon, small marks on midnight. Lime is never used
+/// as text on a light surface (it fails contrast); that job belongs to
+/// [AppPalette.primaryText], a deep olive-lime. Status colours (approved /
+/// tax due / blocked / unknown) never reuse the brand colour.
 abstract final class AppColors {
-  static const Color cobalt = Color(0xFF1D4ED8);
-  static const Color cobaltLight = Color(0xFF3F72F6);
-  static const Color cobaltDeep = Color(0xFF1534A4);
-  static const Color mint = Color(0xFF7CF0B8);
-  static const Color ink = Color(0xFF0F1A3A);
+  /// The hero card, the selected nav disc, primary text.
+  static const Color midnight = Color(0xFF111114);
+
+  /// Top of the hero gradient.
+  static const Color midnightRaised = Color(0xFF1E1E23);
+
+  /// Bottom of the hero gradient.
+  static const Color midnightDeep = Color(0xFF0A0A0C);
+
+  /// Inputs and wells sitting on the midnight hero card.
+  static const Color midnightField = Color(0xFF26262B);
+
+  /// Muted text / hints on midnight (5.4:1 on [midnightField]).
+  static const Color midnightHint = Color(0xFF9A9AA2);
+
+  /// Brand fill: primary buttons, Scan disc, accents on midnight.
+  static const Color lime = Color(0xFFD4FF3A);
+  static const Color limeLight = Color(0xFFE6FF8A);
+  static const Color limeDeep = Color(0xFFB2DB1E);
+
+  /// Lime as text on white / light grey (6.5:1 on white, AA).
+  static const Color olive = Color(0xFF4D6600);
+
   static const Color white = Color(0xFFFFFFFF);
+
+  // ---- legacy names (pre-rebrand). They now resolve to midnight / lime so
+  // untouched screens keep compiling and pick up the new palette. Prefer the
+  // names above in new code.
+  /// Legacy: the old cobalt fill. Now [midnight].
+  @Deprecated('Use AppColors.midnight')
+  static const Color cobalt = midnight;
+
+  /// Legacy: the old cobalt gradient start. Now [midnightRaised].
+  @Deprecated('Use AppColors.midnightRaised')
+  static const Color cobaltLight = midnightRaised;
+
+  /// Legacy: the old cobalt gradient end. Now [midnightDeep].
+  @Deprecated('Use AppColors.midnightDeep')
+  static const Color cobaltDeep = midnightDeep;
+
+  /// Legacy: the old mint accent on dark surfaces. Now [lime].
+  @Deprecated('Use AppColors.lime')
+  static const Color mint = lime;
+
+  /// Legacy: the old navy ink. Now [midnight].
+  @Deprecated('Use AppColors.midnight')
+  static const Color ink = midnight;
 }
 
 /// A solid / text / tint triple for status visuals.
@@ -94,18 +136,18 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color textDisabled;
 
   // Brand
-  final Color primary; // cobalt
-  final Color primaryLight; // gradient start
-  final Color primaryDeep; // gradient end
+  final Color primary; // lime fill
+  final Color primaryLight; // lime gradient start (Scan disc)
+  final Color primaryDeep; // lime gradient end
   final Color primaryPressed;
-  final Color primaryText; // cobalt as text on light surfaces
-  final Color primaryTint;
-  final Color primaryWash;
-  final Color onPrimary;
-  final Color accent; // mint
+  final Color primaryText; // brand as text: olive on light, lime on dark
+  final Color primaryTint; // quiet lime well
+  final Color primaryWash; // faintest lime wash
+  final Color onPrimary; // midnight on lime
+  final Color accent; // lime marks on midnight
 
-  /// The ink disc — selected nav item, dark buttons, calculator total card.
-  /// Flips to near-white in dark mode.
+  /// The strong disc — selected nav item, dark buttons, calculator total
+  /// card. Midnight in light mode, lime in dark mode.
   final Color inverse;
   final Color onInverse;
   final Color scrim;
@@ -121,80 +163,99 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Brand as a tone (attention that is not a status).
   Tone get brand => Tone(primary, primaryText, primaryTint);
 
-  /// Hero cards: 150° cobaltLight → cobalt → cobaltDeep. The only gradient
-  /// surface in the app; everything else is solid.
+  /// Hero cards: a subtle 150° midnight ramp. The only gradient surface in
+  /// the app; everything else is solid. Slightly lifted in dark mode so the
+  /// card still separates from the near-black canvas.
   LinearGradient get heroGradient => LinearGradient(
     begin: const Alignment(-0.5, -0.866),
     end: const Alignment(0.5, 0.866),
-    colors: [primaryLight, primary, primaryDeep],
+    colors: isDark
+        ? const [Color(0xFF2A2A31), Color(0xFF1C1C21), Color(0xFF141417)]
+        : const [AppColors.midnightRaised, AppColors.midnight, AppColors.midnightDeep],
   );
+
+  /// Text and icons on the hero card (always white — the card is midnight in
+  /// both themes).
+  Color get onHero => AppColors.white;
+
+  /// Secondary text on the hero card.
+  Color get onHeroMuted => AppColors.midnightHint;
+
+  /// Input wells on the hero card.
+  Color get heroField => isDark ? const Color(0xFF303037) : AppColors.midnightField;
+
+  /// Hairline around the hero card (visible only in dark mode).
+  Color get heroBorder => isDark ? const Color(0x14FFFFFF) : const Color(0x00FFFFFF);
+
+  /// Icon colour inside the selected nav disc ([inverse]): lime on midnight,
+  /// midnight on lime.
+  Color get onInverseAccent => isDark ? onInverse : primary;
 
   static const light = AppPalette(
     brightness: Brightness.light,
-    canvas: Color(0xFFF5F7FC),
+    canvas: Color(0xFFF2F2F4),
     surface: Color(0xFFFFFFFF),
-    surfaceMuted: Color(0xFFFAFBFE),
+    surfaceMuted: Color(0xFFF8F8FA),
     surfaceRaised: Color(0xFFFFFFFF),
-    fill: Color(0xFFEEF1F7),
-    border: Color(0xFFE3E8F4),
-    borderStrong: Color(0xFFCBD3E6),
-    divider: Color(0xFFEDF0F7),
-    text: AppColors.ink,
-    textSecondary: Color(0xFF64708A),
-    textTertiary: Color(0xFF7A859D),
-    textDisabled: Color(0xFFA9B1C4),
-    primary: AppColors.cobalt,
-    primaryLight: AppColors.cobaltLight,
-    primaryDeep: AppColors.cobaltDeep,
-    primaryPressed: Color(0xFF1A44BE),
-    primaryText: AppColors.cobalt,
-    primaryTint: Color(0xFFDCE6FF),
-    primaryWash: Color(0xFFEEF3FF),
-    onPrimary: AppColors.white,
-    accent: AppColors.mint,
-    inverse: AppColors.ink,
+    fill: Color(0xFFEBEBEE),
+    border: Color(0xFFE6E6EA),
+    borderStrong: Color(0xFFD1D1D6),
+    divider: Color(0xFFEDEDF0),
+    text: AppColors.midnight,
+    textSecondary: Color(0xFF6B6B73),
+    textTertiary: Color(0xFF9A9AA2),
+    textDisabled: Color(0xFFBDBDC3),
+    primary: AppColors.lime,
+    primaryLight: AppColors.limeLight,
+    primaryDeep: AppColors.limeDeep,
+    primaryPressed: Color(0xFFC4F02A),
+    primaryText: AppColors.olive,
+    primaryTint: Color(0xFFEFFFC2),
+    primaryWash: Color(0xFFF7FFE0),
+    onPrimary: AppColors.midnight,
+    accent: AppColors.lime,
+    inverse: AppColors.midnight,
     onInverse: AppColors.white,
-    scrim: Color(0x990F1A3A),
+    scrim: Color(0x99111114),
     approved: Tone(Color(0xFF16A34A), Color(0xFF14532D), Color(0xFFDCFCE7)),
     taxDue: Tone(Color(0xFFD97706), Color(0xFF7C3A03), Color(0xFFFFF4E5)),
     blocked: Tone(Color(0xFFDC2626), Color(0xFF7F1D1D), Color(0xFFFEE2E2)),
-    unknown: Tone(Color(0xFF64708A), Color(0xFF334155), Color(0xFFEEF1F7)),
+    unknown: Tone(Color(0xFF6B6B73), Color(0xFF3A3A40), Color(0xFFEBEBEE)),
   );
 
-  /// Dark: deep navy, not pure black. Status solids stay; tints are the solid
-  /// at 16% alpha; status text lightens so it reads on the dark tint.
+  /// Dark: near-black graphite, not navy. Lime stays lime (it is already
+  /// bright); [inverse] flips to lime so the selected nav disc glows. Status
+  /// solids stay; tints are the solid at 16% alpha; status text lightens.
   static const dark = AppPalette(
     brightness: Brightness.dark,
-    canvas: Color(0xFF0B1020),
-    surface: Color(0xFF141B2E),
-    surfaceMuted: Color(0xFF10162A),
-    surfaceRaised: Color(0xFF1B2338),
-    fill: Color(0xFF1E2740),
-    border: Color(0xFF232C45),
-    borderStrong: Color(0xFF34405F),
-    divider: Color(0xFF1C2439),
-    text: Color(0xFFF2F5FF),
-    textSecondary: Color(0xFFA9B3CC),
-    textTertiary: Color(0xFF8691AD),
-    textDisabled: Color(0xFF525C78),
-    // Deep enough for white button text to pass WCAG AA (5.2:1); blue text
-    // on dark surfaces uses [primaryText] instead.
-    primary: Color(0xFF2F62E8),
-    primaryLight: Color(0xFF6E95FF),
-    primaryDeep: Color(0xFF2A55D6),
-    primaryPressed: Color(0xFF2753CC),
-    primaryText: Color(0xFF8EAEFF),
-    primaryTint: Color(0xFF1A2A57),
-    primaryWash: Color(0xFF131E3E),
-    onPrimary: AppColors.white,
-    accent: AppColors.mint,
-    inverse: Color(0xFFF2F5FF),
-    onInverse: Color(0xFF0B1020),
+    canvas: Color(0xFF0A0A0C),
+    surface: Color(0xFF141417),
+    surfaceMuted: Color(0xFF101013),
+    surfaceRaised: Color(0xFF1C1C21),
+    fill: Color(0xFF222227),
+    border: Color(0xFF26262B),
+    borderStrong: Color(0xFF34343B),
+    divider: Color(0xFF1E1E23),
+    text: Color(0xFFF4F4F6),
+    textSecondary: Color(0xFFA8A8B0),
+    textTertiary: Color(0xFF8A8A92),
+    textDisabled: Color(0xFF55555C),
+    primary: AppColors.lime,
+    primaryLight: AppColors.limeLight,
+    primaryDeep: AppColors.limeDeep,
+    primaryPressed: Color(0xFFC4F02A),
+    primaryText: AppColors.lime,
+    primaryTint: Color(0xFF2A3310),
+    primaryWash: Color(0xFF1A1F0A),
+    onPrimary: AppColors.midnight,
+    accent: AppColors.lime,
+    inverse: AppColors.lime,
+    onInverse: AppColors.midnight,
     scrim: Color(0xB3000000),
     approved: Tone(Color(0xFF16A34A), Color(0xFF86EFAC), Color(0x2916A34A)),
     taxDue: Tone(Color(0xFFD97706), Color(0xFFFCD34D), Color(0x29D97706)),
     blocked: Tone(Color(0xFFDC2626), Color(0xFFFCA5A5), Color(0x29DC2626)),
-    unknown: Tone(Color(0xFF64708A), Color(0xFFCBD5E1), Color(0x2964708A)),
+    unknown: Tone(Color(0xFF6B6B73), Color(0xFFD1D1D6), Color(0x296B6B73)),
   );
 
   @override

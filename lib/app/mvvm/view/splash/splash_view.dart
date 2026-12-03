@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/app_colors.dart';
@@ -17,27 +18,77 @@ import '../../../services/log_service.dart';
 import '../../../services/sound_service.dart';
 import '../../view_model/settings/app_settings_view_model.dart';
 
-/// Flutter splash (spec §7.2): Billo springs in over sonar rings, wordmark,
-/// tagline and footer fade up, jingle plays. Bootstrap runs alongside a 1.5 s
-/// floor (300 ms under reduce motion). Tap to skip once bootstrap is done.
+/// Flutter splash (spec §7.2).
+///
+/// The native launch screen (flutter_native_splash.yaml) is midnight with a
+/// 96-pt lime "?" disc at the exact screen centre. Frame one here paints the
+/// same disc in the same spot, so the hand-off is invisible; the disc then
+/// folds away as Billo springs out of it over lime sonar rings, and the
+/// wordmark + tagline fade up underneath.
+///
+/// Bootstrap runs alongside a 1.5 s floor (300 ms under reduce motion). A tap
+/// skips the floor (it still waits for bootstrap, which is quick). On the way
+/// out the content fades and the splash tints itself to the next screen's
+/// background (midnight for welcome, the theme canvas for home), so the next
+/// page fades in over a matching colour instead of over the brand screen.
 class SplashView extends ConsumerStatefulWidget {
   const SplashView({super.key});
 
+  /// Splash and native launch screen background.
+  static const Color background = AppColors.midnight;
+
+  /// Diameter of the centred "?" disc, in logical px. Must match
+  /// `assets/brand/splash_mark.png` (384 px at 4×).
+  static const double markSize = 96;
+
   /// Minimum time on screen; tests shorten it.
   static Duration floor = const Duration(milliseconds: 1500);
+
+  /// The reduce-motion floor.
+  static const Duration reducedFloor = Duration(milliseconds: 300);
 
   @override
   ConsumerState<SplashView> createState() => _SplashViewState();
 }
 
-class _SplashViewState extends ConsumerState<SplashView> {
-  final _boot = Completer<void>();
-  bool _left = false;
+class _SplashViewState extends ConsumerState<SplashView> with TickerProviderStateMixin {
+  late final AnimationController _intro = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1150),
+  );
+  late final AnimationController _outro = AnimationController(vsync: this, duration: const Duration(milliseconds: 260));
+
+  Timer? _floorTimer;
+  bool _booted = false;
+  bool _floorDone = false;
+  bool _skipAsked = false;
+  bool _leaving = false;
+  bool _started = false;
+  Color _exitColor = SplashView.background;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_run()));
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    final reduced = Motion.reduced(context);
+    if (reduced) {
+      // No spring, no rings: a short cross-fade from the disc to Billo.
+      _intro.duration = const Duration(milliseconds: 240);
+    } else {
+      SoundService.play(Sfx.jingle);
+    }
+    _intro.forward();
+    _floorTimer = Timer(reduced ? SplashView.reducedFloor : SplashView.floor, () {
+      _floorDone = true;
+      _maybeLeave();
+    });
+    unawaited(
+      _bootstrap().whenComplete(() {
+        _booted = true;
+        _maybeLeave();
+      }),
+    );
   }
 
   Future<void> _bootstrap() async {
@@ -51,119 +102,270 @@ class _SplashViewState extends ConsumerState<SplashView> {
     }
   }
 
-  Future<void> _run() async {
-    if (!mounted) return;
-    final reduced = Motion.reduced(context);
-    if (!reduced) SoundService.play(Sfx.jingle);
-    await Future.wait([
-      _bootstrap(),
-      Future<void>.delayed(reduced ? const Duration(milliseconds: 300) : SplashView.floor),
-    ]);
-    if (!_boot.isCompleted) _boot.complete();
-    _leave();
-  }
-
   void _skip() {
-    if (_boot.isCompleted) _leave();
+    _skipAsked = true;
+    _maybeLeave();
   }
 
-  void _leave() {
-    if (_left || !mounted) return;
-    _left = true;
+  Future<void> _maybeLeave() async {
+    if (!mounted || _leaving || !_booted || !(_floorDone || _skipAsked)) return;
+    _leaving = true;
+    _floorTimer?.cancel();
     final onboarded = ref.read(appSettingsProvider).onboarded;
+    // Welcome is midnight too; home opens on the theme's canvas.
+    setState(() => _exitColor = onboarded ? context.palette.canvas : SplashView.background);
+    if (!Motion.reduced(context)) await _outro.forward();
+    if (!mounted) return;
     context.go(onboarded ? AppRoutes.home : AppRoutes.welcome);
   }
 
   @override
+  void dispose() {
+    _floorTimer?.cancel();
+    _intro.dispose();
+    _outro.dispose();
+    super.dispose();
+  }
+
+  Animation<double> _seg(double from, double to, [Curve curve = Motion.standard]) => CurvedAnimation(
+    parent: _intro,
+    curve: Interval(from, to, curve: curve),
+  );
+
+  @override
   Widget build(BuildContext context) {
     final reduced = Motion.reduced(context);
-    final width = MediaQuery.sizeOf(context).width;
-    final billo = (width * 0.42).clamp(140.0, 200.0);
+    final mq = MediaQuery.of(context);
+    final size = mq.size;
+    final pad = mq.padding;
+    final scale = mq.textScaler.scale(1);
 
-    Widget fadeUp(Widget w, int ms) => reduced
-        ? w
-        : w
-              .animate(delay: Duration(milliseconds: ms))
-              .fadeIn(duration: Motion.slow, curve: Motion.standard)
-              .moveY(begin: 10, end: 0, duration: Motion.slow, curve: Motion.emphasized);
+    // Billo sits on the exact screen centre (where the native disc was);
+    // everything else is measured from there so it never has to move.
+    final half = size.height / 2;
+    final footerH = 16 * scale + Space.lg;
+    final textH = (36 * 1.12 + Space.xs + 20 * 1.5) * scale;
+    final roomBelow = half - pad.bottom - Space.sm;
+    final showFooter = roomBelow - footerH - textH - Space.md > SplashView.markSize / 2;
+    final textRoom = roomBelow - (showFooter ? footerH : 0);
+    final fit = 2 * (textRoom - textH - Space.md);
+    final billo = math.max(72.0, math.min(math.min(size.width * 0.42, 200.0), fit));
+    final ringsSize = math.min(billo * 1.9, size.shortestSide);
 
-    Widget mascot = Billo(size: billo, float: !reduced);
-    if (!reduced) {
-      mascot = mascot
-          .animate()
-          .fadeIn(duration: const Duration(milliseconds: 260))
-          .scale(
-            begin: const Offset(0.6, 0.6),
-            end: const Offset(1, 1),
-            duration: const Duration(milliseconds: 640),
-            curve: Motion.spring,
-          );
+    final markOut = _seg(0, reduced ? 1 : 0.26, Curves.easeInCubic);
+    final billoIn = _seg(reduced ? 0 : 0.05, reduced ? 1 : 0.62, reduced ? Curves.linear : Motion.spring);
+    final billoFade = _seg(reduced ? 0 : 0.05, reduced ? 1 : 0.24);
+    final rings = _seg(0.18, 0.5);
+
+    Widget fadeUp(Widget child, double start) {
+      if (reduced) return child;
+      final a = _seg(start, math.min(1, start + 0.36), Motion.emphasized);
+      return FadeTransition(
+        opacity: a,
+        child: AnimatedBuilder(
+          animation: a,
+          builder: (_, c) => Transform.translate(offset: Offset(0, 12 * (1 - a.value)), child: c),
+          child: child,
+        ),
+      );
     }
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _skip,
-      child: Scaffold(
-        backgroundColor: AppColors.cobalt,
-        body: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppColors.cobaltLight, AppColors.cobalt, AppColors.cobaltDeep],
+    final mascot = AnimatedBuilder(
+      animation: _intro,
+      builder: (_, child) => Opacity(
+        opacity: billoFade.value.clamp(0.0, 1.0),
+        child: Transform.scale(scale: reduced ? 1 : 0.55 + 0.45 * billoIn.value, child: child),
+      ),
+      child: Billo(size: billo, float: !reduced),
+    );
+
+    final mark = AnimatedBuilder(
+      animation: _intro,
+      builder: (_, child) {
+        final t = markOut.value;
+        if (t >= 1) return const SizedBox.shrink();
+        return Opacity(
+          opacity: 1 - t,
+          child: Transform.scale(scale: reduced ? 1 : 1 - 0.45 * t, child: child),
+        );
+      },
+      child: const SplashMark(),
+    );
+
+    final stage = SizedBox.square(
+      dimension: ringsSize,
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          if (!reduced)
+            FadeTransition(
+              opacity: rings,
+              child: SonarRings(
+                size: ringsSize,
+                inner: billo * 0.62,
+                color: AppColors.lime,
+                maxAlpha: 0.5,
+                strokeWidth: 1.6,
+              ),
+            ),
+          // A soft lime glow under Billo so he reads as lit, not pasted.
+          IgnorePointer(
+            child: FadeTransition(
+              opacity: billoFade,
+              child: Container(
+                width: billo * 1.1,
+                height: billo * 1.1,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [AppColors.lime.withValues(alpha: 0.16), AppColors.lime.withValues(alpha: 0)],
+                  ),
+                ),
+              ),
             ),
           ),
-          child: SafeArea(
-            child: Column(
+          mascot,
+          mark,
+        ],
+      ),
+    );
+
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        fadeUp(
+          Text.rich(
+            key: const Key('splashWordmark'),
+            const TextSpan(
               children: [
-                const Spacer(flex: 3),
-                SonarRings(
-                  size: billo * 1.9,
-                  inner: billo * 0.55,
-                  color: AppColors.white,
-                  active: !reduced,
-                  maxAlpha: 0.35,
-                  child: mascot,
+                TextSpan(text: AppStrings.appNameBare),
+                TextSpan(
+                  text: '?',
+                  style: TextStyle(color: AppColors.lime),
                 ),
-                const SizedBox(height: Space.md),
-                fadeUp(
-                  Text.rich(
-                    const TextSpan(
-                      children: [
-                        TextSpan(text: AppStrings.appNameBare),
-                        TextSpan(
-                          text: '?',
-                          style: TextStyle(color: AppColors.mint),
-                        ),
-                      ],
-                    ),
-                    style: AppTextStyles.wordmark(36).copyWith(color: AppColors.white),
-                  ),
-                  380,
-                ),
-                const SizedBox(height: Space.xs),
-                fadeUp(
-                  Text(
-                    AppStrings.tagline,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.body.copyWith(color: AppColors.white.withValues(alpha: 0.85)),
-                  ),
-                  620,
-                ),
-                const Spacer(flex: 4),
-                fadeUp(
-                  Text(
-                    AppStrings.splashFooter,
-                    style: AppTextStyles.caption.copyWith(color: AppColors.white.withValues(alpha: 0.7)),
-                  ),
-                  800,
-                ),
-                const SizedBox(height: Space.lg),
               ],
+            ),
+            semanticsLabel: AppStrings.appName,
+            style: AppTextStyles.wordmark(36).copyWith(color: AppColors.white),
+          ),
+          0.34,
+        ),
+        const SizedBox(height: Space.xs),
+        fadeUp(
+          Text(
+            AppStrings.tagline,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.body.copyWith(color: AppColors.white.withValues(alpha: 0.78), height: 1.5),
+          ),
+          0.5,
+        ),
+      ],
+    );
+
+    final content = Stack(
+      children: [
+        Center(child: stage),
+        Positioned(
+          left: Space.lg,
+          right: Space.lg,
+          top: half + billo / 2 + Space.md,
+          height: math.max(0, textRoom - billo / 2 - Space.md),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: FittedBox(fit: BoxFit.scaleDown, child: words),
+          ),
+        ),
+        if (showFooter)
+          Positioned(
+            left: Space.lg,
+            right: Space.lg,
+            bottom: pad.bottom + Space.lg,
+            child: fadeUp(
+              Text(
+                AppStrings.splashFooter,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.caption.copyWith(color: AppColors.midnightHint),
+              ),
+              0.64,
+            ),
+          ),
+      ],
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Color(0x00000000),
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _skip,
+        child: Semantics(
+          label: '${AppStrings.appName} khul rahi hai',
+          child: Scaffold(
+            backgroundColor: SplashView.background,
+            body: AnimatedBuilder(
+              animation: _outro,
+              builder: (_, child) {
+                final t = Motion.inOut.transform(_outro.value);
+                return ColoredBox(
+                  color: Color.lerp(SplashView.background, _exitColor, t)!,
+                  child: Opacity(
+                    opacity: 1 - t,
+                    child: Transform.scale(scale: 1 + 0.04 * t, child: child),
+                  ),
+                );
+              },
+              child: content,
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// The brand mark on the native launch screen: a lime disc with a midnight
+/// "?". Geometry (96-unit box) matches `assets/brand/splash_mark.png`, which
+/// is rendered from the same numbers.
+class SplashMark extends StatelessWidget {
+  const SplashMark({super.key, this.size = SplashView.markSize});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: const _SplashMarkPainter());
+}
+
+class _SplashMarkPainter extends CustomPainter {
+  const _SplashMarkPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.shortestSide / 96;
+    canvas.save();
+    canvas.scale(k);
+    canvas.drawCircle(const Offset(48, 48), 48, Paint()..color = AppColors.lime);
+    final ink = Paint()..color = AppColors.midnight;
+    final hook = Path()
+      ..addArc(Rect.fromCircle(center: const Offset(48, 38), radius: 13), 190 * math.pi / 180, 260 * math.pi / 180)
+      ..lineTo(48, 56);
+    canvas.drawPath(
+      hook,
+      Paint()
+        ..color = AppColors.midnight
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawCircle(const Offset(48, 68), 6, ink);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SplashMarkPainter old) => false;
 }

@@ -136,7 +136,7 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('HeroCard paints the cobalt gradient and white text', (tester) async {
+    testWidgets('HeroCard paints the midnight gradient and white text', (tester) async {
       await pumpApp(tester, const HeroCard(child: Text('Check karein')));
       final text = tester.widget<RichText>(
         find.descendant(of: find.text('Check karein'), matching: find.byType(RichText)),

@@ -10,6 +10,7 @@ import '../../../config/app_urls.dart';
 import '../../../custom_widgets/animations/app_animations.dart';
 import '../../../custom_widgets/icons3d/icon_3d.dart';
 import '../../../custom_widgets/navigation/page_scaffold.dart';
+import '../../../custom_widgets/surfaces/app_card.dart';
 import '../../../services/link_service.dart';
 
 /// PTA guide (spec §4): checking status, registering (DRS, *8484#), paying
@@ -23,15 +24,12 @@ class GuideView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final gutter = Space.gutter(context);
 
     final sections = <Widget>[
-      Container(
+      HeroCard(
+        tilt: true,
         padding: const EdgeInsets.all(Space.md),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [p.primaryLight, p.primaryDeep]),
-          borderRadius: Radii.lgAll,
-        ),
+        radius: Radii.lg,
         child: Row(
           children: [
             const Icon3D(Icon3DKind.shield, size: 56, float: true),
@@ -40,10 +38,12 @@ class GuideView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('PTA guide', style: AppTextStyles.title.copyWith(color: AppColors.white)),
+                  Text('OFFICIAL LINKS', style: AppTextStyles.micro.copyWith(color: AppColors.lime)),
+                  const SizedBox(height: 2),
+                  Text('Seedha tareeqa', style: AppTextStyles.title.copyWith(color: p.onHero)),
                   Text(
-                    'Phone register karne ka seedha tareeqa. Sab links official sites ke hain.',
-                    style: AppTextStyles.caption.copyWith(color: AppColors.white.withValues(alpha: 0.85)),
+                    'Check, register, pay. Har link PTA ya FBR ki official site ka hai.',
+                    style: AppTextStyles.caption.copyWith(color: p.onHeroMuted),
                   ),
                 ],
               ),
@@ -172,15 +172,17 @@ class GuideView extends StatelessWidget {
       ),
     ];
 
-    return PageScaffold(
+    return AppSliverPage(
       title: 'PTA guide',
-      body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(gutter, Space.xs, gutter, MediaQuery.paddingOf(context).bottom + Space.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [for (var i = 0; i < sections.length; i++) sections[i].reveal(context, index: i)],
+      subtitle: 'Status, registration, tax aur shikayat',
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (var i = 0; i < sections.length; i++) sections[i].reveal(context, index: i)],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

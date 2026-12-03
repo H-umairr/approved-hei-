@@ -11,6 +11,7 @@ import '../../../custom_widgets/animations/app_animations.dart';
 import '../../../custom_widgets/buttons/pressable.dart';
 import '../../../custom_widgets/feedback/states.dart';
 import '../../../custom_widgets/icons3d/icon_3d.dart';
+import '../../../custom_widgets/navigation/page_scaffold.dart';
 import '../../model/news_item.dart';
 import '../../view_model/news/news_time.dart';
 import '../../view_model/news/news_view_model.dart';
@@ -25,18 +26,23 @@ class NewsView extends ConsumerWidget {
     final p = context.palette;
     final s = ref.watch(newsViewModelProvider);
     final vm = ref.read(newsViewModelProvider.notifier);
-    final gutter = Space.gutter(context);
-    final bottom = MediaQuery.paddingOf(context).bottom + 96;
     final visible = s.visible;
+    final updated = s.fetchedAt == null ? null : romanRelativeTime(s.fetchedAt!);
+
+    Widget state(Widget child) => SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.only(top: Space.xl),
+        child: child,
+      ),
+    );
 
     final List<Widget> body;
     if (s.loading) {
-      body = [_Skeletons(gutter: gutter)];
+      body = [const _Skeletons()];
     } else if (s.noSources) {
       body = [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: EmptyView(
+        state(
+          EmptyView(
             title: 'Sab sources band hain',
             message: 'Settings mein koi news source on karein.',
             actionLabel: 'Settings kholein',
@@ -47,16 +53,12 @@ class NewsView extends ConsumerWidget {
       ];
     } else if (s.items.isEmpty && s.failure != null) {
       body = [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: ErrorView(title: 'Khabrein nahi aayin', message: newsFailureMessage(s.failure!), onRetry: vm.retry),
-        ),
+        state(ErrorView(title: 'Khabrein nahi aayin', message: newsFailureMessage(s.failure!), onRetry: vm.retry)),
       ];
     } else if (visible.isEmpty) {
       body = [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: EmptyView(
+        state(
+          EmptyView(
             title: 'Abhi koi khabar nahi',
             message: 'Thori der baad neeche kheench kar refresh karein.',
             actionLabel: 'Refresh karein',
@@ -67,115 +69,51 @@ class NewsView extends ConsumerWidget {
       ];
     } else {
       body = [
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: gutter),
-          sliver: SliverList.separated(
-            itemCount: visible.length,
-            separatorBuilder: (_, _) => const SizedBox(height: Space.sm),
-            itemBuilder: (context, i) {
-              final item = visible[i];
-              final card = i == 0
-                  ? _FeaturedCard(item: item, onTap: () => vm.open(item))
-                  : _HeadlineCard(item: item, onTap: () => vm.open(item));
-              return KeyedSubtree(
-                key: ValueKey(item.id),
-                child: card.reveal(context, index: i.clamp(0, 8)),
-              );
-            },
-          ),
+        SliverList.separated(
+          itemCount: visible.length,
+          separatorBuilder: (_, _) => const SizedBox(height: Space.sm),
+          itemBuilder: (context, i) {
+            final item = visible[i];
+            final card = i == 0
+                ? _FeaturedCard(item: item, onTap: () => vm.open(item))
+                : _HeadlineCard(item: item, onTap: () => vm.open(item));
+            return KeyedSubtree(
+              key: ValueKey(item.id),
+              child: card.reveal(context, index: i.clamp(0, 8)),
+            );
+          },
         ),
       ];
     }
 
-    return Scaffold(
-      backgroundColor: p.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: Space.contentMaxWidth),
-            child: RefreshIndicator(
-              color: p.onPrimary,
-              backgroundColor: p.primary,
-              strokeWidth: 2.6,
-              displacement: 28,
-              onRefresh: vm.refresh,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(gutter, Space.md, gutter, Space.sm),
-                      child: _Header(state: s),
-                    ),
-                  ),
-                  if (s.sources.length > 1)
-                    SliverToBoxAdapter(
-                      child: _SourceChips(state: s, gutter: gutter, onSelect: vm.select),
-                    ),
-                  const SliverToBoxAdapter(child: SizedBox(height: Space.sm)),
-                  ...body,
-                  SliverToBoxAdapter(child: SizedBox(height: bottom)),
-                ],
-              ),
-            ),
+    return AppSliverPage(
+      title: 'News',
+      subtitle: s.stale && updated != null
+          ? 'Purani khabrein · $updated'
+          : updated != null
+          ? 'Mobile, PTA aur tax · updated $updated'
+          : 'Mobile, PTA aur tax ki taaza khabrein',
+      showBack: false,
+      onRefresh: vm.refresh,
+      actions: [
+        AnimatedSwitcher(
+          duration: Motion.fast,
+          transitionBuilder: (c, a) => ScaleTransition(
+            scale: a,
+            child: FadeTransition(opacity: a, child: c),
           ),
+          child: s.refreshing || (s.loading && s.items.isEmpty)
+              ? Semantics(
+                  key: const ValueKey('pulse'),
+                  label: 'Refresh ho raha hai',
+                  child: PulseDot(color: p.isDark ? p.primary : p.primaryText, size: 7),
+                )
+              : const SizedBox(key: ValueKey('idle')),
         ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.state});
-  final NewsState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final s = state;
-    final updated = s.fetchedAt == null ? null : romanRelativeTime(s.fetchedAt!);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                'News',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.display.copyWith(color: p.text),
-                semanticsLabel: 'News',
-              ),
-            ),
-            const SizedBox(width: Space.xs),
-            AnimatedSwitcher(
-              duration: Motion.fast,
-              child: s.refreshing || (s.loading && s.items.isEmpty)
-                  ? Semantics(
-                      key: const ValueKey('pulse'),
-                      label: 'Refresh ho raha hai',
-                      child: PulseDot(color: p.primary, size: 7),
-                    )
-                  : const SizedBox(key: ValueKey('idle'), width: 18),
-            ),
-            const Spacer(),
-            if (s.stale) const _StaleBadge(),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          s.stale && updated != null
-              ? 'Purani khabrein · $updated'
-              : updated != null
-              ? 'Mobile, PTA aur tax ki khabrein · updated $updated'
-              : 'Mobile, PTA aur tax ki taaza khabrein',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.caption.copyWith(color: p.textSecondary),
-        ),
+        if (s.stale) const _StaleBadge(),
       ],
+      bottom: s.sources.length > 1 ? _SourceChips(state: s, onSelect: vm.select) : null,
+      slivers: body,
     );
   }
 }
@@ -202,28 +140,30 @@ class _StaleBadge extends StatelessWidget {
 }
 
 class _SourceChips extends StatelessWidget {
-  const _SourceChips({required this.state, required this.gutter, required this.onSelect});
+  const _SourceChips({required this.state, required this.onSelect});
   final NewsState state;
-  final double gutter;
   final ValueChanged<String?> onSelect;
 
   @override
   Widget build(BuildContext context) {
     final chips = <(String?, String)>[(null, 'All'), for (final f in state.sources) (f.id, f.name)];
     return SizedBox(
-      height: 44,
+      height: 40,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 4),
+        clipBehavior: Clip.none,
+        padding: const EdgeInsets.symmetric(vertical: 2),
         itemCount: chips.length,
         separatorBuilder: (_, _) => const SizedBox(width: Space.xs),
         itemBuilder: (context, i) {
           final (id, label) = chips[i];
-          return _Chip(
+          return KeyedSubtree(
             key: ValueKey('chip-${id ?? 'all'}'),
-            label: label,
-            selected: state.selectedFeedId == id,
-            onTap: () => onSelect(id),
+            child: _Chip(
+              label: label,
+              selected: state.selectedFeedId == id,
+              onTap: () => onSelect(id),
+            ).pop(context, delay: Motion.stagger * i.clamp(0, 8)),
           );
         },
       ),
@@ -232,7 +172,7 @@ class _SourceChips extends StatelessWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({super.key, required this.label, required this.selected, required this.onTap});
+  const _Chip({required this.label, required this.selected, required this.onTap});
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -251,17 +191,17 @@ class _Chip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? p.primary : p.surface,
+          color: selected ? p.inverse : p.surface,
           borderRadius: BorderRadius.circular(Radii.pill),
-          border: Border.all(color: selected ? p.primary : p.border),
+          border: Border.all(color: selected ? p.inverse : p.border),
           boxShadow: selected
-              ? [BoxShadow(color: p.primary.withValues(alpha: 0.28), blurRadius: 12, offset: const Offset(0, 4))]
+              ? [BoxShadow(color: p.inverse.withValues(alpha: 0.2), blurRadius: 12, offset: const Offset(0, 4))]
               : null,
         ),
         child: Text(
           label,
           maxLines: 1,
-          style: AppTextStyles.caption.copyWith(color: selected ? p.onPrimary : p.text, fontWeight: FontWeight.w700),
+          style: AppTextStyles.caption.copyWith(color: selected ? p.onInverse : p.text, fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -309,7 +249,7 @@ class _FeaturedCard extends StatelessWidget {
                           gradient: LinearGradient(
                             begin: Alignment(0, 0.2),
                             end: Alignment.bottomCenter,
-                            colors: [Color(0x000F1A3A), Color(0x660F1A3A)],
+                            colors: [Color(0x00111114), Color(0x66111114)],
                           ),
                         ),
                       ),
@@ -440,11 +380,11 @@ class _SourcePill extends StatelessWidget {
       color: AppColors.white.withValues(alpha: 0.92),
       borderRadius: BorderRadius.circular(Radii.pill),
     ),
-    child: Text(source, style: AppTextStyles.micro.copyWith(color: AppColors.ink)),
+    child: Text(source, style: AppTextStyles.micro.copyWith(color: AppColors.midnight)),
   );
 }
 
-/// Publisher thumbnail, or a shaded cobalt placeholder with a 3D newspaper.
+/// Publisher thumbnail, or a shaded neutral placeholder with a 3D newspaper.
 class _Thumb extends StatelessWidget {
   const _Thumb({required this.url, required this.iconSize});
   final String? url;
@@ -487,11 +427,7 @@ class _Placeholder extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            p.primaryWash,
-            p.primaryTint,
-            p.primaryTint.withValues(alpha: p.isDark ? 0.7 : 0.9),
-          ],
+          colors: [p.surfaceMuted, p.fill, Color.lerp(p.fill, p.primary, p.isDark ? 0.08 : 0.18)!],
         ),
       ),
       child: Stack(
@@ -517,51 +453,47 @@ class _Placeholder extends StatelessWidget {
 }
 
 class _Skeletons extends StatelessWidget {
-  const _Skeletons({required this.gutter});
-  final double gutter;
+  const _Skeletons();
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return SliverPadding(
-      padding: EdgeInsets.symmetric(horizontal: gutter),
-      sliver: SliverList.list(
-        children: [
-          Semantics(
-            label: 'Khabrein load ho rahi hain',
-            child: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: p.surface,
-                borderRadius: BorderRadius.circular(Radii.xl),
-                border: Border.all(color: p.border),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: Skeleton(radius: Radii.xl - 6),
+    return SliverList.list(
+      children: [
+        Semantics(
+          label: 'Khabrein load ho rahi hain',
+          child: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(Radii.xl),
+              border: Border.all(color: p.border),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Skeleton(radius: Radii.xl - 6),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(10, 14, 10, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 8,
+                    children: [
+                      Skeleton(height: 18),
+                      Skeleton(width: 220, height: 18),
+                      Skeleton(width: 120, height: 11),
+                    ],
                   ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(10, 14, 10, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 8,
-                      children: [
-                        Skeleton(height: 18),
-                        Skeleton(width: 220, height: 18),
-                        Skeleton(width: 120, height: 11),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-          for (var i = 0; i < 4; i++) ...[const SizedBox(height: Space.sm), const SkeletonCard(height: 104)],
-        ],
-      ),
+        ),
+        for (var i = 0; i < 4; i++) ...[const SizedBox(height: Space.sm), const SkeletonCard(height: 104)],
+      ],
     );
   }
 }

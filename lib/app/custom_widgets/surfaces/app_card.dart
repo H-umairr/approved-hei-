@@ -46,9 +46,10 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// The bold cobalt hero card (light canvas + dark hero, spec §2): cobalt
-/// gradient, a glossy top highlight, a cobalt glow underneath, and — when
-/// [tilt] is on — a gentle lean that follows the phone.
+/// The bold midnight hero card (light canvas + dark hero): a subtle midnight
+/// gradient, a glossy top sheen, a faint lime glow in the corner, a soft
+/// shadow underneath, and — when [tilt] is on — a gentle lean that follows
+/// the phone. Text defaults to white ([AppPalette.onHero]).
 class HeroCard extends StatelessWidget {
   const HeroCard({
     super.key,
@@ -75,11 +76,17 @@ class HeroCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: p.heroGradient,
         borderRadius: r,
+        border: p.isDark ? Border.all(color: p.heroBorder) : null,
         boxShadow: [
           BoxShadow(
-            color: AppColors.cobalt.withValues(alpha: p.isDark ? 0.4 : 0.32),
-            blurRadius: 28,
-            offset: const Offset(0, 14),
+            color: (p.isDark ? Colors.black : AppColors.midnight).withValues(alpha: p.isDark ? 0.5 : 0.22),
+            blurRadius: 30,
+            offset: const Offset(0, 16),
+          ),
+          BoxShadow(
+            color: (p.isDark ? Colors.black : AppColors.midnight).withValues(alpha: p.isDark ? 0.3 : 0.08),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
           ),
         ],
       ),
@@ -95,13 +102,30 @@ class HeroCard extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: const Alignment(0.2, 0.4),
-                      colors: [AppColors.white.withValues(alpha: 0.16), AppColors.white.withValues(alpha: 0)],
+                      colors: [AppColors.white.withValues(alpha: 0.09), AppColors.white.withValues(alpha: 0)],
                     ),
                   ),
                 ),
               ),
             ),
-            // Faint ring in the corner for depth.
+            // Faint lime glow in the corner — the only colour on the card.
+            Positioned(
+              right: -90,
+              top: -110,
+              child: IgnorePointer(
+                child: Container(
+                  width: 240,
+                  height: 240,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [AppColors.lime.withValues(alpha: 0.16), AppColors.lime.withValues(alpha: 0)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Faint ring for depth.
             Positioned(
               right: -60,
               top: -60,
@@ -111,7 +135,7 @@ class HeroCard extends StatelessWidget {
                   height: 180,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.white.withValues(alpha: 0.08), width: 22),
+                    border: Border.all(color: AppColors.white.withValues(alpha: 0.05), width: 22),
                   ),
                 ),
               ),
@@ -119,7 +143,7 @@ class HeroCard extends StatelessWidget {
             Padding(
               padding: padding,
               child: DefaultTextStyle.merge(
-                style: TextStyle(color: p.onPrimary),
+                style: TextStyle(color: p.onHero),
                 child: child,
               ),
             ),

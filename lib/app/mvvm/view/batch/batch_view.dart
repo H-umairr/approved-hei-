@@ -227,6 +227,7 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = state;
     final white = AppColors.white;
+    final accent = context.palette.accent;
     return HeroCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -248,7 +249,7 @@ class _Hero extends StatelessWidget {
                         onChanged: onName,
                         maxLength: 40,
                         style: AppTextStyles.title.copyWith(color: white),
-                        cursorColor: AppColors.mint,
+                        cursorColor: accent,
                         decoration: InputDecoration(
                           isDense: true,
                           counterText: '',
@@ -256,7 +257,7 @@ class _Hero extends StatelessWidget {
                           enabledBorder: UnderlineInputBorder(
                             borderSide: BorderSide(color: white.withValues(alpha: 0.3)),
                           ),
-                          focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.mint)),
+                          focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: accent)),
                         ),
                       )
                     else
@@ -310,7 +311,7 @@ class _Hero extends StatelessWidget {
                     value: s.progress,
                     size: 52,
                     stroke: 5,
-                    color: AppColors.mint,
+                    color: accent,
                     track: white.withValues(alpha: 0.18),
                     child: Text(
                       '${s.done}/${s.total}',
@@ -325,7 +326,7 @@ class _Hero extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const PulseDot(color: AppColors.mint, size: 7),
+                            PulseDot(color: accent, size: 7),
                             Flexible(
                               child: Text(
                                 s.stopping ? 'Ruk raha hai…' : 'Chal raha hai',
