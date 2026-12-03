@@ -7,9 +7,9 @@ Everything you need to publish **Approved Hai?** from your **organization** deve
 | App | Approved Hai? (Flutter), version `1.0.0+1` (versionName 1.0.0, versionCode 1) |
 | Package (applicationId) | `pk.approvedhai.approved_hai`. **This is permanent once you upload.** Change it now if you want something else. |
 | Target SDK | 36 (Android 16), from Flutter 3.47's `flutter.targetSdkVersion`. Play has required API 36 for new apps since 31 Aug 2026. |
-| Min SDK | 23 |
+| Min SDK | 24 (Android 7.0; Flutter 3.47 default) |
 | Developer contact | iam.umairimran@gmail.com |
-| Privacy policy URL | `https://h-umairr.github.io/approved-hei-/privacy-policy.html` (see step 1.3) |
+| Privacy policy URL | `https://h-umairr.github.io/approved-hei-/privacy-policy.html` (live after step 1.2.2) |
 | Category | Tools |
 | Price | Free, no ads, no in-app purchases |
 
@@ -35,138 +35,51 @@ The screenshots show the app's real screens, rendered from the code with sample 
 
 ---
 
-## 1. Fix these in the app before you upload
+## 1. App readiness (done in code) and your four one-time steps
 
-These are blockers or likely rejection reasons. Each fix lives in a file outside `store/`, so whoever owns that file should apply it.
+### 1.1 Already done in the app
 
-### 1.1 Release signing (blocker)
+| Item | Status | Where |
+|---|---|---|
+| Release signing with an **upload key** (not debug) | Done. `approved-hai-upload.jks` (JKS, RSA 4096, alias `upload`, valid to 2054) was generated and sent to you with its passwords. Gradle reads `android/key.properties` locally, or env vars on CI, and **refuses to build a debug-signed release on CI**. | `android/app/build.gradle.kts` |
+| CI build of signed AAB + APK | Done. Push a tag `v*` (or run it by hand) and it builds, tests, signs and attaches `approved-hai-<version>.aab` / `.apk` to the GitHub release. | `.github/workflows/release.yml` |
+| Unused permissions removed | Done. `RECORD_AUDIO`, `WRITE/READ_EXTERNAL_STORAGE`, `READ_MEDIA_IMAGES/VIDEO`, `AD_ID` and `USE_EXACT_ALARM` are stripped with `tools:node="remove"`; `camera.any` is optional so phones without a camera can install. | `AndroidManifest.xml` |
+| Privacy policy link **inside the app** | Done. Settings → "Privacy policy" and "Terms of use", and About → Official sources → "Privacy policy". | `settings_view.dart`, `about_app_view.dart` |
+| In-app privacy wording matches Data safety | Done: "Koi account, ads ya tracking nahi. History sirf aap ke phone par. IMEI sirf aap ke kehne par official site ko jata hai." | Settings, About |
+| Hosting for privacy policy and terms | Done in code: a Pages workflow publishes `store/privacy-policy.html`, `store/terms.html` and `store/site/index.html`. | `.github/workflows/pages.yml` |
+| Result stamp clipped to "APPR" | Fixed: the stamp sizes itself and the rings pulse behind it. | `result_view.dart` |
+| Settings → Theme "Syste / m" wrap | Fixed: one-line labels that shrink instead of wrapping. | `settings_view.dart` |
+| Notifications | Runtime permission asked only after Billo's explanation sheet (never at launch). Android 13+ gets the system dialog, and a second chance after one "Don't allow". Android 12 and below, or a hard "no", get a friendly "open Settings" prompt. Exact alarms are optional (`SCHEDULE_EXACT_ALARM`, user-granted) and fall back to inexact. | `notification_service.dart` |
+| Target API 36, min 24, 16 KB pages | Flutter 3.47 / NDK r28 defaults. | `build.gradle.kts` |
 
-`android/app/build.gradle.kts` still signs release builds with the **debug** key. Play rejects debug-signed bundles.
+### 1.2 Your four one-time steps (about 10 minutes)
 
-**Create the upload key once.** Keep the file and the passwords safe: losing them means asking Google to reset the upload key.
+1. **Add the four GitHub secrets.** This session's GitHub access cannot write Actions secrets, so do this once from your own computer. With the GitHub CLI logged in (`gh auth login`), put `set-github-secrets.sh` next to `approved-hai-upload.jks` and run it:
+   ```bash
+   bash set-github-secrets.sh
+   ```
+   Or add them by hand under **GitHub → repo → Settings → Secrets and variables → Actions → New repository secret**: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS` (values are in `UPLOAD-KEY-CREDENTIALS.txt`).
+2. **Turn on GitHub Pages.** GitHub → repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**. Then GitHub → **Actions → Pages → Run workflow**. After a minute, open `https://h-umairr.github.io/approved-hei-/privacy-policy.html` in a private window: it must load without a login. The repository is public, so Pages is free.
+3. **Back up the upload key.** Keep `approved-hai-upload.jks` and `UPLOAD-KEY-CREDENTIALS.txt` in two safe places (password manager + encrypted drive). Never commit them. Play App Signing keeps the real app-signing key, so a lost upload key can be reset through Play support, but that takes days.
+4. **Smoke-test the release APK on a real phone** (from the GitHub release): scanner, a WeBOC check, the DIRBS sheet, news, a test notification (Settings → Notifications → Test notification), and sharing. R8 is on in release builds.
 
-```bash
-mkdir -p ~/keys
-keytool -genkeypair -v \
-  -keystore ~/keys/approved-hai-upload.jks \
-  -storetype PKCS12 \
-  -keyalg RSA -keysize 4096 -validity 10000 \
-  -alias upload \
-  -dname "CN=Umair Hashmi, O=Approved Hai, L=Karachi, C=PK"
-```
-
-(Change `L=` to your city. keytool asks for the password.)
-
-**Create `android/key.properties`.** It is already git-ignored by `android/.gitignore`.
+To build locally instead of CI, create `android/key.properties` (git-ignored):
 
 ```properties
-storePassword=YOUR_STORE_PASSWORD
-keyPassword=YOUR_KEY_PASSWORD
+storePassword=…
+keyPassword=…
 keyAlias=upload
-storeFile=/Users/umairhashmi/keys/approved-hai-upload.jks
+storeFile=C:/path/to/approved-hai-upload.jks
 ```
 
-**Edit `android/app/build.gradle.kts`.** Add the imports and the properties loader at the very top, add `signingConfigs` inside `android { }`, and point `release` at it.
+then `flutter build appbundle --release`.
 
-```kotlin
-import java.io.FileInputStream
-import java.util.Properties
+### 1.3 Things to check after the first upload
 
-val keystoreProperties = Properties().apply {
-    val f = rootProject.file("key.properties")
-    if (f.exists()) load(FileInputStream(f))
-}
-
-plugins { /* unchanged */ }
-
-android {
-    // ... unchanged ...
-
-    signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String?
-            keyPassword = keystoreProperties["keyPassword"] as String?
-            storeFile = (keystoreProperties["storeFile"] as String?)?.let { file(it) }
-            storePassword = keystoreProperties["storePassword"] as String?
-        }
-    }
-
-    buildTypes {
-        release {
-            signingConfig = signingConfigs.getByName("release")
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
-    }
-}
-```
-
-Back up `approved-hai-upload.jks` and `key.properties` to a password manager or an encrypted drive. Never commit them.
-
-### 1.2 Remove permissions the app does not use (strongly recommended)
-
-The `camera` plugin (`camera_android_camerax`) merges **`RECORD_AUDIO`** into the app. Play then lists "Microphone" under the app's permissions, which does not match the privacy policy. It also adds `android.hardware.camera.any` as a *required* feature, which hides the app from devices without a camera. Add the `tools` namespace and these lines to `android/app/src/main/AndroidManifest.xml`:
-
-```xml
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          xmlns:tools="http://schemas.android.com/tools">
-
-    <!-- Merged by camera_android_camerax; the app never records audio. -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
-    <!-- Merged by camera_android_camerax (maxSdk 28); the app writes nothing to shared storage. -->
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
-    <!-- No ads SDK: make sure no library adds the advertising ID. -->
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
-    <!-- Scanner is optional; typing the IMEI always works. -->
-    <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:replace="android:required"/>
-```
-
-After building, confirm the final permission list:
-
-```bash
-flutter build appbundle --release
-# Merged manifest of the release build:
-grep -o 'uses-permission[^>]*' build/app/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml | sort -u
-```
-
-(If that path differs in your AGP version, run `find build/app/intermediates -name AndroidManifest.xml -path "*release*"`.)
-
-Expected list: `INTERNET`, `ACCESS_NETWORK_STATE`, `CAMERA`, `VIBRATE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`, plus `WAKE_LOCK` or `FOREGROUND_SERVICE` only if a plugin needs it. There must be **no** `READ_MEDIA_IMAGES`, `READ_EXTERNAL_STORAGE`, `RECORD_AUDIO`, `ACCESS_*_LOCATION`, `USE_EXACT_ALARM` or `AD_ID`. If a `FOREGROUND_SERVICE_*` permission appears, see 5.12.
-
-### 1.3 Host the privacy policy, and link it inside the app (blocker)
-
-Play requires a privacy policy link **in the store listing and inside the app**.
-
-1. Host `store/site/` on GitHub Pages. Use a separate `gh-pages` branch so the internal `docs/` folder stays out of the site. GitHub Pages on a free plan needs a **public** repository.
-   ```bash
-   cd /Users/umairhashmi/StudioProjects/APP
-   git worktree add --orphan -b gh-pages ../approved-hai-pages
-   cp store/site/* ../approved-hai-pages/
-   cd ../approved-hai-pages && git add . && git commit -m "Privacy policy and terms" && git push -u origin gh-pages
-   ```
-   Then on GitHub go to **Settings → Pages → Build and deployment → Deploy from a branch → `gh-pages` / root → Save**. After a minute, open `https://h-umairr.github.io/approved-hei-/privacy-policy.html` in a private window. It must load without a login.
-2. In the app, add a "Privacy policy" row to Settings (and ideally the About screen) that opens that URL. Today Settings has a "Privacy" row with no link.
-
-### 1.4 Make the in-app privacy wording match the Data safety form
-
-The Data safety form (section 6) has to declare two things:
-
-- IMEIs are sent to WeBOC and DIRBS when the user taps Check.
-- Google ML Kit (the scanner) sends Google anonymous diagnostics.
-
-So the store must not say "no data collected", and the app should not say "no analytics" without qualification. Suggested in-app wording for the Settings "Privacy" row and the About point "Aap ka data, aap ke paas":
-
-> Koi account, ads ya tracking nahi. History sirf aap ke phone par. IMEI sirf aap ke kehne par official site ko jata hai.
-
-The spec (§10) says "no data collected". Treat that as superseded: the honest label is "no data collected **by us**", while the IMEI lookups and the ML Kit diagnostics are disclosed.
-
-### 1.5 Other checks before the first upload
-
-- **Result screen stamp is clipped.** On a 390 dp wide screen it reads "APPR" instead of "APPROVED". `StampDrop` sits inside `SonarRings(size: 120)` in `result_view.dart`. Fix it, then re-render the screenshots: screenshot 01 shows the clipped stamp today.
-- **Settings → Theme.** "System" wraps to "Syste / m" at 390 dp. Visible in the Settings screen.
-- **16 KB memory pages.** Apps targeting Android 15+ must support 16 KB pages. Flutter 3.47 builds with NDK r28, which is fine. After the first upload, open **App bundle explorer** for the release and check that **Memory page size** reads "Supports 16 KB". If it doesn't, update the plugin it names (ML Kit, CameraX).
-- **Exact alarms.** The app uses `SCHEDULE_EXACT_ALARM`, granted by the user and falling back to inexact. That is allowed without a declaration. Never add `USE_EXACT_ALARM`: Play restricts it to alarm-clock and calendar apps.
-- **Photo picker.** `image_picker` uses the Android Photo Picker on Android 13+. No media permission or declaration is needed, as long as 1.2's check shows no `READ_MEDIA_*`.
-- **Test a release build** on a real phone: `flutter run --release`. Check the scanner, a WeBOC check, the DIRBS sheet, news, notifications and sharing. R8 is on in release; `proguard-rules.pro` already silences the ML Kit CJK model warnings.
+- **16 KB memory pages.** Apps targeting Android 15+ must support 16 KB pages. Open **App bundle explorer** for the release and check that **Memory page size** reads "Supports 16 KB". If not, update the plugin it names (ML Kit, CameraX).
+- **Merged permissions.** App bundle explorer → **Permissions** should list only `INTERNET`, `ACCESS_NETWORK_STATE`, `CAMERA`, `VIBRATE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM` and plugin basics such as `WAKE_LOCK`. No `RECORD_AUDIO`, `READ_MEDIA_*`, `AD_ID`, location or `USE_EXACT_ALARM`.
+- **Exact alarms.** `SCHEDULE_EXACT_ALARM` needs no declaration. Never add `USE_EXACT_ALARM`: Play restricts it to alarm-clock and calendar apps.
+- **Photo picker.** `image_picker` uses the Android Photo Picker on Android 13+, so no media permission or declaration is needed.
 
 ---
 
@@ -197,15 +110,25 @@ Console → **Home → Create app**
 
 ## 4. Build and upload
 
+The signed bundle for 1.0.0 is attached to the **GitHub release `v1.0.0`** (`approved-hai-1.0.0-1.aab`, plus the `.apk` for sideload testing). Upload the **.aab** to Play; Play does not accept APKs for new apps.
+
+For later versions, raise `version:` in `pubspec.yaml`, commit, and push a tag:
+
 ```bash
-cd /Users/umairhashmi/StudioProjects/APP
+git tag v1.0.1 && git push origin v1.0.1
+# GitHub Actions → Release builds, tests, signs and attaches the AAB + APK
+```
+
+Or build locally (needs `android/key.properties`, see 1.2):
+
+```bash
 flutter clean && flutter pub get
 flutter build appbundle --release
 # → build/app/outputs/bundle/release/app-release.aab
 ```
 
 - **Play App Signing** is on by default for new apps. Keep it on: Google holds the app signing key and you sign uploads with the upload key from 1.1.
-- Raise the build number for every upload by editing `pubspec.yaml` (`version: 1.0.1+2`) or passing `--build-number=2 --build-name=1.0.1`.
+- Raise the build number for every upload by editing `pubspec.yaml` (`version: 1.0.1+2`). Play rejects a versionCode it has seen before.
 - Optionally, upload `build/app/outputs/native-debug-symbols.zip` (with `--split-debug-info`) or let Console extract it, for readable native crash reports.
 
 ---
@@ -281,12 +204,12 @@ Policy context: Play's Misrepresentation policy asks apps that give government i
 
 ### 5.12 Permissions declarations (only if Console asks)
 - **Exact alarm.** The app uses `SCHEDULE_EXACT_ALARM`, which the user grants. There is no declaration for it. Declaration forms exist only for `USE_EXACT_ALARM`, which the app must not use.
-- **Photo and video permissions.** Not applicable: the photo picker needs no permission. If Console asks because a library added `READ_MEDIA_IMAGES`, remove that permission (see 1.2) rather than declaring it.
+- **Photo and video permissions.** Not applicable: the photo picker needs no permission. If Console asks because a library added `READ_MEDIA_IMAGES`, remove that permission in the manifest (see 1.3) rather than declaring it.
 - **Foreground service.** Not applicable. If a `FOREGROUND_SERVICE_*` permission shows up in the merged manifest, find the plugin that adds it and remove it.
 - **Camera, notifications.** These are normal runtime permissions with no Play declaration. Ask for them in context: camera when the scanner opens, notifications after the reminders explanation sheet. The app already does both.
 
 ### 5.13 Advertising ID
-"Does your app use advertising ID?" **No.** Check the merged manifest from 1.2 to be sure.
+"Does your app use advertising ID?" **No.** The manifest strips `AD_ID`; App bundle explorer → Permissions confirms it (1.3).
 
 ### 5.14 Account deletion
 Not applicable: the app has no accounts. The Data safety form says "My app doesn't allow users to create an account".
@@ -386,7 +309,7 @@ WHAT YOU CAN DO
 - Phone prices: popular models with their estimated tax.
 - PTA guide: how to register a phone, PSID, and the 60-day and 120-day rules, explained simply.
 - Mobile news: PTA, tax and launch headlines from Pakistani tech sites in one place. Turn any source off.
-- Reminders (optional): Namaz times for your city and short daily tips.
+- Reminders (optional): Namaz times for your city, Jumma Mubarak, a lunch-break nudge and short daily tips from Billo the cat.
 - History and notes: every check is saved on your phone. Search it and add notes like "Ali bhai ka phone, 25k".
 - Light and dark themes, sounds and haptics you can turn off.
 
@@ -490,7 +413,7 @@ First release of Approved Hai?
 - Mobile tax by IMEI from WeBOC, plus an offline tax calculator
 - IMEI scanner for box stickers and screenshots, batch scan for shops
 - WhatsApp result card, phone prices, PTA guide and mobile news
-- Optional Namaz and tips reminders
+- Optional reminders: Namaz times, Jumma Mubarak, lunch and daily tips
 No account, no ads. Not affiliated with PTA, FBR or Pakistan Customs.
 ```
 
@@ -507,14 +430,15 @@ No account, no ads. Not affiliated with PTA, FBR or Pakistan Customs.
 ## 11. Pre-submission checklist
 
 **App**
-- [ ] Release build signed with the upload key (1.1), not debug.
-- [ ] `targetSdk` = 36, `minSdk` = 23, versionCode raised for every upload.
-- [ ] Merged manifest: no `RECORD_AUDIO`, `READ_MEDIA_*`, `AD_ID`, location or `USE_EXACT_ALARM` (1.2).
-- [ ] Privacy policy link inside the app opens the hosted page (1.3).
-- [ ] In-app privacy wording matches the Data safety form (1.4).
+- [ ] GitHub secrets added and Pages turned on (1.2).
+- [ ] Release build signed with the upload key, not debug (done; CI enforces it).
+- [ ] `targetSdk` = 36, `minSdk` = 24, versionCode raised for every upload.
+- [ ] Merged manifest: no `RECORD_AUDIO`, `READ_MEDIA_*`, `AD_ID`, location or `USE_EXACT_ALARM` (1.3).
+- [ ] Privacy policy link inside the app opens the hosted page (works once Pages is on).
+- [x] In-app privacy wording matches the Data safety form (done).
 - [ ] The disclaimer "not affiliated with PTA/FBR/Pakistan Customs" appears on onboarding, results and About.
 - [ ] No PTA, FBR or Customs logo, state emblem, "Official" or "Govt" anywhere in the app, icon or graphics.
-- [ ] Result stamp shows "APPROVED" in full (1.5). Screenshots re-rendered after UI changes.
+- [x] Result stamp shows "APPROVED" in full. Screenshots re-rendered after UI changes (done).
 - [ ] Release build tested on a real phone: scan, WeBOC, DIRBS, news, reminders, share.
 - [ ] App bundle explorer shows 16 KB page-size support.
 

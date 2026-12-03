@@ -52,7 +52,11 @@ void main() {
                 expect(m, inInclusiveRange(10 * 60, 21 * 60 + 30));
                 if (i > 0) expect(fun[i].at.difference(fun[i - 1].at).inMinutes, greaterThanOrEqualTo(120));
                 for (final n in namaz) {
-                  expect(fun[i].at.difference(n.at).inMinutes.abs(), greaterThanOrEqualTo(20), reason: '${fun[i]} vs $n');
+                  expect(
+                    fun[i].at.difference(n.at).inMinutes.abs(),
+                    greaterThanOrEqualTo(20),
+                    reason: '${fun[i]} vs $n',
+                  );
                 }
                 expect(fun[i].at.difference(lunch.single.at).inMinutes.abs(), greaterThanOrEqualTo(30));
                 if (friday) expect(m < 12 * 60 + 30 || m >= 14 * 60 + 15, isTrue, reason: 'Jumu\'ah: ${fun[i]}');
@@ -65,10 +69,8 @@ void main() {
 
     test('follows the phone\'s own wall clock (e.g. Dubai, UTC+4)', () {
       const dubai = Duration(hours: 4);
-      final plan = const NotificationPlanner(localOffset: dubai).plan(
-        DateTime.utc(2026, 12, 3).subtract(dubai),
-        const NotifPrefs(fun: true, lunch: true, salt: 9),
-      );
+      final plan = const NotificationPlanner(localOffset: dubai)
+          .plan(DateTime.utc(2026, 12, 3).subtract(dubai), const NotifPrefs(fun: true, lunch: true, salt: 9));
       for (final p in plan.where((p) => p.kind == NotifKind.fun)) {
         expect(_minuteOfDay(p.at, dubai), inInclusiveRange(600, 1290));
       }
@@ -78,9 +80,13 @@ void main() {
     });
 
     test('shopkeepers get dukaan lines, buyers get buyer lines', () {
-      final shop = planner.plan(_pktAt(2026, 12, 3), const NotifPrefs(fun: true, lunch: false, shopkeeper: true, salt: 1));
+      final shop = planner.plan(
+        _pktAt(2026, 12, 3),
+        const NotifPrefs(fun: true, lunch: false, shopkeeper: true, salt: 1),
+      );
       final user = planner.plan(_pktAt(2026, 12, 3), const NotifPrefs(fun: true, lunch: false, salt: 1));
-      NotifAudience aud(PlannedNotification p) => NotificationCopy.fun.firstWhere((l) => l.title == p.title).audience;
+      NotifAudience aud(PlannedNotification p) =>
+          [...NotificationCopy.fun, ...NotificationCopy.jumma].firstWhere((l) => l.title == p.title).audience;
       expect(shop.map(aud), everyElement(isNot(NotifAudience.user)));
       expect(user.map(aud), everyElement(isNot(NotifAudience.shopkeeper)));
       expect(shop.map(aud), contains(NotifAudience.shopkeeper));
@@ -113,16 +119,44 @@ void main() {
     final plan = planner.plan(_pktAt(2026, 12, 3), prefs);
     expect(plan.length, 35);
     final day1 = plan.take(5).toList();
-    final times = PrayerService.timesFor(PrayerService.cityById('peshawar'), DateTime(2026, 12, 3), madhab: AsrMadhab.shafi);
+    final times = PrayerService.timesFor(
+      PrayerService.cityById('peshawar'),
+      DateTime(2026, 12, 3),
+      madhab: AsrMadhab.shafi,
+    );
     expect([for (final p in day1) p.prayer], Prayer.values);
     expect([for (final p in day1) p.at], [for (final pr in Prayer.values) times[pr]]);
     for (final p in plan) {
       expect(p.body, contains('🤲'));
       expect(p.body.toLowerCase(), isNot(contains('billo')));
-      expect(p.image, isNull);
+      expect(p.image, p.title.startsWith("Jumu'ah") ? NotifImage.jumma : NotifImage.namaz);
+      expect(p.image!.devotional, isTrue);
     }
     // Friday 4 Dec: Jumu'ah.
     expect(plan[6].title, startsWith("Jumu'ah"));
+  });
+
+  test('Friday: the first daily line is a respectful Jumma Mubarak, other days never', () {
+    for (var salt = 0; salt < 20; salt++) {
+      final plan = const NotificationPlanner(days: 14)
+          .plan(_pktAt(2026, 12, 3), NotifPrefs(fun: true, lunch: false, salt: salt));
+      final jummaTitles = NotificationCopy.jumma.map((l) => l.title).toSet();
+      final byDay = <String, List<PlannedNotification>>{};
+      for (final p in plan) {
+        byDay.putIfAbsent(_dayKey(p.at), () => []).add(p);
+      }
+      for (final day in byDay.values) {
+        final friday = _wall(day.first.at).weekday == DateTime.friday;
+        expect(jummaTitles.contains(day.first.title), friday, reason: '${day.first}');
+        expect(day.skip(1).where((p) => jummaTitles.contains(p.title)), isEmpty);
+        if (friday) expect(day.first.image, NotifImage.jumma);
+      }
+    }
+    for (final l in NotificationCopy.jumma) {
+      expect(l.body.toLowerCase(), isNot(contains('billo')));
+      expect(l.route, NotifRoutes.home);
+      expect(l.audience, NotifAudience.everyone);
+    }
   });
 
   test('never more than 60 pending, sorted, all in the future, unique ids per kind block', () {
@@ -190,7 +224,7 @@ void main() {
       AppRoutes.history,
       AppRoutes.settings,
     });
-    for (final l in [...NotificationCopy.fun, ...NotificationCopy.lunch]) {
+    for (final l in [...NotificationCopy.fun, ...NotificationCopy.lunch, ...NotificationCopy.jumma]) {
       expect(NotifRoutes.all, contains(l.route));
       expect(l.body.length, lessThan(120), reason: l.body);
     }
@@ -205,4 +239,3 @@ void main() {
     }
   });
 }
-

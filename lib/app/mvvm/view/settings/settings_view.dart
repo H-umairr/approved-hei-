@@ -11,6 +11,7 @@ import '../../../config/app_routes.dart';
 import '../../../config/app_strings.dart';
 import '../../../config/app_text_styles.dart';
 import '../../../config/app_tokens.dart';
+import '../../../config/app_urls.dart';
 import '../../../custom_widgets/animations/app_animations.dart';
 import '../../../custom_widgets/developer/developer_widgets.dart';
 import '../../../custom_widgets/navigation/page_scaffold.dart';
@@ -19,6 +20,7 @@ import '../../../custom_widgets/surfaces/check_tile.dart';
 import '../../../repository/phones_repository.dart';
 import '../../../repository/tax_repository.dart';
 import '../../../services/haptic_service.dart';
+import '../../../services/link_service.dart';
 import '../../../services/log_service.dart';
 import '../../../services/notification_service.dart';
 import '../../../services/prayer_service.dart';
@@ -111,10 +113,20 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   child: SegmentedButton<ThemeMode>(
                     key: const Key('setTheme'),
                     showSelectedIcon: false,
+                    // Tight padding + one-line labels: "System" never wraps
+                    // to "Syste / m" on narrow phones or with large text.
+                    style: SegmentedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+                      visualDensity: VisualDensity.compact,
+                    ),
                     segments: const [
-                      ButtonSegment(value: ThemeMode.system, label: Text('System'), icon: Icon(LucideIcons.smartphone)),
-                      ButtonSegment(value: ThemeMode.light, label: Text('Light'), icon: Icon(LucideIcons.sun)),
-                      ButtonSegment(value: ThemeMode.dark, label: Text('Dark'), icon: Icon(LucideIcons.moon)),
+                      ButtonSegment(
+                        value: ThemeMode.system,
+                        label: _OneLine('System'),
+                        icon: Icon(LucideIcons.smartphone),
+                      ),
+                      ButtonSegment(value: ThemeMode.light, label: _OneLine('Light'), icon: Icon(LucideIcons.sun)),
+                      ButtonSegment(value: ThemeMode.dark, label: _OneLine('Dark'), icon: Icon(LucideIcons.moon)),
                     ],
                     selected: {s.themeMode},
                     onSelectionChanged: (v) {
@@ -172,10 +184,14 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             title: 'Phone prices',
             subtitle: dates?.$2 == null ? 'App ke saath update hoti hain' : 'Updated: ${fmt.format(dates!.$2!)}',
           ),
-          const InfoRow(
+          InfoRow(
+            key: const Key('setPrivacy'),
             icon: LucideIcons.lock,
-            title: 'Privacy',
-            subtitle: 'Koi account, analytics ya tracking nahi. Sab kuch aap ke phone par.',
+            title: 'Privacy policy',
+            subtitle:
+                'Koi account, ads ya tracking nahi. History sirf aap ke phone par. '
+                'IMEI sirf aap ke kehne par official site ko jata hai.',
+            onTap: () => LinkService.open(AppUrls.privacyPolicy),
           ),
         ],
       ),
@@ -200,6 +216,12 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             title: 'Masla report karein',
             subtitle: 'App ki log file share karein (IMEI chhupe hote hain)',
             onTap: () => _report(context),
+          ),
+          InfoRow(
+            key: const Key('setTerms'),
+            icon: LucideIcons.fileText,
+            title: 'Terms of use',
+            onTap: () => LinkService.open(AppUrls.terms),
           ),
           InfoRow(
             icon: LucideIcons.scrollText,
@@ -230,9 +252,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       title: 'Settings',
       subtitle: 'Billo ko apne hisaab se set karein',
       slivers: [
-        SliverList.list(
-          children: [for (var i = 0; i < sections.length; i++) sections[i].reveal(context, index: i)],
-        ),
+        SliverList.list(children: [for (var i = 0; i < sections.length; i++) sections[i].reveal(context, index: i)]),
       ],
     );
   }
@@ -506,4 +526,14 @@ class _ShopNameDialogState extends State<_ShopNameDialog> {
       TextButton(onPressed: () => Navigator.pop(context, _c.text), child: const Text('Save')),
     ],
   );
+}
+
+/// A segment label that shrinks instead of wrapping.
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, softWrap: false));
 }

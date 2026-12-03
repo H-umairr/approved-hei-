@@ -131,6 +131,7 @@ class PlannedNotification {
 /// Rules:
 /// * fun: 3–4 a day between 10:00 and 21:30 local, at least 2 h apart, never
 ///   within 20 min of a prayer, 30 min of lunch, or Jumu'ah (Fri 12:30–14:15);
+///   on Friday the first one is a Jumma Mubarak greeting;
 /// * lunch: one between 13:15 and 13:45 (Friday 14:15–14:45, after Jumu'ah);
 /// * namaz: the five prayer times for the chosen city;
 /// * at most [maxPending] in total (iOS keeps only 64 pending).
@@ -183,6 +184,7 @@ class NotificationPlanner {
               title: line.title,
               body: line.body,
               route: line.route,
+              image: line.image,
               prayer: prayer,
             ),
           );
@@ -222,7 +224,10 @@ class NotificationPlanner {
         for (var slot = 0; slot < minutes.length; slot++) {
           final at = instant(minutes[slot]);
           if (!at.isAfter(nowUtc)) continue;
-          final line = pool[order[(dayNumber * 4 + slot) % pool.length]];
+          // Friday's first line is a Jumma Mubarak greeting.
+          final line = friday && slot == 0
+              ? NotificationCopy.jumma[(dayNumber ~/ 7 + prefs.salt).abs() % NotificationCopy.jumma.length]
+              : pool[order[(dayNumber * 4 + slot) % pool.length]];
           out.add(
             PlannedNotification(
               id: NotifKind.fun.idFor(dayNumber, slot),

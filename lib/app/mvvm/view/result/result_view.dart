@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,7 @@ import '../../../config/app_routes.dart';
 import '../../../config/app_text_styles.dart';
 import '../../../config/app_tokens.dart';
 import '../../../config/app_urls.dart';
+import '../../../custom_widgets/surfaces/canvas_pattern.dart';
 import '../../../custom_widgets/animations/app_animations.dart';
 import '../../../custom_widgets/animations/confetti.dart';
 import '../../../custom_widgets/animations/sonar_rings.dart';
@@ -39,26 +42,29 @@ class ResultView extends ConsumerWidget {
     final rec = ref.watch(recordProvider(recordId));
     return Scaffold(
       backgroundColor: p.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: rec.when(
-          loading: () => const Center(child: LoadingView(status: 'Result khul raha hai…')),
-          error: (e, _) => ErrorView(message: 'Result nahi khul saka.', onRetry: () => ref.invalidate(recordProvider)),
-          data: (r) => r == null
-              ? Column(
-                  children: [
-                    const _TopBar(record: null),
-                    Expanded(
-                      child: EmptyView(
-                        title: 'Yeh check ab history mein nahi',
-                        message: 'Shayad delete ho gaya. Naya check karein.',
-                        actionLabel: 'Home',
-                        onAction: () => context.go(AppRoutes.home),
+      body: CanvasBackground(
+        child: SafeArea(
+          bottom: false,
+          child: rec.when(
+            loading: () => const Center(child: LoadingView(status: 'Result khul raha hai…')),
+            error: (e, _) =>
+                ErrorView(message: 'Result nahi khul saka.', onRetry: () => ref.invalidate(recordProvider)),
+            data: (r) => r == null
+                ? Column(
+                    children: [
+                      const _TopBar(record: null),
+                      Expanded(
+                        child: EmptyView(
+                          title: 'Yeh check ab history mein nahi',
+                          message: 'Shayad delete ho gaya. Naya check karein.',
+                          actionLabel: 'Home',
+                          onAction: () => context.go(AppRoutes.home),
+                        ),
                       ),
-                    ),
-                  ],
-                )
-              : _Body(record: r),
+                    ],
+                  )
+                : _Body(record: r),
+          ),
         ),
       ),
     );
@@ -97,14 +103,42 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-class _Body extends ConsumerWidget {
+class _Body extends ConsumerStatefulWidget {
   const _Body({required this.record});
   final CheckRecord record;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Body> createState() => _BodyState();
+}
+
+class _BodyState extends ConsumerState<_Body> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// A fresh PTA answer drops its stamp in the hero at the top; bring the
+  /// hero back into view so the user sees it land.
+  void _showStamp() {
+    if (!_scroll.hasClients || _scroll.offset <= 0) return;
+    if (Motion.reduced(context)) {
+      _scroll.jumpTo(0);
+    } else {
+      unawaited(_scroll.animateTo(0, duration: const Duration(milliseconds: 360), curve: Curves.easeOutCubic));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final record = widget.record;
     final gutter = Space.gutter(context);
     final ui = ref.watch(resultViewModelProvider(record.id));
+    ref.listen(resultViewModelProvider(record.id).select((u) => u.stampTick), (prev, next) {
+      if (prev != null && next != prev) WidgetsBinding.instance.addPostFrameCallback((_) => _showStamp());
+    });
     return Column(
       children: [
         _TopBar(record: record),
@@ -113,6 +147,7 @@ class _Body extends ConsumerWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: Space.contentMaxWidth),
               child: ListView(
+                controller: _scroll,
                 padding: EdgeInsets.fromLTRB(
                   gutter,
                   Space.xs,
@@ -268,20 +303,41 @@ class _StatusHero extends ConsumerWidget {
                       if (status.stamp.isNotEmpty) ...[
                         SizedBox(
                           height: 64,
+                          // The stamp sizes itself (never squeezed to the
+                          // rings' box, which clipped "APPROVED" to "APPR");
+                          // the rings pulse behind its centre.
                           child: Align(
                             alignment: Alignment.centerLeft,
-                            child: SonarRings(
-                              key: ValueKey('rings${ui.stampTick}'),
-                              size: 120,
-                              inner: 40,
-                              color: on,
-                              rings: 2,
-                              maxAlpha: 0.3,
-                              child: StampDrop(
-                                key: ValueKey('stamp${ui.stampTick}'),
-                                text: status.stamp,
-                                color: on,
-                                delay: const Duration(milliseconds: 250),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                alignment: Alignment.center,
+                                children: [
+                                  Positioned.fill(
+                                    child: OverflowBox(
+                                      minWidth: 120,
+                                      maxWidth: 120,
+                                      minHeight: 120,
+                                      maxHeight: 120,
+                                      child: SonarRings(
+                                        key: ValueKey('rings${ui.stampTick}'),
+                                        size: 120,
+                                        inner: 40,
+                                        color: on,
+                                        rings: 2,
+                                        maxAlpha: 0.3,
+                                      ),
+                                    ),
+                                  ),
+                                  StampDrop(
+                                    key: ValueKey('stamp${ui.stampTick}'),
+                                    text: status.stamp,
+                                    color: on,
+                                    delay: const Duration(milliseconds: 250),
+                                  ),
+                                ],
                               ),
                             ),
                           ),

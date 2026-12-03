@@ -105,7 +105,11 @@ List<TextSpan> highlighted(String text, {Color accent = Brand.lime}) {
   final parts = text.split('*');
   return [
     for (var i = 0; i < parts.length; i++)
-      if (parts[i].isNotEmpty) TextSpan(text: parts[i], style: i.isOdd ? TextStyle(color: accent) : null),
+      if (parts[i].isNotEmpty)
+        TextSpan(
+          text: parts[i],
+          style: i.isOdd ? TextStyle(color: accent) : null,
+        ),
   ];
 }
 
@@ -135,7 +139,10 @@ void midnightBackground(Canvas c, Size s, {Alignment glow = const Alignment(0.6,
     Paint()
       ..shader = RadialGradient(
         radius: 0.5,
-        colors: [Brand.lime.withValues(alpha: glowAlpha), Brand.lime.withValues(alpha: 0)],
+        colors: [
+          Brand.lime.withValues(alpha: glowAlpha),
+          Brand.lime.withValues(alpha: 0),
+        ],
       ).createShader(glowRect),
   );
   c.drawRect(
@@ -189,7 +196,14 @@ void billoFull(Canvas c, Rect rect, {BilloMood mood = BilloMood.idle}) {
 // ---- marks -------------------------------------------------------------------
 
 /// A lime disc with a midnight tick: the "approved" badge.
-void tickBadge(Canvas c, Offset centre, double radius, {Color fill = Brand.lime, Color ink = Brand.midnight, double ring = 0}) {
+void tickBadge(
+  Canvas c,
+  Offset centre,
+  double radius, {
+  Color fill = Brand.lime,
+  Color ink = Brand.midnight,
+  double ring = 0,
+}) {
   final rect = Rect.fromCircle(center: centre, radius: radius);
   c.drawCircle(
     centre.translate(0, radius * 0.10),
@@ -212,7 +226,11 @@ void tickBadge(Canvas c, Offset centre, double radius, {Color fill = Brand.lime,
   );
   // Specular highlight.
   c.drawOval(
-    Rect.fromCenter(center: centre.translate(-radius * 0.25, -radius * 0.45), width: radius * 0.9, height: radius * 0.42),
+    Rect.fromCenter(
+      center: centre.translate(-radius * 0.25, -radius * 0.45),
+      width: radius * 0.9,
+      height: radius * 0.42,
+    ),
     Paint()
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
@@ -454,10 +472,7 @@ void statusBar(Canvas c, double width, double height, double scale, {required bo
   final sx = bx - 46;
   for (var i = 0; i < 4; i++) {
     final h = 4.0 + i * 2.4;
-    c.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(sx + i * 4.6, y + 5 - h, 3, h), const Radius.circular(1)),
-      p,
-    );
+    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(sx + i * 4.6, y + 5 - h, 3, h), const Radius.circular(1)), p);
   }
   c.restore();
 }

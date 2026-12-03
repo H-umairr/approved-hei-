@@ -40,7 +40,9 @@ enum PtaStatus {
   }
 
   // "will be blocked" / "to be blocked" is a warning about the future, not a block.
-  static final _blockedNow = RegExp(r'(?<!\b(?:be|being|get|gets|getting|not)\s)\b(?:blocked|blacklisted|blocklisted)\b');
+  static final _blockedNow = RegExp(
+    r'(?<!\b(?:be|being|get|gets|getting|not)\s)\b(?:blocked|blacklisted|blocklisted)\b',
+  );
   static final _blockedFuture = RegExp(r'\b(?:will|would|shall|may|might|to)\s+(?:be\s+|get\s+)?blocked\b');
   static final _lost = RegExp(r'\blost\b');
   static final _validWord = RegExp(r'\bvalid\b');

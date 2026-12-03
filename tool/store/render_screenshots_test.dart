@@ -94,16 +94,19 @@ final shots = <Shot>[
       await _scrollTop(j, t);
     },
   ),
-  Shot('02-tax-calculator', 'MOBILE TAX CALCULATOR', 'Tax ka hisaab *second* mein', 'Passport and CNIC rates, live dollar rate.', (
-    j,
-    t,
-  ) async {
-    await j.push(t, AppRoutes.calculator);
-    await t.enterText(find.byKey(const Key('usdField')), '699');
-    await j.settle(t, 16);
-    FocusManager.instance.primaryFocus?.unfocus();
-    await j.settle(t, 8);
-  }),
+  Shot(
+    '02-tax-calculator',
+    'MOBILE TAX CALCULATOR',
+    'Tax ka hisaab *second* mein',
+    'Passport and CNIC rates, live dollar rate.',
+    (j, t) async {
+      await j.push(t, AppRoutes.calculator);
+      await t.enterText(find.byKey(const Key('usdField')), '699');
+      await j.settle(t, 16);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await j.settle(t, 8);
+    },
+  ),
   Shot('03-scan', 'IMEI SCANNER', 'Dabba scan, *IMEI haazir*', 'Point at the box sticker. No typing.', (j, t) async {
     await j.tapText(t, 'Scan', frames: 8);
     if (find.text('Text').evaluate().isNotEmpty) await j.tapText(t, 'Text', frames: 4);
@@ -149,12 +152,15 @@ final shots = <Shot>[
       }
       throw const MissingFeature('reminders section in Settings');
     },
-    fallback: Shot('06-phones', 'PHONE PRICES', 'Har phone ki *qeemat aur tax*', 'Popular models with passport and CNIC tax.', (
-      j,
-      t,
-    ) async {
-      await j.go(t, AppRoutes.phones, frames: 16);
-    }),
+    fallback: Shot(
+      '06-phones',
+      'PHONE PRICES',
+      'Har phone ki *qeemat aur tax*',
+      'Popular models with passport and CNIC tax.',
+      (j, t) async {
+        await j.go(t, AppRoutes.phones, frames: 16);
+      },
+    ),
   ),
   Shot('07-news', 'MOBILE NEWS', 'Mobile news *ek jagah*', 'PTA, tax and launch headlines from trusted sources.', (
     j,

@@ -7,4 +7,8 @@ abstract final class AppUrls {
   static const dvsAndroid = 'https://play.google.com/store/apps/details?id=pk.gov.dirbs.dvs_public_pta';
   static const dvsIos = 'https://apps.apple.com/app/id6737221141';
   static const sms8484 = 'sms:8484';
+
+  /// Our own pages (GitHub Pages, published by .github/workflows/pages.yml).
+  static const privacyPolicy = 'https://h-umairr.github.io/approved-hei-/privacy-policy.html';
+  static const terms = 'https://h-umairr.github.io/approved-hei-/terms.html';
 }

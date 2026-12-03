@@ -300,9 +300,21 @@ class Journey {
     }
   }
 
+  /// Brings [f] on screen. A lazy list builds only rows near the viewport,
+  /// so a row further down is scrolled to in the top-most vertical list first.
+  Future<void> reveal(WidgetTester tester, Finder f) async {
+    if (f.evaluate().isEmpty) {
+      final lists = find.byWidgetPredicate(
+        (w) => w is Scrollable && axisDirectionToAxis(w.axisDirection) == Axis.vertical,
+      );
+      await tester.scrollUntilVisible(f, 250, scrollable: lists.last);
+    }
+    await tester.ensureVisible(f);
+  }
+
   Future<void> tapKey(WidgetTester tester, String key, {int frames = 10}) async {
     final f = find.byKey(Key(key));
-    await tester.ensureVisible(f);
+    await reveal(tester, f);
     await tester.pump();
     await tester.tap(f);
     await settle(tester, frames);
