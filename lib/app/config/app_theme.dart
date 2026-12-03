@@ -1,0 +1,130 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'app_colors.dart';
+import 'app_text_styles.dart';
+import 'app_tokens.dart';
+
+/// ThemeData for light and dark, built from [AppPalette]. Apple-like: no ink
+/// splashes, Cupertino page transitions on both platforms, soft surfaces.
+abstract final class AppTheme {
+  static ThemeData light() => _build(AppPalette.light);
+  static ThemeData dark() => _build(AppPalette.dark);
+
+  static ThemeData _build(AppPalette p) {
+    final scheme = ColorScheme(
+      brightness: p.brightness,
+      primary: p.primary,
+      onPrimary: p.onPrimary,
+      secondary: p.accent,
+      onSecondary: AppColors.ink,
+      error: p.blocked.solid,
+      onError: AppColors.white,
+      surface: p.surface,
+      onSurface: p.text,
+      surfaceContainerHighest: p.fill,
+      outline: p.border,
+      outlineVariant: p.divider,
+    );
+    final base = ThemeData(
+      useMaterial3: true,
+      brightness: p.brightness,
+      colorScheme: scheme,
+      fontFamily: AppTextStyles.family,
+      scaffoldBackgroundColor: p.canvas,
+      canvasColor: p.canvas,
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      extensions: [p],
+    );
+    final text = base.textTheme.apply(fontFamily: AppTextStyles.family, bodyColor: p.text, displayColor: p.text);
+    return base.copyWith(
+      textTheme: text.copyWith(
+        bodyMedium: AppTextStyles.body.copyWith(color: p.text),
+        bodyLarge: AppTextStyles.body.copyWith(color: p.text, fontSize: 15),
+        titleMedium: AppTextStyles.headline.copyWith(color: p.text),
+        titleLarge: AppTextStyles.title.copyWith(color: p.text),
+        labelLarge: AppTextStyles.label.copyWith(color: p.text),
+      ),
+      dividerColor: p.divider,
+      dividerTheme: DividerThemeData(color: p.divider, thickness: 1, space: 1),
+      iconTheme: IconThemeData(color: p.text, size: 22),
+      appBarTheme: AppBarTheme(
+        backgroundColor: p.canvas,
+        foregroundColor: p.text,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        centerTitle: true,
+        titleTextStyle: AppTextStyles.headline.copyWith(color: p.text),
+        systemOverlayStyle: p.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.surfaceRaised,
+        modalBackgroundColor: p.surfaceRaised,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: p.borderStrong,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xl))),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: p.surfaceRaised,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: Radii.xlAll),
+        titleTextStyle: AppTextStyles.title.copyWith(color: p.text),
+        contentTextStyle: AppTextStyles.body.copyWith(color: p.textSecondary),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(color: p.inverse, borderRadius: Radii.smAll),
+        textStyle: AppTextStyles.caption.copyWith(color: p.onInverse),
+        waitDuration: const Duration(milliseconds: 500),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: p.surface,
+        hintStyle: AppTextStyles.body.copyWith(color: p.textTertiary),
+        contentPadding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: Radii.mdAll,
+          borderSide: BorderSide(color: p.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: Radii.mdAll,
+          borderSide: BorderSide(color: p.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: Radii.mdAll,
+          borderSide: BorderSide(color: p.primary, width: 1.6),
+        ),
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: p.primary,
+        selectionColor: p.primary.withValues(alpha: 0.24),
+        selectionHandleColor: p.primary,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.all(AppColors.white),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? p.approved.solid : p.fill,
+        ),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: p.primary,
+        inactiveTrackColor: p.fill,
+        thumbColor: AppColors.white,
+        overlayColor: p.primary.withValues(alpha: 0.12),
+        trackHeight: 6,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.primary),
+      cupertinoOverrideTheme: CupertinoThemeData(primaryColor: p.primary, brightness: p.brightness),
+    );
+  }
+}

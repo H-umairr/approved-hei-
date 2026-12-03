@@ -1,0 +1,88 @@
+{
+  "effectiveFrom": "2026-07-01",
+  "source": "FY 2026-27 CBU mobile phone slabs by C&F (customs) value in US$. RD per FBR SRO 1064(I)/2026 (20% cut, from 1 Jul 2026) as reported by Kashmir English and MobileMarket.pk; 4% additional customs duty (CNIC only) per SRO 1063(I)/2026; sales tax 18% up to US$500 and 25% on the whole value above it (Sales Tax Act 1990, Ninth Schedule); s.148 income tax per Income Tax Ordinance 2001 as amended by Finance Act 2026 (KPMG brief); handset levy per MobileMarket.pk and ProPakistani 24 Jun 2026. Formula reproduces qaaf.com.pk iPhone 16 Pro worked example (US$878 at Rs 276.42). Compiled from secondary sources; DIRBS/WeBOC PSID is final.",
+  "provisionalNotes": [
+    "US$100-200 levy: Rs 200 per most reports; Tribune reportedly Rs 300; one calculator still Rs 600.",
+    "CNIC non-filer: s.148 income tax doubled (qaaf.com.pk); another explainer says filers get no discount.",
+    "Feature phone (non-smartphone) up to US$30: s.148 income tax Rs 70 per the statutory table."
+  ],
+  "slabs": [
+    {
+      "minUsdExclusive": 0,
+      "maxUsdInclusive": 30,
+      "regulatoryDuty": 240,
+      "salesTaxRate": 0.18,
+      "customsDutyRate": 0.04,
+      "incomeTax": 100,
+      "incomeTaxFeaturePhone": 70,
+      "levy": 100,
+      "levyProvisional": false
+    },
+    {
+      "minUsdExclusive": 30,
+      "maxUsdInclusive": 100,
+      "regulatoryDuty": 2400,
+      "salesTaxRate": 0.18,
+      "customsDutyRate": 0.04,
+      "incomeTax": 100,
+      "incomeTaxFeaturePhone": 100,
+      "levy": 200,
+      "levyProvisional": false
+    },
+    {
+      "minUsdExclusive": 100,
+      "maxUsdInclusive": 200,
+      "regulatoryDuty": 6000,
+      "salesTaxRate": 0.18,
+      "customsDutyRate": 0.04,
+      "incomeTax": 100,
+      "incomeTaxFeaturePhone": 100,
+      "levy": 200,
+      "levyProvisional": true
+    },
+    {
+      "minUsdExclusive": 200,
+      "maxUsdInclusive": 350,
+      "regulatoryDuty": 8800,
+      "salesTaxRate": 0.18,
+      "customsDutyRate": 0.04,
+      "incomeTax": 970,
+      "incomeTaxFeaturePhone": 970,
+      "levy": 1800,
+      "levyProvisional": false
+    },
+    {
+      "minUsdExclusive": 350,
+      "maxUsdInclusive": 500,
+      "regulatoryDuty": 12000,
+      "salesTaxRate": 0.18,
+      "customsDutyRate": 0.04,
+      "incomeTax": 5000,
+      "incomeTaxFeaturePhone": 5000,
+      "levy": 4000,
+      "levyProvisional": false
+    },
+    {
+      "minUsdExclusive": 500,
+      "maxUsdInclusive": 700,
+      "regulatoryDuty": 17600,
+      "salesTaxRate": 0.25,
+      "customsDutyRate": 0.04,
+      "incomeTax": 11500,
+      "incomeTaxFeaturePhone": 11500,
+      "levy": 8000,
+      "levyProvisional": false
+    },
+    {
+      "minUsdExclusive": 700,
+      "maxUsdInclusive": null,
+      "regulatoryDuty": 17600,
+      "salesTaxRate": 0.25,
+      "customsDutyRate": 0.04,
+      "incomeTax": 11500,
+      "incomeTaxFeaturePhone": 11500,
+      "levy": 16000,
+      "levyProvisional": false
+    }
+  ]
+}

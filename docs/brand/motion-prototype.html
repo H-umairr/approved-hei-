@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approved Hai motion</title>
+<style>
+:root{--canvas:#F5F7FC;--ink:#0F1A3A;--muted:#64708A;--tert:#97A1B8;--cobalt:#1D4ED8;--line:#E3E8F4;--mint:#7CF0B8;
+  --spring:cubic-bezier(.34,1.4,.64,1);--emph:cubic-bezier(.16,1,.3,1);--std:cubic-bezier(.215,.61,.355,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#E4EAF7;font-family:-apple-system,"SF Pro Display","Plus Jakarta Sans",Inter,system-ui,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:20px 12px}
+.hint{font-size:13px;color:var(--muted);margin-bottom:14px;text-align:center;max-width:420px;line-height:1.5}
+.phone{width:340px;height:720px;border-radius:52px;background:#0B0F1C;padding:11px;box-shadow:0 40px 80px -40px rgba(15,26,58,.6)}
+.screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--canvas)}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:100px;height:28px;border-radius:15px;background:#0B0F1C;z-index:50}
+.status{height:46px;display:flex;justify-content:space-between;padding:16px 28px 0;font-size:13px;font-weight:600}
+.page{position:absolute;inset:46px 0 0 0;padding:6px 20px 120px;overflow:hidden;transition:opacity .26s var(--std),transform .42s var(--emph)}
+.page.hidden{opacity:0;pointer-events:none}
+.rv{opacity:0;transform:translateY(14px)}
+.rv.in{animation:reveal .52s var(--emph) forwards}
+@keyframes reveal{to{opacity:1;transform:none}}
+h1{font-size:23px;font-weight:800;letter-spacing:-.5px;margin:0}
+.sub{font-size:12.5px;color:var(--muted)}
+.hero{position:relative;margin-top:22px;border-radius:30px;padding:20px 18px 18px;color:#fff;background:linear-gradient(150deg,#3F72F6,#1D4ED8 50%,#1534A4);box-shadow:0 20px 34px -18px rgba(29,78,216,.75),inset 0 1px 0 rgba(255,255,255,.25);transform-style:preserve-3d;transition:transform .26s var(--std)}
+.hero .bubble{position:absolute;right:-50px;bottom:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.field{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:16px;padding:6px 6px 6px 12px;margin-top:12px}
+.field input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:15px;font-weight:600;letter-spacing:.6px;font-variant-numeric:tabular-nums}
+.field input::placeholder{color:rgba(255,255,255,.55)}
+.mini{width:34px;height:34px;border-radius:11px;background:#fff;color:var(--cobalt);display:flex;align-items:center;justify-content:center;border:0}
+.valid{height:18px;margin-top:8px;font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.btn{display:block;width:100%;border:0;border-radius:17px;padding:14px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;transition:transform .18s var(--std)}
+.btn:active,.press:active{transform:scale(.97)}
+.btn.white{background:#fff;color:var(--cobalt);margin-top:10px}
+.billo{position:absolute;z-index:3}
+.bob{animation:bob 5.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(.8deg)}}
+.blink{animation:blink 4.2s infinite;transform-origin:50% 41%}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:18px}
+.tile{background:#fff;border-radius:22px;padding:13px;border:1px solid #EAEFF9;box-shadow:0 8px 18px -14px rgba(15,26,58,.3);cursor:pointer;transition:transform .18s var(--std)}
+.tile b{display:block;font-size:13.5px;margin-top:6px}.tile span{font-size:11px;color:var(--muted)}
+.float{animation:bob 5.6s ease-in-out infinite}
+.shake{animation:shake .42s}
+@keyframes shake{0%,100%{transform:none}15%{transform:translateX(-7px)}30%{transform:translateX(6px)}45%{transform:translateX(-5px)}60%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+/* nav */
+.navwrap{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;z-index:40;transition:transform .26s var(--emph),opacity .18s}
+.navwrap.away{transform:translateY(140%);opacity:0;pointer-events:none}
+.nav{position:relative;display:flex;align-items:center;gap:10px;padding:6px;border-radius:999px;background:#fff;border:1px solid rgba(29,78,216,.22);box-shadow:0 12px 30px rgba(16,16,20,.08),0 1px 4px rgba(16,16,20,.04),0 2px 18px rgba(29,78,216,.10)}
+.ind{position:absolute;top:6px;left:6px;width:48px;height:48px;border-radius:24px;background:var(--ink);transition:transform .52s var(--spring),width .26s var(--std)}
+.ind.stretch{width:58px}
+.nd{position:relative;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tert);cursor:pointer;border:0;background:transparent;transition:color .26s,transform .18s var(--std)}
+.nd svg{transition:transform .26s var(--spring);transform:scale(.94)}
+.nd.sel{color:#fff}.nd.sel svg{transform:scale(1)}
+.nd:active{transform:scale(.88)}
+.badge{position:absolute;right:7px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--cobalt);border:2px solid #fff;transform:scale(0)}
+.badge.on{animation:pop .38s var(--spring) forwards}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.scan{position:relative;width:58px;height:58px;border-radius:50%;border:0;background:var(--cobalt);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 12px rgba(29,78,216,.34);transition:transform .18s var(--std)}
+.scan:active{transform:scale(.9)}
+.ring{position:absolute;inset:0;border-radius:50%;border:1.4px solid var(--cobalt);opacity:0;pointer-events:none}
+.breathe .ring{animation:sonar 2.6s infinite var(--std)}
+.breathe .ring:nth-child(2){animation-delay:1.3s}
+@keyframes sonar{0%{transform:scale(1);opacity:.45}100%{transform:scale(1.9);opacity:0}}
+.burst{animation:burst .6s var(--emph) forwards !important}
+@keyframes burst{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.4);opacity:0}}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* result */
+.top{display:flex;justify-content:space-between;align-items:center}
+.back{width:40px;height:40px;border-radius:14px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.status-hero{position:relative;height:190px;margin-top:14px;border-radius:28px;overflow:hidden;background:linear-gradient(160deg,#ECFDF3,#C9F5DA);border:1px solid #A7EBC1;transform:scale(.92);opacity:0}
+.status-hero.in{animation:heroIn .52s var(--spring) forwards}
+@keyframes heroIn{to{transform:scale(1);opacity:1}}
+.stamp{position:absolute;left:16px;top:16px;border:3px solid #16A34A;color:#16A34A;border-radius:12px;padding:5px 12px;font-weight:900;letter-spacing:1.5px;font-size:17px;background:rgba(255,255,255,.55);opacity:0;transform:scale(1.6) rotate(-8deg)}
+.stamp.in{animation:stamp .42s cubic-bezier(.5,0,.75,0) forwards,stampShake .3s .42s}
+@keyframes stamp{to{opacity:1;transform:scale(1) rotate(-8deg)}}
+@keyframes stampShake{0%,100%{translate:0 0}25%{translate:-3px 1px}50%{translate:3px -1px}75%{translate:-2px 0}}
+.sonar2{position:absolute;left:30px;top:20px;width:110px;height:40px;border-radius:14px;border:2px solid #16A34A;opacity:0}
+.sonar2.in{animation:sonar2 .8s .42s var(--emph)}
+@keyframes sonar2{0%{opacity:.6;transform:scale(1)}100%{opacity:0;transform:scale(1.8)}}
+.dust{position:absolute;width:6px;height:6px;border-radius:50%;background:#86EFAC;opacity:0}
+.hop{animation:hop .6s .5s var(--spring)}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-18px) scale(1.04)}}
+.card{background:#fff;border-radius:22px;border:1px solid #EAEFF9;padding:14px;box-shadow:0 8px 20px -14px rgba(15,26,58,.3);margin-top:11px}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:7px 0;border-bottom:1px dashed #E6EBF6}.kv:last-child{border:0}.kv span:first-child{color:var(--muted)}
+.money{font-size:30px;font-weight:800;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s var(--std) forwards}
+@keyframes fall{to{transform:translateY(760px) rotate(540deg);opacity:.2}}
+.controls{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+.controls button{border:1px solid #C9D3EA;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <radialGradient id="cHead" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#E9ECF5"/><stop offset="1" stop-color="#B9C0D3"/></radialGradient>
+  <radialGradient id="cPatch" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFC27A"/><stop offset="1" stop-color="#E0812F"/></radialGradient>
+  <radialGradient id="cEye" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#7CF0B8"/><stop offset="1" stop-color="#14935A"/></radialGradient>
+  <linearGradient id="cCollar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B6BF0"/><stop offset="1" stop-color="#1638A8"/></linearGradient>
+  <radialGradient id="cBell" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFF1B0"/><stop offset="1" stop-color="#E0A100"/></radialGradient>
+  <radialGradient id="cGlass" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#BFD3FF" stop-opacity=".55"/></radialGradient>
+  <radialGradient id="gold" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFF0A8"/><stop offset=".6" stop-color="#F7B500"/><stop offset="1" stop-color="#C98600"/></radialGradient>
+  <linearGradient id="cob" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B86FF"/><stop offset="1" stop-color="#1638A8"/></linearGradient>
+  <linearGradient id="grn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EE7A0"/><stop offset="1" stop-color="#15803D"/></linearGradient>
+  <linearGradient id="org" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC27A"/><stop offset="1" stop-color="#E0681F"/></linearGradient>
+  <symbol id="billo" viewBox="0 0 300 320">
+    <path d="M214 260 C 262 250, 272 200, 246 186 C 240 206, 236 226, 206 236 Z" fill="url(#cPatch)"/>
+    <ellipse cx="150" cy="236" rx="74" ry="62" fill="url(#cHead)"/>
+    <ellipse cx="124" cy="290" rx="22" ry="12" fill="#E9ECF5"/><ellipse cx="176" cy="290" rx="22" ry="12" fill="#E9ECF5"/>
+    <path d="M72 112 L 84 36 L 136 82 Z" fill="url(#cPatch)"/><path d="M86 96 L 92 56 L 120 82 Z" fill="#FFB3C7"/>
+    <path d="M228 112 L 216 36 L 164 82 Z" fill="url(#cHead)"/><path d="M214 96 L 208 56 L 180 82 Z" fill="#FFB3C7"/>
+    <ellipse cx="150" cy="134" rx="90" ry="76" fill="url(#cHead)"/>
+    <path d="M70 120 C 74 80, 110 62, 146 64 C 130 84, 124 110, 104 128 C 92 138, 76 136, 70 120 Z" fill="url(#cPatch)"/>
+    <g class="blink">
+      <ellipse cx="114" cy="130" rx="20" ry="22" fill="url(#cEye)"/><ellipse cx="186" cy="130" rx="20" ry="22" fill="url(#cEye)"/>
+      <ellipse cx="114" cy="132" rx="7" ry="15" fill="#0F1A3A"/><ellipse cx="186" cy="132" rx="7" ry="15" fill="#0F1A3A"/>
+      <circle cx="120" cy="122" r="5" fill="#fff"/><circle cx="192" cy="122" r="5" fill="#fff"/>
+    </g>
+    <path d="M143 156 h14 l-7 8 Z" fill="#FF8FB1"/>
+    <path d="M150 164 q-8 12 -18 6 M150 164 q8 12 18 6" stroke="#6B7390" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g stroke="#8E96AE" stroke-width="2" stroke-linecap="round"><path d="M96 160 l-36 -6"/><path d="M96 168 l-34 6"/><path d="M204 160 l36 -6"/><path d="M204 168 l34 6"/></g>
+    <ellipse cx="92" cy="150" rx="12" ry="8" fill="#FF8FB1" opacity=".45"/><ellipse cx="208" cy="150" rx="12" ry="8" fill="#FF8FB1" opacity=".45"/>
+    <path d="M90 196 C 120 212, 180 212, 210 196 C 212 204, 210 210, 206 214 C 176 226, 124 226, 94 214 C 90 210, 88 204, 90 196 Z" fill="url(#cCollar)"/>
+    <circle cx="150" cy="226" r="14" fill="url(#cBell)"/>
+    <path d="M144 226 l4.5 4.5 l7.5 -8.5" stroke="#7A5200" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="226" y="222" width="12" height="54" rx="6" fill="#0F1A3A" transform="rotate(-30 232 249)"/>
+    <circle cx="214" cy="200" r="34" fill="#1D4ED8"/><circle cx="214" cy="200" r="26" fill="url(#cGlass)"/>
+    <path d="M200 196 a 16 16 0 0 1 14 -14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>
+    <ellipse cx="190" cy="222" rx="16" ry="12" fill="#F4F6FB"/>
+  </symbol>
+  <symbol id="i-coins" viewBox="0 0 64 64"><ellipse cx="32" cy="50" rx="20" ry="7" fill="#C98600"/><rect x="12" y="40" width="40" height="10" fill="#E3A200"/><ellipse cx="32" cy="40" rx="20" ry="7" fill="url(#gold)"/><ellipse cx="30" cy="34" rx="20" ry="7" fill="#C98600"/><rect x="10" y="24" width="40" height="10" fill="#E8A900"/><ellipse cx="30" cy="24" rx="20" ry="7" fill="url(#gold)"/><text x="30" y="28" text-anchor="middle" font-size="10" font-weight="800" fill="#9A6500" font-family="system-ui">Rs</text></symbol>
+  <symbol id="i-boxes" viewBox="0 0 64 64"><rect x="8" y="30" width="26" height="24" rx="5" fill="url(#org)"/><rect x="28" y="16" width="28" height="38" rx="6" fill="url(#cob)"/><rect x="33" y="24" width="18" height="3" rx="1.5" fill="#fff" opacity=".8"/><g fill="#0F1A3A"><rect x="34" y="40" width="2" height="9"/><rect x="38" y="40" width="1" height="9"/><rect x="41" y="40" width="3" height="9"/><rect x="46" y="40" width="1" height="9"/><rect x="49" y="40" width="2" height="9"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 64 64"><rect x="18" y="6" width="30" height="52" rx="8" fill="#0F1A3A"/><rect x="21" y="10" width="24" height="44" rx="5" fill="url(#cob)"/><circle cx="44" cy="46" r="9" fill="url(#gold)"/><text x="44" y="49.5" text-anchor="middle" font-size="9" font-weight="800" fill="#7A5200" font-family="system-ui">$</text></symbol>
+  <symbol id="i-shield" viewBox="0 0 64 64"><path d="M32 6 L52 13 C52 34 46 48 32 58 C18 48 12 34 12 13 Z" fill="url(#grn)"/><path d="M23 32 l6 6 l12 -13" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<div class="hint">Tap karke dekhein: navbar tabs, beech ka Scan button, galat IMEI par "Check karein" (shake), phir sahi IMEI par result ka stamp. Mouse hilane se hero card tilt hota hai (phone par gyro se hoga).</div>
+
+<div class="phone"><div class="screen" id="screen">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+
+  <!-- HOME -->
+  <section class="page" id="p-home">
+    <div class="rv"><div class="sub">Assalam o Alaikum</div><h1>Kya check karein?</h1></div>
+    <div class="rv" style="position:relative">
+      <svg class="billo bob" style="right:14px;top:4px" width="84" height="90"><use href="#billo"/></svg>
+      <div class="hero" id="hero">
+        <div class="bubble"></div>
+        <div style="font-size:19px;font-weight:800;padding-right:76px">Phone check karein</div>
+        <div style="font-size:12.5px;opacity:.82;padding-right:76px">PTA status + tax, ek hi jagah</div>
+        <div id="fieldwrap">
+          <div class="field"><input id="imei" inputmode="numeric" maxlength="19" placeholder="15 digit IMEI" value="35 693803 564380 0"><button class="mini press" title="Scan"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg></button></div>
+        </div>
+        <div class="valid" id="valid"></div>
+        <button class="btn white" id="check">Check karein</button>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile rv press"><svg class="float" width="40" height="40"><use href="#i-coins"/></svg><b>Tax calculator</b><span>Passport / CNIC</span></div>
+      <div class="tile rv press"><svg class="float" style="animation-delay:-1.2s" width="40" height="40"><use href="#i-boxes"/></svg><b>Batch scan</b><span>Dukaan ke dabbe</span></div>
+      <div class="tile rv press"><svg class="float" style="animation-delay:-2.4s" width="40" height="40"><use href="#i-phone"/></svg><b>Phone prices</b><span>Tax ke saath</span></div>
+      <div class="tile rv press"><svg class="float" style="animation-delay:-3.6s" width="40" height="40"><use href="#i-shield"/></svg><b>PTA guide</b><span>Register kaise</span></div>
+    </div>
+  </section>
+
+  <!-- OTHER TABS -->
+  <section class="page hidden" id="p-phones"><div class="rv"><h1>Phones</h1><div class="sub">Prices + tax, Dec 2026</div></div>
+    <div class="card rv"><div class="kv"><span>iPhone 16 Pro</span><b>Rs 98,674 tax</b></div><div class="kv"><span>Galaxy S24 Ultra</span><b>Rs 71,240 tax</b></div><div class="kv"><span>Infinix Note 40</span><b>Rs 9,930 tax</b></div></div>
+    <div class="card rv"><div class="kv"><span>Pixel 9</span><b>Rs 64,120 tax</b></div><div class="kv"><span>Redmi Note 14</span><b>Rs 12,480 tax</b></div></div></section>
+  <section class="page hidden" id="p-news"><div class="rv"><h1>News</h1><div class="sub">PTA, tax aur phones</div></div>
+    <div class="card rv"><b style="font-size:14px">PTA tax slabs: kya badla 1 July se</b><div class="sub" style="margin-top:4px">PhoneWorld · 2 ghante</div></div>
+    <div class="card rv"><b style="font-size:14px">Naye phones ki valuation list jaari</b><div class="sub" style="margin-top:4px">ProPakistani · 5 ghante</div></div>
+    <div class="card rv"><b style="font-size:14px">DIRBS par 120 din ki free registration</b><div class="sub" style="margin-top:4px">TechJuice · kal</div></div></section>
+  <section class="page hidden" id="p-history"><div class="rv"><h1>History</h1><div class="sub">Aap ke checks</div></div>
+    <div class="card rv"><div class="kv"><span>Nokia N900</span><b style="color:#16A34A">Approved</b></div><div class="kv"><span>Galaxy S24 Ultra</span><b style="color:#D97706">Tax baqi</b></div><div class="kv"><span>iPhone 13</span><b style="color:#DC2626">Blocked</b></div></div></section>
+
+  <!-- RESULT -->
+  <section class="page hidden" id="p-result">
+    <div class="top"><div class="back press" id="back"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></div><b>Result</b><div class="back press"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg></div></div>
+    <div class="status-hero" id="shero">
+      <div class="sonar2" id="sonar2"></div>
+      <div class="stamp" id="stamp">APPROVED</div>
+      <div style="position:absolute;left:18px;top:74px;width:160px"><div style="font-size:19px;font-weight:800;color:#14532D">PTA approved hai</div><div style="font-size:12px;color:#166534;margin-top:4px;line-height:1.45">Ye phone Pakistan mein registered hai. Befikr hokar lein.</div></div>
+      <svg class="billo" id="rbillo" style="right:-6px;bottom:-16px" width="136" height="146"><use href="#billo"/></svg>
+    </div>
+    <div class="card rv" style="display:flex;align-items:center;justify-content:space-between"><div><div class="sub">Registration tax (WeBOC)</div><div class="money" id="money">Rs 0</div><div class="sub" style="color:#16A34A">Ada ho chuka, kuch baqi nahi</div></div><svg class="float" width="54" height="54"><use href="#i-coins"/></svg></div>
+    <div class="card rv"><div class="kv"><span>Phone</span><b>Nokia N900</b></div><div class="kv"><span>IMEI</span><span>3569 •••• •••• 809</span></div><div class="kv"><span>Checked</span><span>Abhi abhi</span></div></div>
+    <button class="btn rv" style="background:var(--ink);color:#fff;margin-top:12px">WhatsApp share</button>
+  </section>
+
+  <div class="confetti" id="confetti"></div>
+
+  <div class="navwrap" id="navwrap"><div class="nav" id="nav">
+    <div class="ind" id="ind"></div>
+    <button class="nd sel" data-tab="home" aria-label="Home"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button>
+    <button class="nd" data-tab="phones" aria-label="Phones"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></button>
+    <button class="scan breathe" id="scan" aria-label="Scan"><span class="ring"></span><span class="ring"></span><svg class="i" viewBox="0 0 24 24" style="width:25px;height:25px"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg></button>
+    <button class="nd" data-tab="news" aria-label="News"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h12v16H6a2 2 0 0 1-2-2z"/><path d="M16 8h4v10a2 2 0 0 1-4 0M8 8h4M8 12h4M8 16h4"/></svg></button>
+    <button class="nd" data-tab="history" aria-label="History"><span class="badge" id="badge"></span><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
+  </div></div>
+</div></div>
+
+<div class="controls">
+  <button id="replay">Home dobara chalao</button>
+  <button id="good">Sahi IMEI daalo</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const order=['home','phones','news','history'];
+let cur='home';
+function reveal(page){ $$('#p-'+page+' .rv').forEach((el,i)=>{el.classList.remove('in');el.style.animationDelay=(Math.min(i,14)*45)+'ms';void el.offsetWidth;el.classList.add('in');}); }
+function placeInd(tab,animate=true){
+  const btn=$(`.nd[data-tab="${tab}"]`), ind=$('#ind'), nav=$('#nav');
+  const x=btn.offsetLeft-6;
+  if(animate){ind.classList.add('stretch');setTimeout(()=>ind.classList.remove('stretch'),200);}
+  ind.style.transform=`translateX(${x}px)`;
+  $$('.nd').forEach(b=>b.classList.toggle('sel',b.dataset.tab===tab));
+}
+function go(tab){
+  if(tab===cur){return;}
+  $('#p-'+cur).classList.add('hidden'); $('#p-'+tab).classList.remove('hidden'); cur=tab; placeInd(tab); reveal(tab);
+  $('#scan').classList.toggle('breathe',tab==='home');
+}
+$$('.nd').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+$('#scan').addEventListener('click',()=>{ $$('#scan .ring').forEach(r=>{r.classList.remove('burst');void r.offsetWidth;r.classList.add('burst');setTimeout(()=>r.classList.remove('burst'),620);}); });
+
+function digits(v){return v.replace(/\D/g,'');}
+function luhn(d){ if(d.length!==15)return false; let s=0; for(let i=0;i<15;i++){let n=+d[i]; if(i%2===1){n*=2;if(n>9)n-=9;} s+=n;} return s%10===0; }
+function fmt(d){return [d.slice(0,2),d.slice(2,8),d.slice(8,14),d.slice(14)].filter(Boolean).join(' ');}
+function syncValid(){
+  const d=digits($('#imei').value), v=$('#valid');
+  if(d.length<15){v.innerHTML=`<span style="color:rgba(255,255,255,.7)">${d.length}/15 digit</span>`;return;}
+  v.innerHTML= luhn(d)?'<span style="color:#7CF0B8">✓ Valid IMEI</span>':'<span style="color:#FFD0D0">Number galat lag raha hai</span>';
+}
+$('#imei').addEventListener('input',e=>{const d=digits(e.target.value).slice(0,15); e.target.value=fmt(d); syncValid();});
+syncValid();
+
+$('#check').addEventListener('click',()=>{
+  const d=digits($('#imei').value);
+  if(!luhn(d)){ const f=$('#fieldwrap'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); return; }
+  openResult();
+});
+function openResult(){
+  $('#navwrap').classList.add('away');
+  const home=$('#p-'+cur); home.style.opacity=0; home.style.transform='scale(.985)';
+  setTimeout(()=>{home.classList.add('hidden');home.style.opacity='';home.style.transform='';},260);
+  const r=$('#p-result'); r.classList.remove('hidden');
+  const sh=$('#shero'), st=$('#stamp'), so=$('#sonar2'), bi=$('#rbillo');
+  [sh,st,so,bi].forEach(el=>{el.classList.remove('in','hop');void el.offsetWidth;});
+  sh.classList.add('in'); setTimeout(()=>{st.classList.add('in');so.classList.add('in');bi.classList.add('hop');dust();},300);
+  setTimeout(()=>{reveal('result');count(5784);},520);
+  setTimeout(confetti,760);
+}
+function dust(){ const h=$('#shero'); for(let i=0;i<8;i++){const p=document.createElement('i');p.className='dust';const a=Math.PI*2*i/8;p.style.left='70px';p.style.top='34px';h.appendChild(p);
+  p.animate([{opacity:.9,transform:'translate(0,0) scale(1)'},{opacity:0,transform:`translate(${Math.cos(a)*60}px,${Math.sin(a)*30}px) scale(.3)`}],{duration:520,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}); setTimeout(()=>p.remove(),600);} }
+function count(to){ const el=$('#money'), t0=performance.now(), D=900; const ease=t=>1-Math.pow(1-t,4);
+  (function f(now){const t=Math.min(1,(now-t0)/D); el.textContent='Rs '+Math.round(to*ease(t)).toLocaleString('en-PK'); if(t<1)requestAnimationFrame(f);})(t0); }
+function confetti(){ const c=$('#confetti'); const cols=['#1D4ED8','#7CF0B8','#16A34A','#FFC233','#5B86FF','#FF8FB1'];
+  for(let i=0;i<46;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cols[i%cols.length];p.style.animationDelay=(Math.random()*.3)+'s';p.style.animationDuration=(1.2+Math.random()*.8)+'s';c.appendChild(p);setTimeout(()=>p.remove(),2400);} }
+$('#back').addEventListener('click',()=>{
+  $('#p-result').classList.add('hidden'); $('#p-'+cur).classList.remove('hidden'); reveal(cur);
+  $('#navwrap').classList.remove('away'); const b=$('#badge'); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+});
+const hero=$('#hero');
+$('#screen').addEventListener('mousemove',e=>{ if(cur!=='home')return; const r=hero.getBoundingClientRect(); const x=((e.clientX-r.left)/r.width-.5), y=((e.clientY-r.top)/r.height-.5);
+  hero.style.transform=`perspective(700px) rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*8).toFixed(2)}deg)`; });
+$('#screen').addEventListener('mouseleave',()=>hero.style.transform='');
+$('#replay').addEventListener('click',()=>{ if(!$('#p-result').classList.contains('hidden'))$('#back').click(); go('home'); reveal('home'); });
+$('#good').addEventListener('click',()=>{ $('#imei').value='35 693803 564380 9'; syncValid(); });
+requestAnimationFrame(()=>{placeInd('home',false); reveal('home');});
+</script>
+</body>
+</html>

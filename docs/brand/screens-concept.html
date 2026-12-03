@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approved Hai screens</title>
+<style>
+  :root{--bg:#E9EEF9;--canvas:#F5F7FC;--ink:#0F1A3A;--muted:#64708A;--cobalt:#1D4ED8;--cobalt2:#2F63F0;--line:#E3E8F4;--ok:#16A34A;--warn:#D97706;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:-apple-system,"SF Pro Display","Plus Jakarta Sans",Inter,system-ui,sans-serif;color:var(--ink)}
+  header{text-align:center;padding:26px 16px 4px}
+  header h1{margin:0;font-size:24px;letter-spacing:-.4px}
+  header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+  .wrap{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:24px 16px 40px;max-width:1500px;margin:0 auto}
+  .item{width:300px}
+  .label{text-align:center;margin-top:12px;font-weight:600;font-size:15px}
+  .sub{text-align:center;color:var(--muted);font-size:13px;margin-top:2px}
+  .phone{width:300px;height:640px;border-radius:46px;background:#0B0F1C;padding:10px;box-shadow:0 30px 60px -30px rgba(15,26,58,.45),0 2px 4px rgba(15,26,58,.15)}
+  .screen{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--canvas)}
+  .island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:92px;height:26px;border-radius:14px;background:#0B0F1C;z-index:5}
+  .status{display:flex;justify-content:space-between;padding:14px 26px 0;font-size:12px;font-weight:600;height:40px}
+  .pad{padding:8px 18px}
+  .row{display:flex;align-items:center}
+  .nav{position:absolute;left:14px;right:14px;bottom:16px;height:62px;border-radius:31px;background:rgba(255,255,255,.92);border:1px solid #E1E7F5;box-shadow:0 14px 30px -12px rgba(29,78,216,.35);display:flex;align-items:center;justify-content:space-around;padding:0 8px}
+  .nd{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#97A1B8}
+  .nd.sel{background:var(--ink);color:#fff}
+  .scan{width:56px;height:56px;border-radius:50%;background:linear-gradient(160deg,#3B6BF0,#1D4ED8 60%,#1638A8);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 20px -6px rgba(29,78,216,.6),inset 0 2px 0 rgba(255,255,255,.25);margin-top:-22px;border:4px solid #F5F7FC}
+  .tile{background:#fff;border-radius:22px;padding:12px;border:1px solid #EAEFF9;box-shadow:0 6px 16px -12px rgba(15,26,58,.25)}
+  .tile b{display:block;font-size:13px;margin-top:6px}
+  .tile span{font-size:11px;color:var(--muted)}
+  .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:600}
+  .btn{border-radius:16px;padding:13px;text-align:center;font-weight:700;font-size:14px}
+  .card{background:#fff;border-radius:22px;border:1px solid #EAEFF9;padding:14px;box-shadow:0 8px 20px -14px rgba(15,26,58,.3)}
+  .kv{display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px dashed #E6EBF6}
+  .kv:last-child{border-bottom:0}
+  .kv span:first-child{color:var(--muted)}
+  svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+
+<!-- shared art: Billo + 3D icons -->
+<svg width="0" height="0" style="position:absolute">
+<defs>
+  <radialGradient id="cHead" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#E9ECF5"/><stop offset="1" stop-color="#B9C0D3"/></radialGradient>
+  <radialGradient id="cPatch" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFC27A"/><stop offset="1" stop-color="#E0812F"/></radialGradient>
+  <radialGradient id="cEye" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#7CF0B8"/><stop offset="1" stop-color="#14935A"/></radialGradient>
+  <linearGradient id="cCollar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B6BF0"/><stop offset="1" stop-color="#1638A8"/></linearGradient>
+  <radialGradient id="cBell" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFF1B0"/><stop offset="1" stop-color="#E0A100"/></radialGradient>
+  <radialGradient id="cGlass" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#BFD3FF" stop-opacity=".55"/></radialGradient>
+  <radialGradient id="gold" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFF0A8"/><stop offset=".6" stop-color="#F7B500"/><stop offset="1" stop-color="#C98600"/></radialGradient>
+  <linearGradient id="cob" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B86FF"/><stop offset="1" stop-color="#1638A8"/></linearGradient>
+  <linearGradient id="grn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EE7A0"/><stop offset="1" stop-color="#15803D"/></linearGradient>
+  <linearGradient id="org" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC27A"/><stop offset="1" stop-color="#E0681F"/></linearGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9D3EA"/></linearGradient>
+
+  <symbol id="billo" viewBox="0 0 300 320">
+    <path d="M214 260 C 262 250, 272 200, 246 186 C 240 206, 236 226, 206 236 Z" fill="url(#cPatch)"/>
+    <ellipse cx="150" cy="236" rx="74" ry="62" fill="url(#cHead)"/>
+    <ellipse cx="124" cy="290" rx="22" ry="12" fill="#E9ECF5"/><ellipse cx="176" cy="290" rx="22" ry="12" fill="#E9ECF5"/>
+    <path d="M72 112 L 84 36 L 136 82 Z" fill="url(#cPatch)"/><path d="M86 96 L 92 56 L 120 82 Z" fill="#FFB3C7"/>
+    <path d="M228 112 L 216 36 L 164 82 Z" fill="url(#cHead)"/><path d="M214 96 L 208 56 L 180 82 Z" fill="#FFB3C7"/>
+    <ellipse cx="150" cy="134" rx="90" ry="76" fill="url(#cHead)"/>
+    <path d="M70 120 C 74 80, 110 62, 146 64 C 130 84, 124 110, 104 128 C 92 138, 76 136, 70 120 Z" fill="url(#cPatch)"/>
+    <ellipse cx="114" cy="130" rx="20" ry="22" fill="url(#cEye)"/><ellipse cx="186" cy="130" rx="20" ry="22" fill="url(#cEye)"/>
+    <ellipse cx="114" cy="132" rx="7" ry="15" fill="#0F1A3A"/><ellipse cx="186" cy="132" rx="7" ry="15" fill="#0F1A3A"/>
+    <circle cx="120" cy="122" r="5" fill="#fff"/><circle cx="192" cy="122" r="5" fill="#fff"/>
+    <path d="M143 156 h14 l-7 8 Z" fill="#FF8FB1"/>
+    <path d="M150 164 q-8 12 -18 6 M150 164 q8 12 18 6" stroke="#6B7390" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g stroke="#8E96AE" stroke-width="2" stroke-linecap="round"><path d="M96 160 l-36 -6"/><path d="M96 168 l-34 6"/><path d="M204 160 l36 -6"/><path d="M204 168 l34 6"/></g>
+    <ellipse cx="92" cy="150" rx="12" ry="8" fill="#FF8FB1" opacity=".45"/><ellipse cx="208" cy="150" rx="12" ry="8" fill="#FF8FB1" opacity=".45"/>
+    <path d="M90 196 C 120 212, 180 212, 210 196 C 212 204, 210 210, 206 214 C 176 226, 124 226, 94 214 C 90 210, 88 204, 90 196 Z" fill="url(#cCollar)"/>
+    <circle cx="150" cy="226" r="14" fill="url(#cBell)"/>
+    <path d="M144 226 l4.5 4.5 l7.5 -8.5" stroke="#7A5200" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="226" y="222" width="12" height="54" rx="6" fill="#0F1A3A" transform="rotate(-30 232 249)"/>
+    <circle cx="214" cy="200" r="34" fill="#1D4ED8"/><circle cx="214" cy="200" r="26" fill="url(#cGlass)"/>
+    <path d="M200 196 a 16 16 0 0 1 14 -14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>
+    <ellipse cx="190" cy="222" rx="16" ry="12" fill="#F4F6FB"/>
+    <ellipse cx="176" cy="84" rx="18" ry="9" fill="#FFFFFF" opacity=".7" transform="rotate(12 176 84)"/>
+  </symbol>
+
+  <symbol id="i-coins" viewBox="0 0 64 64">
+    <ellipse cx="32" cy="50" rx="20" ry="7" fill="#C98600"/><rect x="12" y="40" width="40" height="10" fill="#E3A200"/><ellipse cx="32" cy="40" rx="20" ry="7" fill="url(#gold)"/>
+    <ellipse cx="30" cy="34" rx="20" ry="7" fill="#C98600"/><rect x="10" y="24" width="40" height="10" fill="#E8A900"/><ellipse cx="30" cy="24" rx="20" ry="7" fill="url(#gold)"/>
+    <text x="30" y="28" text-anchor="middle" font-size="10" font-weight="800" fill="#9A6500" font-family="system-ui">Rs</text>
+  </symbol>
+  <symbol id="i-boxes" viewBox="0 0 64 64">
+    <rect x="8" y="30" width="26" height="24" rx="5" fill="url(#org)"/><rect x="8" y="30" width="26" height="6" rx="3" fill="#FFD9B0" opacity=".7"/>
+    <rect x="28" y="16" width="28" height="38" rx="6" fill="url(#cob)"/><rect x="33" y="24" width="18" height="3" rx="1.5" fill="#fff" opacity=".8"/><rect x="33" y="30" width="18" height="3" rx="1.5" fill="#fff" opacity=".5"/>
+    <g fill="#0F1A3A"><rect x="34" y="40" width="2" height="9"/><rect x="38" y="40" width="1" height="9"/><rect x="41" y="40" width="3" height="9"/><rect x="46" y="40" width="1" height="9"/><rect x="49" y="40" width="2" height="9"/></g>
+  </symbol>
+  <symbol id="i-phone" viewBox="0 0 64 64">
+    <rect x="18" y="6" width="30" height="52" rx="8" fill="#0F1A3A"/><rect x="21" y="10" width="24" height="44" rx="5" fill="url(#cob)"/>
+    <path d="M21 30 L45 18 L45 30 Z" fill="#fff" opacity=".18"/><rect x="28" y="7.5" width="10" height="2.5" rx="1.2" fill="#1F2A4A"/>
+    <circle cx="44" cy="46" r="9" fill="url(#gold)"/><text x="44" y="49.5" text-anchor="middle" font-size="9" font-weight="800" fill="#7A5200" font-family="system-ui">$</text>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 64 64">
+    <path d="M32 6 L52 13 C52 34 46 48 32 58 C18 48 12 34 12 13 Z" fill="url(#grn)"/>
+    <path d="M32 6 L52 13 C52 22 51 30 48 37 L32 10 Z" fill="#fff" opacity=".18"/>
+    <path d="M23 32 l6 6 l12 -13" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-news" viewBox="0 0 64 64">
+    <rect x="10" y="12" width="40" height="44" rx="6" fill="url(#paper)"/><rect x="16" y="18" width="18" height="12" rx="3" fill="url(#cob)"/>
+    <rect x="37" y="19" width="8" height="3" rx="1.5" fill="#9AA6C4"/><rect x="37" y="25" width="8" height="3" rx="1.5" fill="#9AA6C4"/>
+    <rect x="16" y="35" width="29" height="3" rx="1.5" fill="#9AA6C4"/><rect x="16" y="41" width="29" height="3" rx="1.5" fill="#B7C0D8"/><rect x="16" y="47" width="20" height="3" rx="1.5" fill="#B7C0D8"/>
+    <circle cx="50" cy="14" r="7" fill="#EF4444"/>
+  </symbol>
+</defs>
+</svg>
+
+<header>
+  <h1>Approved Hai? &middot; key screens</h1>
+  <p>Concept: Apple cobalt, light canvas + dark/bold hero, Billo mascot, floating pill navbar</p>
+</header>
+
+<div class="wrap">
+
+<!-- 1 SPLASH -->
+<div class="item">
+<div class="phone"><div class="screen" style="background:radial-gradient(120% 80% at 50% 30%,#3D6FF5 0%,#1D4ED8 55%,#14329A 100%);color:#fff">
+  <div class="island"></div>
+  <div class="status" style="color:#fff"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div style="position:absolute;top:118px;left:50%;transform:translateX(-50%);width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 65%)"></div>
+  <svg style="position:absolute;top:120px;left:50%;transform:translateX(-50%)" width="210" height="224"><use href="#billo"/></svg>
+  <div style="position:absolute;top:372px;width:100%;text-align:center">
+    <div style="font-size:34px;font-weight:800;letter-spacing:-1px">Approved Hai<span style="color:#7CF0B8">?</span></div>
+    <div style="font-size:14px;opacity:.82;margin-top:6px">Phone lene se pehle, check karein.</div>
+  </div>
+  <div style="position:absolute;bottom:60px;width:100%;display:flex;justify-content:center;gap:8px">
+    <span style="width:22px;height:8px;border-radius:4px;background:#fff"></span><span style="width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.45)"></span><span style="width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.45)"></span>
+  </div>
+</div></div>
+<div class="label">1 · Splash</div><div class="sub">Billo bounce karke aata hai, lens chamakta hai, jingle</div>
+</div>
+
+<!-- 2 HOME -->
+<div class="item">
+<div class="phone"><div class="screen">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="pad row" style="justify-content:space-between;padding-top:4px">
+    <div><div style="font-size:12px;color:var(--muted)">Assalam o Alaikum</div><div style="font-size:21px;font-weight:800;letter-spacing:-.4px">Kya check karein?</div></div>
+    <div style="width:40px;height:40px;border-radius:14px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink)"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+  </div>
+  <div class="pad" style="position:relative;padding-top:14px">
+    <svg style="position:absolute;right:20px;top:-20px;z-index:2" width="84" height="90"><use href="#billo"/></svg>
+    <div style="border-radius:28px;padding:18px 16px 16px;color:#fff;background:linear-gradient(150deg,#3F72F6 0%,#1D4ED8 50%,#1534A4 100%);box-shadow:0 18px 30px -16px rgba(29,78,216,.7),inset 0 1px 0 rgba(255,255,255,.25);position:relative;overflow:hidden">
+      <div style="position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07)"></div>
+      <div style="font-size:18px;font-weight:800;padding-right:70px">Phone check karein</div>
+      <div style="font-size:12px;opacity:.8;margin:2px 0 12px;padding-right:70px">PTA status + tax, ek hi jagah</div>
+      <div style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12.5px;letter-spacing:.3px;font-weight:600;white-space:nowrap">35 693803 564380 9</span>
+        <span style="width:30px;height:30px;border-radius:10px;background:#fff;color:var(--cobalt);display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#7CF0B8;font-weight:600"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M20 6 9 17l-5-5"/></svg> Valid IMEI</div>
+      <div class="btn" style="background:#fff;color:var(--cobalt);margin-top:10px">Check karein</div>
+    </div>
+  </div>
+  <div class="pad" style="padding-top:14px"><div style="font-size:14px;font-weight:800">Jaldi kaam</div></div>
+  <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:2px">
+    <div class="tile"><svg width="40" height="40"><use href="#i-coins"/></svg><b>Tax calculator</b><span>Passport / CNIC</span></div>
+    <div class="tile"><svg width="40" height="40"><use href="#i-boxes"/></svg><b>Batch scan</b><span>Dukaan ke dabbe</span></div>
+    <div class="tile"><svg width="40" height="40"><use href="#i-phone"/></svg><b>Phone prices</b><span>Tax ke saath</span></div>
+    <div class="tile"><svg width="40" height="40"><use href="#i-shield"/></svg><b>PTA guide</b><span>Register kaise karein</span></div>
+  </div>
+  <div class="nav">
+    <div class="nd sel"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></div>
+    <div class="nd"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
+    <div class="scan"><svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg></div>
+    <div class="nd"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h12v16H6a2 2 0 0 1-2-2z"/><path d="M16 8h4v10a2 2 0 0 1-4 0M8 8h4M8 12h4M8 16h4"/></svg></div>
+    <div class="nd"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
+  </div>
+</div></div>
+<div class="label">2 · Home</div><div class="sub">Dark hero card, Billo jhaank raha, 3D tiles, pill navbar</div>
+</div>
+
+<!-- 3 SCAN -->
+<div class="item">
+<div class="phone"><div class="screen" style="background:#0A0F1E;color:#fff">
+  <div class="island"></div>
+  <div class="status" style="color:#fff"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div style="position:absolute;inset:60px 0 0 0;background:radial-gradient(90% 60% at 50% 40%,#3A4256,#141A2C 70%)"></div>
+  <div style="position:absolute;top:168px;left:34px;right:34px;height:150px;border-radius:12px;background:#F2EFE8;transform:rotate(-3deg);padding:12px;color:#222;font-family:ui-monospace,Menlo,monospace;font-size:10px;filter:blur(.2px)">
+    <div style="font-weight:700">MODEL: N900 · 32GB</div>
+    <div style="margin-top:8px">IMEI1</div>
+    <div style="display:flex;gap:1px;height:30px;margin:3px 0">
+      <i style="width:2px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:3px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:3px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:3px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:3px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:3px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:3px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:3px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:3px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:3px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:3px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:3px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:3px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:1px;background:#111"></i><i style="width:2px;background:#111"></i><i style="width:3px;background:#111"></i>
+    </div>
+    <div>356938035643809</div>
+    <div style="margin-top:6px">S/N: NK9X2Q8811</div>
+  </div>
+  <div style="position:absolute;top:214px;left:30px;right:30px;height:70px">
+    <div style="position:absolute;inset:0;border-radius:18px;box-shadow:0 0 0 999px rgba(5,8,18,.55)"></div>
+    <i style="position:absolute;left:0;top:0;width:24px;height:24px;border-left:4px solid #5B86FF;border-top:4px solid #5B86FF;border-top-left-radius:18px"></i>
+    <i style="position:absolute;right:0;top:0;width:24px;height:24px;border-right:4px solid #5B86FF;border-top:4px solid #5B86FF;border-top-right-radius:18px"></i>
+    <i style="position:absolute;left:0;bottom:0;width:24px;height:24px;border-left:4px solid #5B86FF;border-bottom:4px solid #5B86FF;border-bottom-left-radius:18px"></i>
+    <i style="position:absolute;right:0;bottom:0;width:24px;height:24px;border-right:4px solid #5B86FF;border-bottom:4px solid #5B86FF;border-bottom-right-radius:18px"></i>
+    <i style="position:absolute;left:12px;right:12px;top:34px;height:2px;background:linear-gradient(90deg,transparent,#7CF0B8,transparent);box-shadow:0 0 12px #7CF0B8"></i>
+  </div>
+  <div class="row" style="position:absolute;top:58px;left:18px;right:18px;justify-content:space-between">
+    <div style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+    <div style="font-weight:700">Scan IMEI</div>
+    <div style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24"><path d="M9 2h6l-1 7h4l-8 13 1-9H7z"/></svg></div>
+  </div>
+  <div style="position:absolute;top:110px;left:0;right:0;text-align:center;font-size:12px;opacity:.85">Dabbe ka IMEI barcode frame mein laayein</div>
+  <div style="position:absolute;top:340px;left:18px;right:18px;display:flex;flex-direction:column;gap:8px">
+    <div class="chip" style="background:rgba(22,163,74,.18);border:1px solid rgba(110,231,160,.5);color:#BBF7D0;justify-content:space-between;padding:10px 12px;border-radius:16px">
+      <span>IMEI 1 · 356938035643809</span><span>✓ Valid</span></div>
+    <div class="chip" style="background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.3);color:#CBD5E1;padding:10px 12px;border-radius:16px">IMEI 2 dhoond rahe hain…</div>
+  </div>
+  <div style="position:absolute;bottom:116px;left:28px;right:28px;height:44px;border-radius:22px;background:rgba(255,255,255,.12);display:flex;padding:4px;font-size:12px;font-weight:700">
+    <div style="flex:1;border-radius:18px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center">Barcode</div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;opacity:.8">Text (OCR)</div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;opacity:.8">Gallery</div>
+  </div>
+  <div style="position:absolute;bottom:34px;left:18px;right:18px" class="btn"><div class="btn" style="background:linear-gradient(160deg,#3B6BF0,#1D4ED8);color:#fff;box-shadow:0 12px 24px -10px rgba(59,107,240,.8)">2 IMEI check karein</div></div>
+</div></div>
+<div class="label">3 · Scan</div><div class="sub">Barcode + OCR + gallery, Luhn se pakka, beep + vibrate</div>
+</div>
+
+<!-- 4 RESULT -->
+<div class="item">
+<div class="phone"><div class="screen">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="pad row" style="justify-content:space-between">
+    <div style="width:38px;height:38px;border-radius:13px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></div>
+    <div style="font-weight:800">Result</div>
+    <div style="width:38px;height:38px;border-radius:13px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg></div>
+  </div>
+  <div class="pad">
+    <div style="border-radius:26px;padding:16px;background:linear-gradient(160deg,#FFF7EB,#FFE9C7);border:1px solid #FBD9A0;position:relative;overflow:hidden;height:170px">
+      <svg style="position:absolute;right:-6px;bottom:-14px" width="128" height="136"><use href="#billo"/></svg>
+      <div style="position:absolute;left:14px;top:14px;transform:rotate(-8deg);border:3px solid #D97706;color:#D97706;border-radius:10px;padding:4px 10px;font-weight:900;letter-spacing:1px;font-size:15px;background:rgba(255,255,255,.5)">TAX BAQI</div>
+      <div style="position:absolute;left:16px;top:62px;width:150px">
+        <div style="font-size:17px;font-weight:800;color:#7C3A03">Registered nahi</div>
+        <div style="font-size:11.5px;color:#92400E;margin-top:4px;line-height:1.45">Phone valid hai. 60 din mein PTA tax bhar kar register karein.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pad" style="padding-top:4px">
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-size:11px;color:var(--muted)">Kul tax (WeBOC)</div><div style="font-size:26px;font-weight:800;letter-spacing:-.5px">Rs 5,784</div><div style="font-size:10.5px;color:var(--warn)">Late filing par 10% jurmana</div></div>
+      <svg width="52" height="52"><use href="#i-coins"/></svg>
+    </div>
+  </div>
+  <div class="pad" style="padding-top:2px">
+    <div class="card">
+      <div class="kv"><span>Phone</span><b>Nokia N900</b></div>
+      <div class="kv"><span>Manufacturer</span><span>Nokia Corporation</span></div>
+      <div class="kv"><span>IMEI</span><span>3569 •••• •••• 809</span></div>
+      <div class="kv"><span>PTA message</span><span style="color:var(--warn);font-weight:600">Valid, not registered</span></div>
+    </div>
+  </div>
+  <div class="pad" style="display:flex;gap:8px;padding-top:6px">
+    <div class="btn" style="flex:1;background:var(--ink);color:#fff">WhatsApp share</div>
+    <div class="btn" style="width:56px;background:#fff;border:1px solid var(--line)">✎</div>
+  </div>
+  <div style="text-align:center;font-size:10px;color:var(--muted);padding:6px 18px 0">Source: Pakistan Customs (WeBOC), PTA DIRBS. Hum PTA ki app nahi.</div>
+</div></div>
+<div class="label">4 · Result</div><div class="sub">"Thappa" stamp girta hai (thud + haptic), Billo reaction</div>
+</div>
+
+<!-- 5 TAX CALCULATOR -->
+<div class="item">
+<div class="phone"><div class="screen">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="pad"><div style="font-size:21px;font-weight:800;letter-spacing:-.4px">Tax calculator</div><div style="font-size:12px;color:var(--muted)">Slabs: 1 July 2026 · Rs 276.42 / $</div></div>
+  <div class="pad" style="padding-top:6px">
+    <div style="display:flex;background:#E6EBF7;border-radius:16px;padding:4px;font-size:12.5px;font-weight:700">
+      <div style="flex:1;text-align:center;padding:9px;border-radius:12px;background:#fff;box-shadow:0 2px 6px rgba(15,26,58,.12)">Passport</div>
+      <div style="flex:1;text-align:center;padding:9px;color:var(--muted)">CNIC</div>
+      <div style="flex:1;text-align:center;padding:9px;color:var(--muted)">Non-filer</div>
+    </div>
+  </div>
+  <div class="pad" style="padding-top:4px">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px"><svg width="40" height="40"><use href="#i-phone"/></svg><div><div style="font-weight:800;font-size:14px">iPhone 16 Pro</div><div style="font-size:11px;color:var(--muted)">FBR value $878</div></div><div style="margin-left:auto;font-size:11px;color:var(--cobalt);font-weight:700">Badlein</div></div>
+      <div style="height:6px;border-radius:3px;background:#E6EBF7;margin:14px 0 6px;position:relative"><div style="position:absolute;left:0;width:78%;height:100%;border-radius:3px;background:linear-gradient(90deg,#5B86FF,#1D4ED8)"></div><div style="position:absolute;left:calc(78% - 9px);top:-6px;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--cobalt)"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)"><span>$30</span><span>$500</span><span>$1,200</span></div>
+    </div>
+  </div>
+  <div class="pad" style="padding-top:2px">
+    <div style="border-radius:24px;padding:16px;background:linear-gradient(150deg,#0F1A3A,#1B2A5C);color:#fff">
+      <div style="font-size:12px;opacity:.7">Total PTA tax</div>
+      <div style="font-size:32px;font-weight:800;letter-spacing:-1px">Rs 98,674</div>
+      <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin:12px 0 10px"><i style="width:18%;background:#5B86FF"></i><i style="width:66%;background:#7CF0B8"></i><i style="width:16%;background:#FFC233"></i></div>
+      <div style="font-size:11.5px;display:grid;gap:5px">
+        <div style="display:flex;justify-content:space-between"><span><b style="color:#5B86FF">●</b> Regulatory duty</span><span>17,600</span></div>
+        <div style="display:flex;justify-content:space-between"><span><b style="color:#7CF0B8">●</b> Sales tax 25%</span><span>65,074</span></div>
+        <div style="display:flex;justify-content:space-between"><span><b style="color:#FFC233">●</b> Mobile levy</span><span>16,000</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="pad" style="padding-top:6px"><div class="chip" style="background:#FFF4E5;color:#9A4A00;border-radius:14px;padding:10px 12px;font-weight:600;width:100%">$500 se upar 25% sales tax poori value par lagta hai</div></div>
+</div></div>
+<div class="label">5 · Tax calculator</div><div class="sub">Offline, slab table local DB mein, live numbers animate</div>
+</div>
+
+<!-- 6 SHARE CARD -->
+<div class="item">
+<div class="phone"><div class="screen" style="background:#DDE4F3">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="pad" style="padding-top:20px">
+    <div style="border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 24px 40px -20px rgba(15,26,58,.45)">
+      <div style="background:linear-gradient(150deg,#3F72F6,#1D4ED8 55%,#1534A4);color:#fff;padding:16px;position:relative;height:150px">
+        <div style="font-size:12px;opacity:.85;font-weight:700">Approved Hai<span style="color:#7CF0B8">?</span></div>
+        <div style="font-size:21px;font-weight:900;margin-top:22px;letter-spacing:-.5px;padding-right:92px">PTA Approved ✓</div>
+        <div style="font-size:12px;opacity:.8">Ye phone registered hai</div>
+        <svg style="position:absolute;right:-2px;bottom:-18px" width="100" height="108"><use href="#billo"/></svg>
+      </div>
+      <div style="padding:14px 16px">
+        <div class="kv"><span>Phone</span><b>Galaxy S24 Ultra</b></div>
+        <div class="kv"><span>IMEI</span><span>3519 •••• •••• 274</span></div>
+        <div class="kv"><span>Checked</span><span>3 Dec 2026, 4:12 pm</span></div>
+        <div class="kv"><span>Dukaan</span><b>Ali Mobiles, Hall Road</b></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 16px 14px;border-top:1px solid #EEF2FA">
+        <div style="width:44px;height:44px;border-radius:8px;background:repeating-linear-gradient(90deg,#0F1A3A 0 3px,#fff 3px 5px),repeating-linear-gradient(0deg,#0F1A3A 0 3px,#fff 3px 6px);background-blend-mode:multiply"></div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.35">Apna phone check karein<br><b style="color:var(--ink)">Approved Hai? app</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="pad" style="display:flex;gap:8px;padding-top:16px">
+    <div class="btn" style="flex:1;background:#16A34A;color:#fff">WhatsApp</div>
+    <div class="btn" style="flex:1;background:#fff;color:var(--ink);border:1px solid var(--line)">Save image</div>
+  </div>
+</div></div>
+<div class="label">6 · Share card</div><div class="sub">Har share free marketing, dukaan ka naam optional</div>
+</div>
+
+</div>
+</body>
+</html>

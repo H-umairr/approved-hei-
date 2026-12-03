@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approved Hai mascots</title>
+<style>
+  :root { --bg:#F3F6FD; --card:#FFFFFF; --ink:#0F1A3A; --muted:#5E6678; --cobalt:#1D4ED8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); font-family: -apple-system, "SF Pro Display", "Inter", system-ui, sans-serif; color:var(--ink); }
+  header { text-align:center; padding:28px 16px 8px; }
+  header h1 { margin:0; font-size:26px; letter-spacing:-0.5px; }
+  header p { margin:6px 0 0; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px; padding:22px; max-width:1100px; margin:0 auto; }
+  .card { background:var(--card); border-radius:32px; padding:18px 18px 22px; box-shadow:0 1px 2px rgba(15,26,58,.06), 0 18px 40px -18px rgba(29,78,216,.28); text-align:center; }
+  .stage { background:radial-gradient(120% 90% at 50% 20%, #FFFFFF 0%, #E8EEFC 70%, #DCE5FA 100%); border-radius:24px; padding:8px; }
+  .card h2 { margin:14px 0 4px; font-size:20px; }
+  .card .tag { display:inline-block; font-size:12px; padding:4px 10px; border-radius:999px; background:#E7EDFF; color:var(--cobalt); margin-bottom:8px; }
+  .card p { margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
+  svg { width:100%; height:auto; display:block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Approved Hai? &middot; mascot concepts</h1>
+  <p>Clay-style 3D concepts. Final art will be rendered in full 3D.</p>
+</header>
+<div class="grid">
+
+<!-- ============ MITTHU ============ -->
+<div class="card">
+<div class="stage">
+<svg viewBox="0 0 300 320" role="img" aria-label="Mitthu, a chubby blue parrot holding a phone">
+<defs>
+  <radialGradient id="mBody" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#7EA2FF"/><stop offset=".45" stop-color="#2F5EEB"/><stop offset="1" stop-color="#1533A0"/></radialGradient>
+  <radialGradient id="mBelly" cx="45%" cy="30%" r="80%"><stop offset="0" stop-color="#F4F7FF"/><stop offset="1" stop-color="#A7BEFF"/></radialGradient>
+  <radialGradient id="mWing" cx="30%" cy="25%" r="90%"><stop offset="0" stop-color="#4C78F5"/><stop offset="1" stop-color="#132E8F"/></radialGradient>
+  <linearGradient id="mBeak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F29A0B"/></linearGradient>
+  <radialGradient id="mEye" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE4F7"/></radialGradient>
+  <linearGradient id="mCrest" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2F5EEB"/><stop offset="1" stop-color="#3FE0C0"/></linearGradient>
+  <linearGradient id="mTail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F5EEB"/><stop offset="1" stop-color="#FFC233"/></linearGradient>
+  <linearGradient id="mScarf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ADE80"/><stop offset="1" stop-color="#16A34A"/></linearGradient>
+  <radialGradient id="shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1D3B8F" stop-opacity=".28"/><stop offset="1" stop-color="#1D3B8F" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="150" cy="298" rx="96" ry="13" fill="url(#shadow)"/>
+<!-- tail -->
+<path d="M150 250 C 140 280, 128 300, 120 312 C 142 304, 156 290, 164 262 Z" fill="url(#mTail)"/>
+<path d="M162 252 C 168 284, 176 300, 186 310 C 188 290, 182 270, 176 250 Z" fill="url(#mTail)"/>
+<!-- crest -->
+<path d="M140 78 C 120 40, 118 22, 132 18 C 140 34, 146 52, 152 76 Z" fill="url(#mCrest)"/>
+<path d="M152 76 C 150 36, 160 14, 174 16 C 172 36, 168 56, 162 78 Z" fill="url(#mCrest)"/>
+<path d="M163 80 C 176 52, 192 42, 202 48 C 192 62, 182 72, 170 86 Z" fill="url(#mCrest)"/>
+<!-- body -->
+<ellipse cx="150" cy="178" rx="96" ry="106" fill="url(#mBody)"/>
+<ellipse cx="150" cy="210" rx="60" ry="66" fill="url(#mBelly)"/>
+<!-- belly feather texture -->
+<g fill="none" stroke="#8FA9F5" stroke-width="2" stroke-linecap="round" opacity=".55">
+  <path d="M128 200 q8 6 16 0"/><path d="M156 200 q8 6 16 0"/><path d="M142 218 q8 6 16 0"/><path d="M128 236 q8 6 16 0"/><path d="M156 236 q8 6 16 0"/>
+</g>
+<!-- left wing -->
+<path d="M62 160 C 40 190, 46 240, 84 258 C 92 224, 88 190, 78 162 Z" fill="url(#mWing)"/>
+<!-- right wing raised holding phone -->
+<path d="M232 170 C 262 150, 272 118, 262 98 C 240 110, 226 136, 220 168 Z" fill="url(#mWing)"/>
+<!-- phone -->
+<g transform="rotate(14 250 92)">
+  <rect x="226" y="52" width="48" height="84" rx="12" fill="#0F1A3A"/>
+  <rect x="231" y="58" width="38" height="72" rx="8" fill="#F5F8FF"/>
+  <circle cx="250" cy="92" r="13" fill="#22C55E"/>
+  <path d="M243 92 l5 5 l9 -10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<!-- scarf -->
+<path d="M72 166 C 112 188, 188 188, 228 166 C 230 178, 226 188, 220 192 C 176 208, 124 208, 80 192 C 74 188, 70 178, 72 166 Z" fill="url(#mScarf)"/>
+<path d="M196 196 l16 32 l-20 -6 Z" fill="#16A34A"/>
+<!-- eyes -->
+<ellipse cx="120" cy="112" rx="25" ry="27" fill="url(#mEye)"/>
+<ellipse cx="180" cy="112" rx="25" ry="27" fill="url(#mEye)"/>
+<circle cx="124" cy="116" r="15" fill="#0F1A3A"/>
+<circle cx="176" cy="116" r="15" fill="#0F1A3A"/>
+<circle cx="129" cy="110" r="5.5" fill="#fff"/><circle cx="181" cy="110" r="5.5" fill="#fff"/>
+<circle cx="119" cy="122" r="2.5" fill="#fff" opacity=".8"/><circle cx="171" cy="122" r="2.5" fill="#fff" opacity=".8"/>
+<!-- cheeks -->
+<ellipse cx="98" cy="140" rx="12" ry="8" fill="#FF8FB1" opacity=".55"/>
+<ellipse cx="202" cy="140" rx="12" ry="8" fill="#FF8FB1" opacity=".55"/>
+<!-- beak -->
+<path d="M134 128 C 140 120, 160 120, 166 128 C 168 146, 158 160, 150 164 C 146 156, 136 146, 134 128 Z" fill="url(#mBeak)"/>
+<path d="M140 146 C 146 152, 154 152, 160 146 C 158 156, 152 160, 150 161 C 146 158, 142 152, 140 146 Z" fill="#D97706"/>
+<ellipse cx="144" cy="130" rx="5" ry="3" fill="#FFF3C4" opacity=".8"/>
+<!-- body shine -->
+<ellipse cx="92" cy="110" rx="14" ry="26" fill="#FFFFFF" opacity=".18" transform="rotate(20 92 110)"/>
+<!-- feet -->
+<path d="M122 280 q-6 10 -14 12 M122 280 q0 12 -4 16 M122 280 q6 10 4 16" stroke="#F29A0B" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path d="M178 280 q6 10 14 12 M178 280 q0 12 4 16 M178 280 q-6 10 -4 16" stroke="#F29A0B" stroke-width="6" stroke-linecap="round" fill="none"/>
+<!-- speech bubble -->
+<g>
+  <rect x="10" y="26" width="112" height="40" rx="20" fill="#FFFFFF" stroke="#E3E9F8"/>
+  <path d="M96 64 l14 14 l-2 -16 Z" fill="#FFFFFF"/>
+  <text x="66" y="51" text-anchor="middle" font-size="15" font-weight="700" fill="#16A34A" font-family="-apple-system, system-ui, sans-serif">Approved hai!</text>
+</g>
+</svg>
+</div>
+<h2>Mitthu</h2>
+<span class="tag">Bolne wala tota</span>
+<p>Chubby cobalt tota, hare scarf aur haath mein phone. Har result par bolta hai, reels aur stickers ke liye sab se zyada personality.</p>
+</div>
+
+<!-- ============ MARKHOR ============ -->
+<div class="card">
+<div class="stage">
+<svg viewBox="0 0 300 320" role="img" aria-label="Marko, a baby markhor with spiral horns holding a phone">
+<defs>
+  <radialGradient id="kHead" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#F6DDBC"/><stop offset=".55" stop-color="#D9A56C"/><stop offset="1" stop-color="#A86C35"/></radialGradient>
+  <linearGradient id="kHorn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#C79E6B"/><stop offset="1" stop-color="#FFF4DE"/></linearGradient>
+  <radialGradient id="kSnout" cx="45%" cy="35%" r="75%"><stop offset="0" stop-color="#FFF8EE"/><stop offset="1" stop-color="#E9C9A0"/></radialGradient>
+  <linearGradient id="kBeard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5A2E"/><stop offset="1" stop-color="#5A3718"/></linearGradient>
+  <radialGradient id="kBody" cx="40%" cy="25%" r="85%"><stop offset="0" stop-color="#EBC496"/><stop offset="1" stop-color="#A86C35"/></radialGradient>
+  <linearGradient id="kScarf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B6BF0"/><stop offset="1" stop-color="#1638A8"/></linearGradient>
+  <radialGradient id="kEye" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#3A2A1E"/><stop offset="1" stop-color="#120B06"/></radialGradient>
+  <radialGradient id="shadow2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1D3B8F" stop-opacity=".28"/><stop offset="1" stop-color="#1D3B8F" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="150" cy="298" rx="90" ry="12" fill="url(#shadow2)"/>
+<!-- body -->
+<path d="M96 210 C 92 260, 104 290, 150 292 C 196 290, 208 260, 204 210 Z" fill="url(#kBody)"/>
+<!-- legs/hooves -->
+<rect x="112" y="272" width="22" height="22" rx="9" fill="#A86C35"/><rect x="166" y="272" width="22" height="22" rx="9" fill="#A86C35"/>
+<rect x="112" y="286" width="22" height="10" rx="4" fill="#3B2614"/><rect x="166" y="286" width="22" height="10" rx="4" fill="#3B2614"/>
+<!-- horns: twisted spirals -->
+<path d="M118 92 C 100 72, 70 70, 60 44 C 54 26, 68 10, 84 18 C 74 28, 80 40, 94 50 C 112 62, 130 70, 134 88 Z" fill="url(#kHorn)"/>
+<g stroke="#B88D58" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7">
+  <path d="M106 66 q10 -2 14 10"/><path d="M90 56 q10 -4 14 8"/><path d="M76 42 q8 -6 14 4"/><path d="M70 28 q6 -6 12 0"/>
+</g>
+<path d="M182 92 C 200 72, 230 70, 240 44 C 246 26, 232 10, 216 18 C 226 28, 220 40, 206 50 C 188 62, 170 70, 166 88 Z" fill="url(#kHorn)"/>
+<g stroke="#B88D58" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7">
+  <path d="M194 66 q-10 -2 -14 10"/><path d="M210 56 q-10 -4 -14 8"/><path d="M224 42 q-8 -6 -14 4"/><path d="M230 28 q-6 -6 -12 0"/>
+</g>
+<!-- ears -->
+<ellipse cx="78" cy="126" rx="30" ry="14" fill="#C98A4F" transform="rotate(-18 78 126)"/>
+<ellipse cx="80" cy="126" rx="18" ry="7" fill="#F3B9A8" transform="rotate(-18 80 126)"/>
+<ellipse cx="222" cy="126" rx="30" ry="14" fill="#C98A4F" transform="rotate(18 222 126)"/>
+<ellipse cx="220" cy="126" rx="18" ry="7" fill="#F3B9A8" transform="rotate(18 220 126)"/>
+<!-- head -->
+<ellipse cx="150" cy="140" rx="68" ry="66" fill="url(#kHead)"/>
+<!-- forehead tuft -->
+<path d="M132 82 C 140 70, 160 70, 168 82 C 160 80, 154 86, 150 92 C 146 86, 140 80, 132 82 Z" fill="#8A5A2E"/>
+<!-- snout -->
+<ellipse cx="150" cy="170" rx="40" ry="30" fill="url(#kSnout)"/>
+<ellipse cx="140" cy="164" rx="4" ry="3" fill="#5A3718"/><ellipse cx="160" cy="164" rx="4" ry="3" fill="#5A3718"/>
+<path d="M140 180 q10 9 20 0" stroke="#5A3718" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<!-- beard -->
+<path d="M132 194 C 136 222, 144 238, 150 246 C 156 238, 164 222, 168 194 C 158 200, 142 200, 132 194 Z" fill="url(#kBeard)"/>
+<!-- scarf -->
+<path d="M100 206 C 130 222, 170 222, 200 206 C 204 214, 202 222, 196 226 C 166 238, 134 238, 104 226 C 98 222, 96 214, 100 206 Z" fill="url(#kScarf)"/>
+<path d="M188 224 l12 28 l-18 -6 Z" fill="#1638A8"/>
+<!-- eyes -->
+<ellipse cx="124" cy="132" rx="15" ry="17" fill="url(#kEye)"/>
+<ellipse cx="176" cy="132" rx="15" ry="17" fill="url(#kEye)"/>
+<circle cx="129" cy="126" r="5" fill="#fff"/><circle cx="181" cy="126" r="5" fill="#fff"/>
+<circle cx="120" cy="138" r="2.2" fill="#fff" opacity=".8"/><circle cx="172" cy="138" r="2.2" fill="#fff" opacity=".8"/>
+<!-- cheeks -->
+<ellipse cx="104" cy="156" rx="11" ry="7" fill="#FF8FA0" opacity=".45"/><ellipse cx="196" cy="156" rx="11" ry="7" fill="#FF8FA0" opacity=".45"/>
+<!-- head shine -->
+<ellipse cx="114" cy="98" rx="16" ry="9" fill="#FFFFFF" opacity=".35" transform="rotate(-20 114 98)"/>
+<!-- phone in hoof -->
+<g transform="rotate(-10 232 230)">
+  <rect x="208" y="190" width="46" height="80" rx="12" fill="#1D4ED8"/>
+  <rect x="213" y="196" width="36" height="68" rx="8" fill="#F5F8FF"/>
+  <circle cx="231" cy="228" r="12" fill="#22C55E"/>
+  <path d="M225 228 l4.5 4.5 l8 -9" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<ellipse cx="208" cy="246" rx="14" ry="11" fill="#C98A4F"/>
+</svg>
+</div>
+<h2>Marko</h2>
+<span class="tag">Baby markhor, qaumi janwar</span>
+<p>Ghoomte hue seengh aur nanhi si daarhi. Sab se zyada "Pakistani" aur premium, kisi aur app ke paas nahi.</p>
+</div>
+
+<!-- ============ BILLO ============ -->
+<div class="card">
+<div class="stage">
+<svg viewBox="0 0 300 320" role="img" aria-label="Billo, a chubby cat inspecting with a magnifying glass">
+<defs>
+  <radialGradient id="cHead" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#E9ECF5"/><stop offset="1" stop-color="#B9C0D3"/></radialGradient>
+  <radialGradient id="cPatch" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFC27A"/><stop offset="1" stop-color="#E0812F"/></radialGradient>
+  <radialGradient id="cEye" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#7CF0B8"/><stop offset="1" stop-color="#14935A"/></radialGradient>
+  <linearGradient id="cCollar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B6BF0"/><stop offset="1" stop-color="#1638A8"/></linearGradient>
+  <radialGradient id="cBell" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFF1B0"/><stop offset="1" stop-color="#E0A100"/></radialGradient>
+  <radialGradient id="cGlass" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#BFD3FF" stop-opacity=".55"/></radialGradient>
+  <radialGradient id="shadow3" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1D3B8F" stop-opacity=".28"/><stop offset="1" stop-color="#1D3B8F" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="150" cy="298" rx="96" ry="13" fill="url(#shadow3)"/>
+<!-- tail -->
+<path d="M214 260 C 262 250, 272 200, 246 186 C 240 206, 236 226, 206 236 Z" fill="url(#cPatch)"/>
+<!-- body -->
+<ellipse cx="150" cy="236" rx="74" ry="62" fill="url(#cHead)"/>
+<ellipse cx="124" cy="290" rx="22" ry="12" fill="#E9ECF5"/><ellipse cx="176" cy="290" rx="22" ry="12" fill="#E9ECF5"/>
+<!-- ears -->
+<path d="M72 112 L 84 36 L 136 82 Z" fill="url(#cPatch)"/>
+<path d="M86 96 L 92 56 L 120 82 Z" fill="#FFB3C7"/>
+<path d="M228 112 L 216 36 L 164 82 Z" fill="url(#cHead)"/>
+<path d="M214 96 L 208 56 L 180 82 Z" fill="#FFB3C7"/>
+<!-- head -->
+<ellipse cx="150" cy="134" rx="90" ry="76" fill="url(#cHead)"/>
+<!-- orange patch -->
+<path d="M70 120 C 74 80, 110 62, 146 64 C 130 84, 124 110, 104 128 C 92 138, 76 136, 70 120 Z" fill="url(#cPatch)"/>
+<!-- eyes -->
+<ellipse cx="114" cy="130" rx="20" ry="22" fill="url(#cEye)"/>
+<ellipse cx="186" cy="130" rx="20" ry="22" fill="url(#cEye)"/>
+<ellipse cx="114" cy="132" rx="7" ry="15" fill="#0F1A3A"/><ellipse cx="186" cy="132" rx="7" ry="15" fill="#0F1A3A"/>
+<circle cx="120" cy="122" r="5" fill="#fff"/><circle cx="192" cy="122" r="5" fill="#fff"/>
+<!-- nose & mouth -->
+<path d="M143 156 h14 l-7 8 Z" fill="#FF8FB1"/>
+<path d="M150 164 q-8 12 -18 6 M150 164 q8 12 18 6" stroke="#6B7390" stroke-width="3" fill="none" stroke-linecap="round"/>
+<!-- whiskers -->
+<g stroke="#8E96AE" stroke-width="2" stroke-linecap="round"><path d="M96 160 l-36 -6"/><path d="M96 168 l-34 6"/><path d="M204 160 l36 -6"/><path d="M204 168 l34 6"/></g>
+<!-- cheeks -->
+<ellipse cx="92" cy="150" rx="12" ry="8" fill="#FF8FB1" opacity=".45"/><ellipse cx="208" cy="150" rx="12" ry="8" fill="#FF8FB1" opacity=".45"/>
+<!-- collar + bell -->
+<path d="M90 196 C 120 212, 180 212, 210 196 C 212 204, 210 210, 206 214 C 176 226, 124 226, 94 214 C 90 210, 88 204, 90 196 Z" fill="url(#cCollar)"/>
+<circle cx="150" cy="226" r="14" fill="url(#cBell)"/>
+<path d="M144 226 l4.5 4.5 l7.5 -8.5" stroke="#7A5200" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- magnifying glass -->
+<rect x="226" y="222" width="12" height="54" rx="6" fill="#0F1A3A" transform="rotate(-30 232 249)"/>
+<circle cx="214" cy="200" r="34" fill="#1D4ED8"/>
+<circle cx="214" cy="200" r="26" fill="url(#cGlass)"/>
+<path d="M200 196 a 16 16 0 0 1 14 -14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>
+<ellipse cx="190" cy="222" rx="16" ry="12" fill="#F4F6FB"/>
+<!-- head shine -->
+<ellipse cx="176" cy="84" rx="18" ry="9" fill="#FFFFFF" opacity=".7" transform="rotate(12 176 84)"/>
+</svg>
+</div>
+<h2>Billo</h2>
+<span class="tag">Jasoos billi</span>
+<p>Gol matol desi billi, haath mein lens, har phone ki jasoosi karti hai. Memes aur TikTok ke liye sab se funny.</p>
+</div>
+
+</div>
+</body>
+</html>
