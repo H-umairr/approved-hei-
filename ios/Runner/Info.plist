@@ -14,8 +14,12 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>IMEI scan karne ke liye camera chahiye.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>IMEI wali screenshot ya photo chunne ke liye.</string>
 	<key>CFBundleDisplayName</key>
-	<string>Approved Hai</string>
+	<string>Approved Hai?</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
