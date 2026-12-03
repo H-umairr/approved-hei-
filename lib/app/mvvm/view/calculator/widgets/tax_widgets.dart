@@ -136,11 +136,7 @@ class _Segment extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(3),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [light, color],
-        ),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [light, color]),
       ),
     );
   }
@@ -184,9 +180,7 @@ class TaxLegend extends StatelessWidget {
                       children: [
                         Text(
                           TaxColors.name(label),
-                          style: (dense ? AppTextStyles.caption : AppTextStyles.body).copyWith(
-                            color: p.textSecondary,
-                          ),
+                          style: (dense ? AppTextStyles.caption : AppTextStyles.body).copyWith(color: p.textSecondary),
                         ),
                         if (line.provisional) const ProvisionalMark(),
                       ],
@@ -220,10 +214,7 @@ class ProvisionalMark extends StatelessWidget {
       message: 'Sources mein farq hai',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-        decoration: BoxDecoration(
-          color: p.fill,
-          borderRadius: BorderRadius.circular(Radii.pill),
-        ),
+        decoration: BoxDecoration(color: p.fill, borderRadius: BorderRadius.circular(Radii.pill)),
         child: Text('≈ provisional', style: AppTextStyles.micro.copyWith(color: p.textTertiary)),
       ),
     );
@@ -241,10 +232,7 @@ class EstimateMark extends StatelessWidget {
       message: 'Andazan FBR value',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-        decoration: BoxDecoration(
-          color: p.unknown.tint,
-          borderRadius: BorderRadius.circular(Radii.pill),
-        ),
+        decoration: BoxDecoration(color: p.unknown.tint, borderRadius: BorderRadius.circular(Radii.pill)),
         child: Text('est.', style: AppTextStyles.micro.copyWith(color: p.unknown.text)),
       ),
     );

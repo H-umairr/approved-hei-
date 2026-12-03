@@ -105,6 +105,7 @@ class CalculatorState {
   }
 
   CalculatorState copyWith({
+    TaxCalculator? calculator,
     TaxMode? mode,
     double? usd,
     FxRate? rate,
@@ -112,7 +113,7 @@ class CalculatorState {
     bool clearPhone = false,
     bool? featurePhone,
   }) => CalculatorState(
-    calculator: calculator,
+    calculator: calculator ?? this.calculator,
     mode: mode ?? this.mode,
     usd: usd ?? this.usd,
     rate: rate ?? this.rate,
@@ -133,8 +134,14 @@ class CalculatorViewModel extends AsyncNotifier<CalculatorState> {
 
   @override
   Future<CalculatorState> build() async {
-    final calc = await ref.watch(taxCalculatorProvider.future);
+    // Read, not watch: new slabs swap in below without resetting the user's value.
+    final calc = await ref.read(taxCalculatorProvider.future);
     final rate = await ref.read(fxRateProvider.future);
+    ref.listen<AsyncValue<TaxCalculator>>(taxCalculatorProvider, (_, next) {
+      final c = next.value;
+      final s = state.value;
+      if (c != null && s != null && !identical(c, s.calculator)) state = AsyncData(s.copyWith(calculator: c));
+    });
     ref.listen<AsyncValue<FxRate>>(fxRateProvider, (_, next) {
       final r = next.value;
       final s = state.value;
@@ -203,6 +210,53 @@ class CalculatorViewModel extends AsyncNotifier<CalculatorState> {
   List<Phone> searchPhones(String query) => _s?.catalog?.search(query) ?? const [];
 
   Future<void> setRate(double? rate) => ref.read(fxRateProvider.notifier).setOverride(rate);
+
+  /// The header's refresh button: today's dollar rate and the latest slabs.
+  /// Returns the message to show. Never throws.
+  Future<RatesRefresh> refreshRates() async {
+    final tax = ref.read(taxCalculatorProvider.notifier);
+    final fx = ref.read(fxRateProvider.notifier);
+    final slabsF = tax.refresh();
+    final fxF = fx.refresh().then((_) => true, onError: (_) => false);
+    final slabs = await slabsF;
+    await fxF;
+    final rate = (await ref.read(fxRateProvider.future));
+    final calc = await ref.read(taxCalculatorProvider.future);
+    return RatesRefresh(slabs: slabs, rate: rate, effectiveFrom: calc.effectiveFrom);
+  }
+}
+
+/// What the rates refresh found, with the message for the snackbar.
+@immutable
+class RatesRefresh {
+  const RatesRefresh({required this.slabs, required this.rate, this.effectiveFrom});
+
+  final SlabsRefresh slabs;
+  final FxRate rate;
+  final DateTime? effectiveFrom;
+
+  bool get dollarLive => rate.source == FxSource.live || rate.source == FxSource.manual;
+
+  bool get ok => slabs != SlabsRefresh.failed && dollarLive;
+
+  String get message {
+    final dollar = 'Dollar Rs ${rate.pkrPerUsd.toStringAsFixed(2)}';
+    final own = rate.source == FxSource.manual ? ' (aap ka rate)' : '';
+    return switch (slabs) {
+      SlabsRefresh.updated => 'Naye tax rates aa gaye · ${fiscalYearLabel(effectiveFrom)} · $dollar$own',
+      SlabsRefresh.same when dollarLive => 'Rates bilkul latest hain · $dollar$own',
+      SlabsRefresh.same => 'Tax rates latest hain, dollar rate nahi mila',
+      SlabsRefresh.failed when dollarLive => '$dollar$own · tax table abhi nahi mila',
+      SlabsRefresh.failed => 'Internet nahi mila. Purane rates se hisaab ho raha hai.',
+    };
+  }
+}
+
+/// "FY 2026-27" for slabs that start in July 2026 (Pakistan's fiscal year).
+String fiscalYearLabel(DateTime? from) {
+  if (from == null) return 'FY slabs';
+  final y = from.month >= 7 ? from.year : from.year - 1;
+  return 'FY $y-${((y + 1) % 100).toString().padLeft(2, '0')}';
 }
 
 final calculatorViewModelProvider = AsyncNotifierProvider.autoDispose

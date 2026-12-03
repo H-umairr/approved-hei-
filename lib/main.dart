@@ -11,6 +11,7 @@ import 'app/mvvm/view/pta_sheet/pta_sheet.dart';
 import 'app/repository/apis/dirbs_bridge.dart';
 import 'app/repository/apis/weboc_api.dart';
 import 'app/repository/apis/weboc_api_http.dart';
+import 'app/repository/tax_repository.dart';
 import 'app/services/haptic_service.dart';
 import 'app/services/log_service.dart';
 import 'app/services/prefs_service.dart';
@@ -43,6 +44,8 @@ Future<void> main() async {
         prefsProvider.overrideWithValue(prefs),
         webocApiProvider.overrideWithValue(HttpWebocApi()),
         dirbsBridgeProvider.overrideWithValue(const WebViewDirbsBridge()),
+        // Looks for new PTA/FBR slabs once a day (GitHub-hosted tax_slabs.json).
+        autoCheckTaxSlabsProvider.overrideWithValue(true),
       ],
       child: const ApprovedHaiApp(),
     ),

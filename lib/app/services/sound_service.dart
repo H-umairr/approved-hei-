@@ -52,8 +52,13 @@ abstract final class SoundService {
     );
   }
 
+  /// Sees every sound that would play (journey 29); null outside tests.
+  @visibleForTesting
+  static void Function(Sfx s)? debugOnPlay;
+
   static void play(Sfx s) {
     if (!enabled) return;
+    debugOnPlay?.call(s);
     final pool = _pools[s];
     if (pool == null) return;
     unawaited(pool.start(volume: s.volume).then((_) {}, onError: (Object e) => debugPrint('sound: $e')));

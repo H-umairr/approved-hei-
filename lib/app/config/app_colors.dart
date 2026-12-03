@@ -177,10 +177,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
     textSecondary: Color(0xFFA9B3CC),
     textTertiary: Color(0xFF8691AD),
     textDisabled: Color(0xFF525C78),
-    primary: Color(0xFF4C7DFF),
+    // Deep enough for white button text to pass WCAG AA (5.2:1); blue text
+    // on dark surfaces uses [primaryText] instead.
+    primary: Color(0xFF2F62E8),
     primaryLight: Color(0xFF6E95FF),
     primaryDeep: Color(0xFF2A55D6),
-    primaryPressed: Color(0xFF3D6BEB),
+    primaryPressed: Color(0xFF2753CC),
     primaryText: Color(0xFF8EAEFF),
     primaryTint: Color(0xFF1A2A57),
     primaryWash: Color(0xFF131E3E),

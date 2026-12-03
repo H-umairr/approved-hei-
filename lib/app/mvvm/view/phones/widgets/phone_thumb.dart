@@ -142,9 +142,8 @@ class _PhonePainter extends CustomPainter {
       Offset(screenRect.left + screenRect.width * 0.3, screenRect.bottom - screenRect.height * 0.15),
       screenRect.width * 0.9,
       Paint()
-        ..shader = RadialGradient(
-          colors: [_shade(0.1).withValues(alpha: 0.55), _shade(0.1).withValues(alpha: 0)],
-        ).createShader(Rect.fromCircle(center: screenRect.bottomLeft, radius: screenRect.width)),
+        ..shader = RadialGradient(colors: [_shade(0.1).withValues(alpha: 0.55), _shade(0.1).withValues(alpha: 0)])
+            .createShader(Rect.fromCircle(center: screenRect.bottomLeft, radius: screenRect.width)),
     );
     // Glass sheen.
     final sheen = Path()
@@ -182,10 +181,7 @@ class _PhonePainter extends CustomPainter {
         width: w * 0.3,
         height: h * 0.035,
       );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(island, Radius.circular(island.height)),
-        Paint()..color = Colors.black,
-      );
+      canvas.drawRRect(RRect.fromRectAndRadius(island, Radius.circular(island.height)), Paint()..color = Colors.black);
 
       // Brand initial on the glass.
       if (initial.isNotEmpty) {

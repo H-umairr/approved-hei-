@@ -62,7 +62,7 @@ Status colours never reuse the brand colour:
 | Blocked / non-compliant / cloned | `#DC2626` | `#FEE2E2` | `#7F1D1D` |
 | Unknown | `#64708A` | `#EEF1F7` | `#334155` |
 
-Dark theme (follows the system): canvas `#0B1020`, surface `#141B2E`, border `#232C45`, ink becomes `#F2F5FF`, cobalt brightens to `#4C7DFF`. Status solids stay; tints drop to 16% alpha.
+Dark theme (follows the system): canvas `#0B1020`, surface `#141B2E`, border `#232C45`, ink becomes `#F2F5FF`, cobalt fills become `#2F62E8` (white text passes AA at 5.2:1) and blue text uses `#8EAEFF`. Status solids stay; tints drop to 16% alpha.
 
 Hero cards use a 150° gradient `cobaltLight → cobalt → cobaltDeep`. Everything else is solid.
 

@@ -15,6 +15,7 @@ import '../../../custom_widgets/animations/app_animations.dart';
 import '../../../custom_widgets/buttons/app_buttons.dart';
 import '../../../custom_widgets/buttons/pressable.dart';
 import '../../../custom_widgets/feedback/states.dart';
+import '../../../custom_widgets/snackbars/app_snackbar.dart';
 import '../../../custom_widgets/surfaces/app_card.dart';
 import '../../../repository/apis/fx_api.dart';
 import '../../model/phone.dart';
@@ -61,7 +62,11 @@ class CalculatorView extends ConsumerWidget {
               ),
               _ => ListView(
                 padding: EdgeInsets.fromLTRB(gutter, Space.xs, gutter, Space.xxxl),
-                children: const [_Header(), SizedBox(height: Space.lg), LoadingView(status: 'Slabs aa rahe hain…')],
+                children: const [
+                  _Header(),
+                  SizedBox(height: Space.lg),
+                  LoadingView(status: 'Slabs aa rahe hain…'),
+                ],
               ),
             },
           ),
@@ -72,7 +77,12 @@ class CalculatorView extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header();
+  const _Header({this.effectiveFrom, this.onRefresh});
+
+  final DateTime? effectiveFrom;
+
+  /// Null hides the refresh button (while loading).
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +102,7 @@ class _Header extends StatelessWidget {
                 style: AppTextStyles.headline.copyWith(color: p.text),
               ),
               Text(
-                'Offline andaza · FY 2026-27 slabs',
+                'Offline andaza · ${fiscalYearLabel(effectiveFrom)} slabs',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.caption.copyWith(color: p.textSecondary),
@@ -100,7 +110,54 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
+        if (onRefresh != null) ...[const SizedBox(width: Space.sm), _RefreshButton(onRefresh: onRefresh!)],
       ],
+    );
+  }
+}
+
+/// Pulls today's dollar rate and the latest slab table; spins while busy.
+class _RefreshButton extends StatefulWidget {
+  const _RefreshButton({required this.onRefresh});
+  final Future<void> Function() onRefresh;
+
+  @override
+  State<_RefreshButton> createState() => _RefreshButtonState();
+}
+
+class _RefreshButtonState extends State<_RefreshButton> {
+  bool _busy = false;
+
+  Future<void> _tap() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    if (_busy) {
+      return Semantics(
+        label: 'Rates aa rahe hain',
+        child: SizedBox.square(
+          dimension: 44,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: CircularProgressIndicator(strokeWidth: 2.4, color: p.primary),
+          ),
+        ),
+      );
+    }
+    return IconDisc(
+      key: const Key('ratesRefresh'),
+      icon: LucideIcons.refreshCw,
+      semanticLabel: 'Rates refresh karein',
+      onTap: _tap,
     );
   }
 }
@@ -120,7 +177,7 @@ class _CalculatorBody extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(gutter, Space.xs, gutter, MediaQuery.paddingOf(context).bottom + Space.xxxl),
       children: [
-        const _Header(),
+        _Header(effectiveFrom: state.calculator.effectiveFrom, onRefresh: () => _refresh(vm)),
         const SizedBox(height: Space.lg),
         StaggeredColumn(
           spacing: Space.md,
@@ -154,6 +211,11 @@ class _CalculatorBody extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _refresh(CalculatorViewModel vm) async {
+    final r = await vm.refreshRates();
+    AppSnackbar.show(r.message, tone: r.ok ? SnackTone.success : SnackTone.warning);
   }
 
   Future<void> _openPicker(BuildContext context, CalculatorViewModel vm) async {
@@ -363,7 +425,10 @@ class _PhonePickerSheetState extends State<_PhonePickerSheet> {
                   ? ListView(
                       controller: controller,
                       children: const [
-                        EmptyView(title: 'Koi phone nahi mila', message: 'Spelling check karein, ya dollar value khud dalein.'),
+                        EmptyView(
+                          title: 'Koi phone nahi mila',
+                          message: 'Spelling check karein, ya dollar value khud dalein.',
+                        ),
                       ],
                     )
                   : ListView.separated(
@@ -469,10 +534,7 @@ class _ValueCardState extends State<_ValueCard> {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  'FBR VALUE (US\$)',
-                  style: AppTextStyles.micro.copyWith(color: p.textTertiary),
-                ),
+                child: Text('FBR VALUE (US\$)', style: AppTextStyles.micro.copyWith(color: p.textTertiary)),
               ),
               AnimatedSwitcher(
                 duration: Motion.reduced(context) ? Duration.zero : Motion.base,
@@ -507,9 +569,7 @@ class _ValueCardState extends State<_ValueCard> {
                   onSubmitted: _typed,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   textInputAction: TextInputAction.done,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'^\d{0,5}(\.\d{0,2})?')),
-                  ],
+                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,5}(\.\d{0,2})?'))],
                   style: AppTextStyles.money.copyWith(color: p.text),
                   cursorColor: p.primary,
                   decoration: const InputDecoration(
@@ -551,10 +611,7 @@ class _ValueCardState extends State<_ValueCard> {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    'Feature phone (button wala)',
-                    style: AppTextStyles.body.copyWith(color: p.text),
-                  ),
+                  child: Text('Feature phone (button wala)', style: AppTextStyles.body.copyWith(color: p.text)),
                 ),
                 Switch.adaptive(value: s.featurePhone, onChanged: widget.vm.setFeaturePhone),
               ],
@@ -705,10 +762,14 @@ class _SliderPainter extends CustomPainter {
           colors: [thumbFill, const Color(0xFFE6EBF5)],
         ).createShader(Rect.fromCircle(center: c, radius: thumb / 2)),
     );
-    canvas.drawCircle(c, thumb / 2 - 1, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = ring);
+    canvas.drawCircle(
+      c,
+      thumb / 2 - 1,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = ring,
+    );
     canvas.drawCircle(c, 4, Paint()..color = ring);
   }
 
@@ -929,10 +990,7 @@ class _TotalCard extends StatelessWidget {
                         decoration: BoxDecoration(color: TaxColors.of(l), borderRadius: BorderRadius.circular(2)),
                       ),
                       const SizedBox(width: 5),
-                      Text(
-                        TaxColors.name(l),
-                        style: AppTextStyles.caption.copyWith(color: on.withValues(alpha: 0.75)),
-                      ),
+                      Text(TaxColors.name(l), style: AppTextStyles.caption.copyWith(color: on.withValues(alpha: 0.75))),
                     ],
                   ),
             ],
@@ -1112,7 +1170,10 @@ class _SearchField extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: const OutlineInputBorder(borderRadius: Radii.mdAll, borderSide: BorderSide.none),
         enabledBorder: const OutlineInputBorder(borderRadius: Radii.mdAll, borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(borderRadius: Radii.mdAll, borderSide: BorderSide(color: p.primary)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: Radii.mdAll,
+          borderSide: BorderSide(color: p.primary),
+        ),
       ),
     );
   }

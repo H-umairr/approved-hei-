@@ -38,7 +38,7 @@ void main() {
     expect(p.surface, const Color(0xFF141B2E));
     expect(p.border, const Color(0xFF232C45));
     expect(p.text, const Color(0xFFF2F5FF));
-    expect(p.primary, const Color(0xFF4C7DFF));
+    expect(p.primary, const Color(0xFF2F62E8)); // AA with white text (was 4C7DFF, 3.7:1)
     expect(p.isDark, isTrue);
     // Status solids stay; tints drop to 16% alpha of the solid.
     expect(p.approved.solid, AppPalette.light.approved.solid);

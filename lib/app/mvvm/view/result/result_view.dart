@@ -18,6 +18,7 @@ import '../../../custom_widgets/feedback/states.dart';
 import '../../../custom_widgets/mascot/billo.dart';
 import '../../../custom_widgets/surfaces/app_card.dart';
 import '../../../custom_widgets/surfaces/check_tile.dart';
+import '../../../repository/check_repository.dart';
 import '../../../services/link_service.dart';
 import '../../model/check_record.dart';
 import '../../model/imei.dart';
@@ -395,6 +396,41 @@ class _Fallbacks extends StatelessWidget {
   }
 }
 
+/// When the duty was fetched from WeBOC; null when not cached.
+final _dutyFetchedAtProvider = FutureProvider.autoDispose.family<DateTime?, (String, DateTime)>(
+  (ref, key) => ref.watch(checkRepositoryProvider).dutyFetchedAt(key.$1),
+);
+
+/// "Purana result · 2 ghante pehle" when the shown duty came from the cache
+/// (fetched well before this record was saved), e.g. offline (spec §8).
+class _StaleBadge extends ConsumerWidget {
+  const _StaleBadge({required this.record});
+  final CheckRecord record;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final fetched = ref.watch(_dutyFetchedAtProvider((record.imei, record.updatedAt))).value;
+    if (fetched == null || record.updatedAt.difference(fetched) < const Duration(minutes: 1)) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.xxs),
+      child: Container(
+        key: const Key('staleBadge'),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: AppColors.white.withValues(alpha: 0.18),
+          borderRadius: BorderRadius.circular(Radii.pill),
+        ),
+        child: Text(
+          'Purana result · ${relativeTime(fetched)}',
+          style: AppTextStyles.caption.copyWith(color: AppColors.white, fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+}
+
 class _TaxCard extends ConsumerWidget {
   const _TaxCard({required this.record, required this.busy});
   final CheckRecord record;
@@ -417,6 +453,7 @@ class _TaxCard extends ConsumerWidget {
             'WeBOC: ${record.totalText ?? ''}',
             style: AppTextStyles.caption.copyWith(color: AppColors.white.withValues(alpha: 0.7)),
           ),
+          _StaleBadge(record: record),
           const SizedBox(height: Space.xxs),
           Text(
             'Der se register karne par jurmana bhi lag sakta hai.',
@@ -540,32 +577,53 @@ class _DeviceCard extends StatelessWidget {
   }
 }
 
+/// Owns its controller so it lives until the dialog's exit animation ends.
+class _NoteDialog extends StatefulWidget {
+  const _NoteDialog({required this.initial});
+  final String initial;
+
+  @override
+  State<_NoteDialog> createState() => _NoteDialogState();
+}
+
+class _NoteDialogState extends State<_NoteDialog> {
+  late final _c = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Note'),
+    content: TextField(
+      key: const Key('noteField'),
+      controller: _c,
+      autofocus: true,
+      maxLength: 200,
+      maxLines: 3,
+      decoration: const InputDecoration(hintText: 'Ali bhai ka phone, 25k'),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Rehne dein')),
+      FilledButton(onPressed: () => Navigator.pop(context, _c.text), child: const Text('Save')),
+    ],
+  );
+}
+
 class _NoteCard extends ConsumerWidget {
   const _NoteCard({required this.record});
   final CheckRecord record;
 
   Future<void> _edit(BuildContext context, WidgetRef ref) async {
-    final c = TextEditingController(text: record.note ?? '');
+    final vm = ref.read(resultViewModelProvider(record.id).notifier);
     final saved = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Note'),
-        content: TextField(
-          key: const Key('noteField'),
-          controller: c,
-          autofocus: true,
-          maxLength: 200,
-          maxLines: 3,
-          decoration: const InputDecoration(hintText: 'Ali bhai ka phone, 25k'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Rehne dein')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: const Text('Save')),
-        ],
-      ),
+      builder: (_) => _NoteDialog(initial: record.note ?? ''),
     );
-    c.dispose();
-    if (saved != null) await ref.read(resultViewModelProvider(record.id).notifier).saveNote(saved);
+    if (saved != null) await vm.saveNote(saved);
   }
 
   @override

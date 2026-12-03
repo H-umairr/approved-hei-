@@ -15,15 +15,17 @@ import '../../../repository/phones_repository.dart';
 import '../../../repository/tax_repository.dart';
 import '../../../services/haptic_service.dart';
 import '../../../services/log_service.dart';
+import '../../../custom_widgets/surfaces/check_tile.dart';
 import '../../../services/share_card_service.dart';
 import '../../view_model/news/news_sources_view_model.dart';
 import '../../view_model/settings/app_settings_view_model.dart';
 
-/// Data dates shown in Settings: tax slab date and phones list date.
-final _dataDatesProvider = FutureProvider<(DateTime?, DateTime?)>((ref) async {
+/// Data dates shown in Settings: tax slab date, phones list date, and when
+/// the app last looked online for new slabs.
+final _dataDatesProvider = FutureProvider.autoDispose<(DateTime?, DateTime?, DateTime?)>((ref) async {
   final calc = await ref.watch(taxCalculatorProvider.future);
   final phones = (await ref.read(phonesRepositoryProvider).load()).valueOrNull;
-  return (calc.effectiveFrom, phones?.updated);
+  return (calc.effectiveFrom, phones?.updated, ref.read(taxCalculatorProvider.notifier).checkedAt);
 });
 
 /// Settings (spec §4): sound, haptics, theme, shop name, news sources, data
@@ -119,7 +121,10 @@ class SettingsView extends ConsumerWidget {
           InfoRow(
             icon: LucideIcons.receipt,
             title: 'Tax slabs',
-            subtitle: dates?.$1 == null ? 'FY 2026-27' : 'Lagu: ${fmt.format(dates!.$1!)}',
+            subtitle: [
+              dates?.$1 == null ? 'FY 2026-27' : 'Lagu: ${fmt.format(dates!.$1!)}',
+              dates?.$3 == null ? 'Calculator mein refresh dabayein' : 'Online check: ${relativeTime(dates!.$3!)}',
+            ].join(' · '),
           ),
           InfoRow(
             icon: LucideIcons.smartphone,

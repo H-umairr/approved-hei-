@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../mvvm/model/tax.dart';
+import '../services/log_service.dart';
+import 'apis/tax_slabs_api.dart';
 
 /// Offline PTA/FBR mobile tax maths (spec §5.6).
 ///
@@ -162,5 +165,97 @@ abstract final class TaxRepository {
   }
 }
 
-/// The bundled slab table, loaded once.
-final taxCalculatorProvider = FutureProvider<TaxCalculator>((ref) => TaxRepository.load(rootBundle));
+/// What a rates refresh found.
+enum SlabsRefresh {
+  /// A newer or corrected table was downloaded and is now in use.
+  updated,
+
+  /// The server has the same table the app already uses.
+  same,
+
+  /// The server could not be reached, or sent a table that failed checks.
+  failed,
+}
+
+/// True only in the real app (main.dart): look for new slabs once a day on
+/// start. Tests leave it off so nothing touches the network on its own.
+final autoCheckTaxSlabsProvider = Provider<bool>((ref) => false);
+
+/// The slab table in use: the downloaded one (so a budget change needs no app
+/// update), unless the bundled table is newer.
+class TaxTableNotifier extends AsyncNotifier<TaxCalculator> {
+  late TaxCalculator _bundled;
+  late String _bundledRaw;
+  String? _activeRaw;
+  bool _checking = false;
+
+  @override
+  Future<TaxCalculator> build() async {
+    _bundledRaw = await rootBundle.loadString(TaxRepository.assetPath);
+    _bundled = TaxRepository.parse(jsonDecode(_bundledRaw) as Map<String, dynamic>);
+    final api = _api;
+    final picked = _pick(api);
+    if (api != null && ref.read(autoCheckTaxSlabsProvider) && api.due) unawaited(refresh());
+    return picked;
+  }
+
+  TaxSlabsApi? get _api {
+    try {
+      return ref.read(taxSlabsApiProvider);
+    } on Object {
+      return null; // No prefs (some unit tests): bundled only.
+    }
+  }
+
+  TaxCalculator _pick(TaxSlabsApi? api) {
+    final raw = api?.storedRaw;
+    final stored = raw == null ? null : TaxSlabsApi.validate(raw);
+    final bundledFrom = _bundled.effectiveFrom;
+    if (stored != null && (bundledFrom == null || !bundledFrom.isAfter(stored.effectiveFrom!))) {
+      _activeRaw = raw;
+      return stored;
+    }
+    _activeRaw = _bundledRaw;
+    return _bundled;
+  }
+
+  /// Where the table in use came from.
+  bool get usingDownloaded => _activeRaw != null && _activeRaw != _bundledRaw;
+
+  /// When the app last reached the rates server, if ever.
+  DateTime? get checkedAt => _api?.checkedAt;
+
+  /// Downloads the latest table. Never throws.
+  Future<SlabsRefresh> refresh() async {
+    final api = _api;
+    if (api == null || _checking) return SlabsRefresh.failed;
+    _checking = true;
+    try {
+      await future;
+      final before = _activeRaw;
+      final result = await api.fetch();
+      if (!result.isOk) return SlabsRefresh.failed;
+      final next = _pick(api);
+      if (_same(before, _activeRaw)) return SlabsRefresh.same;
+      state = AsyncData(next);
+      return SlabsRefresh.updated;
+    } on Object catch (e) {
+      LogService.log('tax slabs refresh: $e');
+      return SlabsRefresh.failed;
+    } finally {
+      _checking = false;
+    }
+  }
+
+  static bool _same(String? a, String? b) {
+    if (a == null || b == null) return a == b;
+    try {
+      return jsonEncode(jsonDecode(a)) == jsonEncode(jsonDecode(b));
+    } on Object {
+      return a == b;
+    }
+  }
+}
+
+/// The slab table in use (see [TaxTableNotifier]).
+final taxCalculatorProvider = AsyncNotifierProvider<TaxTableNotifier, TaxCalculator>(TaxTableNotifier.new);

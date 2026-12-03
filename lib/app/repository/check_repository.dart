@@ -49,6 +49,10 @@ class CheckRepository {
     }
   }
 
+  /// When the cached duty for [imei] was fetched from WeBOC, if it is cached.
+  Future<DateTime?> dutyFetchedAt(String imei) async =>
+      (await (_db.select(_db.dutyCache)..where((c) => c.imei.equals(imei))).getSingleOrNull())?.fetchedAt;
+
   /// Full check: validates, looks up duty and saves a history record.
   /// Invalid IMEIs fail fast with no network call.
   Future<Result<CheckRecord>> check(String imei, {int? batchId}) async {

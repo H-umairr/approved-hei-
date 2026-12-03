@@ -7,6 +7,7 @@ import 'package:http/io_client.dart';
 
 import '../../mvvm/model/duty_result.dart';
 import '../../mvvm/model/result.dart';
+import '../../services/log_service.dart';
 import 'weboc_api.dart';
 import 'weboc_parser.dart';
 
@@ -61,6 +62,19 @@ class HttpWebocApi implements WebocApi {
 
   @override
   Future<Result<DutyResult>> lookup(String imei) async {
+    final r = await _lookup(imei);
+    // Site changes and unexpected errors go to the local log (journey 17);
+    // the log masks IMEIs. Network weather (offline, timeout) is not logged.
+    if (r case Err(:final failure)
+        when failure.kind == FailureKind.siteChanged ||
+            failure.kind == FailureKind.server ||
+            failure.kind == FailureKind.unknown) {
+      LogService.log('WeBOC ${failure.kind.name}: ${failure.detail ?? failure.code ?? ''}');
+    }
+    return r;
+  }
+
+  Future<Result<DutyResult>> _lookup(String imei) async {
     final digits = imei.replaceAll(RegExp(r'\D'), '');
     if (digits.isEmpty) return const Err(Failure.unknown('WeBOC: empty IMEI'));
     try {
