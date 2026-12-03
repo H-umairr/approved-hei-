@@ -1,7 +1,31 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Release signing (upload key). Local builds read android/key.properties;
+// CI reads environment variables (see .github/workflows/release.yml).
+// Neither the keystore nor its passwords are ever committed.
+val keystoreProperties =
+    Properties().apply {
+        val f = rootProject.file("key.properties")
+        if (f.exists()) FileInputStream(f).use { load(it) }
+    }
+
+fun signingValue(
+    property: String,
+    env: String,
+): String? = keystoreProperties.getProperty(property) ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+
+val uploadStoreFile = signingValue("storeFile", "ANDROID_KEYSTORE_PATH")
+val hasUploadKey = uploadStoreFile != null && file(uploadStoreFile).exists()
+
+if (!hasUploadKey && System.getenv("CI") == "true") {
+    throw GradleException("Release signing key missing on CI: set the ANDROID_KEYSTORE_* secrets.")
 }
 
 android {
@@ -17,10 +41,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "pk.approvedhai.approved_hai"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = maxOf(flutter.minSdkVersion, 23)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -31,11 +52,23 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("upload") {
+                storeFile = file(uploadStoreFile!!)
+                storeType = if (uploadStoreFile.endsWith(".jks")) "JKS" else "PKCS12"
+                storePassword = signingValue("storePassword", "ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "ANDROID_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Upload key when present; otherwise the debug key, so a local
+            // `flutter run --release` still works (never on CI, see above).
+            signingConfig = signingConfigs.getByName(if (hasUploadKey) "upload" else "debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

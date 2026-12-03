@@ -97,10 +97,14 @@ final notificationPromptEnabledProvider = Provider<bool>((ref) => false);
 // ---------------------------------------------------------------------------
 
 const _smallIcon = 'ic_stat_billo';
-const _brand = Color(0xFF111114);
+
+/// Accent for the small icon and app name in the shade: lime reads on both
+/// light and dark notification panels.
+const _brand = Color(0xFFB2DB1E);
 
 AndroidNotificationDetails _androidDetails(NotifKind kind, String title, String body, NotifImage? image) {
-  final large = kind == NotifKind.namaz ? null : const DrawableResourceAndroidBitmap(NotifImage.largeIconDrawable);
+  final devotional = kind == NotifKind.namaz || (image?.devotional ?? false);
+  final large = devotional ? null : const DrawableResourceAndroidBitmap(NotifImage.largeIconDrawable);
   final StyleInformation style = image != null
       ? BigPictureStyleInformation(
           DrawableResourceAndroidBitmap(image.drawable),
@@ -126,10 +130,12 @@ AndroidNotificationDetails _androidDetails(NotifKind kind, String title, String 
     priority: priority,
     styleInformation: style,
     sound: kind == NotifKind.namaz ? const RawResourceAndroidNotificationSound(_namazSound) : null,
-    category: kind == NotifKind.namaz ? AndroidNotificationCategory.reminder : AndroidNotificationCategory.recommendation,
+    category: kind == NotifKind.namaz
+        ? AndroidNotificationCategory.reminder
+        : AndroidNotificationCategory.recommendation,
     groupKey: 'billo.${kind.channel}',
     actions: switch (kind) {
-      NotifKind.namaz => null,
+      _ when devotional => null,
       NotifKind.lunch => const [AndroidNotificationAction(NotifActions.snooze, 'Baad mein', cancelNotification: true)],
       _ => const [
         AndroidNotificationAction(NotifActions.open, 'Check karein', showsUserInterface: true),
@@ -139,16 +145,18 @@ AndroidNotificationDetails _androidDetails(NotifKind kind, String title, String 
   );
 }
 
-DarwinNotificationDetails _iosDetails(NotifKind kind, {String? attachment}) => DarwinNotificationDetails(
-  threadIdentifier: kind.channel,
-  categoryIdentifier: switch (kind) {
-    NotifKind.namaz => null,
-    NotifKind.lunch => NotifActions.iosLunchCategory,
-    _ => NotifActions.iosFunCategory,
-  },
-  interruptionLevel: InterruptionLevel.active,
-  attachments: attachment == null ? null : [DarwinNotificationAttachment(attachment, hideThumbnail: false)],
-);
+DarwinNotificationDetails _iosDetails(NotifKind kind, {String? attachment, NotifImage? image}) =>
+    DarwinNotificationDetails(
+      threadIdentifier: kind.channel,
+      categoryIdentifier: switch (kind) {
+        _ when image?.devotional ?? false => null,
+        NotifKind.namaz => null,
+        NotifKind.lunch => NotifActions.iosLunchCategory,
+        _ => NotifActions.iosFunCategory,
+      },
+      interruptionLevel: InterruptionLevel.active,
+      attachments: attachment == null ? null : [DarwinNotificationAttachment(attachment, hideThumbnail: false)],
+    );
 
 const _dailyName = 'Billo ki daily baatein';
 const _dailyDesc = 'Din mein 3-4 mazedaar tips: PTA, tax, used phone safety aur dukaan ke nuskhe.';
@@ -172,7 +180,7 @@ Future<void> _snooze(FlutterLocalNotificationsPlugin plugin, NotifPayload p) asy
     payload: again.encode(),
     notificationDetails: NotificationDetails(
       android: _androidDetails(NotifKind.snooze, p.title, p.body, p.image),
-      iOS: _iosDetails(NotifKind.snooze),
+      iOS: _iosDetails(NotifKind.snooze, image: p.image),
     ),
     androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
   );
@@ -260,10 +268,7 @@ class LocalNotificationService extends NotificationService {
         ],
       );
       await _plugin.initialize(
-        settings: InitializationSettings(
-          android: const AndroidInitializationSettings(_smallIcon),
-          iOS: darwin,
-        ),
+        settings: InitializationSettings(android: const AndroidInitializationSettings(_smallIcon), iOS: darwin),
         onDidReceiveNotificationResponse: _onResponse,
         onDidReceiveBackgroundNotificationResponse: notificationBackgroundHandler,
       );
@@ -314,8 +319,12 @@ class LocalNotificationService extends NotificationService {
         final s = await Permission.notification.status;
         if (s.isGranted || s.isLimited || s.isProvisional) return NotifPermission.granted;
         if (s.isPermanentlyDenied || s.isRestricted) return NotifPermission.blocked;
-        // Android < 13 (or 13+ after a denial) can't show the dialog again.
-        return _prefs.notifOsAsked ? NotifPermission.blocked : NotifPermission.denied;
+        if (!_prefs.notifOsAsked) return NotifPermission.denied;
+        // Android 13+ may show the dialog once more after a first "Don't
+        // allow" (it then reports a rationale). Android 12 and below have no
+        // dialog, and a second "no" sticks: both need the Settings app.
+        final again = await Permission.notification.shouldShowRequestRationale;
+        return again ? NotifPermission.denied : NotifPermission.blocked;
       }
       if (Platform.isIOS) {
         final o = await _ios?.checkPermissions();
@@ -342,10 +351,9 @@ class LocalNotificationService extends NotificationService {
       LogService.logError(e, s);
     }
     await _prefs.setNotifOsAsked(true);
-    final after = await permission();
-    // A first "Don't allow" on Android 13+ can still be asked once more, but
-    // we treat it as a no for now and offer Settings next time.
-    return after;
+    // Android 12 and below: no dialog exists, so this comes back blocked and
+    // the caller offers the Settings app instead.
+    return permission();
   }
 
   @override
@@ -415,7 +423,7 @@ class LocalNotificationService extends NotificationService {
   Future<void> _schedule(PlannedNotification p, {required bool exact}) async {
     final details = NotificationDetails(
       android: _androidDetails(p.kind, p.title, p.body, p.image),
-      iOS: _iosDetails(p.kind, attachment: await _iosAttachment(p.image, p.id)),
+      iOS: _iosDetails(p.kind, image: p.image, attachment: await _iosAttachment(p.image, p.id)),
     );
     Future<void> go(AndroidScheduleMode mode) => _plugin.zonedSchedule(
       id: p.id,
@@ -455,7 +463,13 @@ class LocalNotificationService extends NotificationService {
     if (!_ready) return;
     final pool = NotificationCopy.fun.where((l) => l.image != null).toList();
     final line = pool[Random().nextInt(pool.length)];
-    final payload = NotifPayload(route: line.route, kind: NotifKind.test, title: line.title, body: line.body, image: line.image);
+    final payload = NotifPayload(
+      route: line.route,
+      kind: NotifKind.test,
+      title: line.title,
+      body: line.body,
+      image: line.image,
+    );
     try {
       await _plugin.show(
         id: NotifKind.test.idBase,

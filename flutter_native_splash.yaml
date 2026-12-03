@@ -1,14 +1,14 @@
-# Native launch screen (spec §7.2). Midnight with a centred 96-pt lime "?"
-# disc — the exact first frame of the Flutter splash (SplashView), so the
-# hand-off from native to Flutter shows no colour flash and no jump.
+# Native launch screen (spec §7.2). Midnight with Billo's face on a soft lime
+# glow, centred: the exact first frame of the Flutter splash (SplashMark in
+# splash_view.dart paints the same thing), so the hand-off from native to
+# Flutter shows no colour flash and no jump.
 #
-# The PNGs are inputs to this tool only (the Flutter splash paints the same
-# mark in code), so assets/brand/ is not bundled into the app. Regenerate:
-#   python3 assets/brand/splash_mark.py assets/brand   # needs Pillow
+# The PNGs are rendered from SplashMark with Billo's real painter. Regenerate:
+#   flutter test tool/store/render_brand_assets_test.dart
 #   dart run flutter_native_splash:create
 flutter_native_splash:
   color: "#111114"
-  image: assets/brand/splash_mark.png # 384 px = 96 dp at 4x
+  image: assets/brand/splash_mark.png # 768 px = 192 dp at 4x
 
   # Same look in dark mode: the brand screen is always midnight.
   color_dark: "#111114"
@@ -19,7 +19,7 @@ flutter_native_splash:
   fullscreen: false
 
   android_12:
-    # 1152 px = the 288 dp splash-icon box at 4x; the disc stays 96 dp.
+    # 1152 px = the 288 dp splash-icon box at 4x; the visible circle is 192 dp.
     image: assets/brand/splash_mark_android12.png
     color: "#111114"
     image_dark: assets/brand/splash_mark_android12.png

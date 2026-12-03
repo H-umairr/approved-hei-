@@ -6,9 +6,8 @@
 //   flutter test tool/store/render_brand_assets_test.dart
 //
 // (tool/store/build_store.sh runs this, the screenshots and the packaging.)
-import 'dart:math' as math;
-
 import 'package:approved_hai/app/mvvm/model/pta_status.dart';
+import 'package:approved_hai/app/mvvm/view/splash/splash_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,7 +17,14 @@ const _out = 'store/assets';
 
 // ---- icon -----------------------------------------------------------------------
 
-void _iconArt(Canvas c, Size s, {required bool background, required double face, required Offset badge, double badgeR = 118}) {
+void _iconArt(
+  Canvas c,
+  Size s, {
+  required bool background,
+  required double face,
+  required Offset badge,
+  double badgeR = 118,
+}) {
   if (background) _iconBackground(c, s);
   final centre = Offset(s.width / 2, s.height / 2 - s.height * 0.015);
   billoFace(c, centre, face * s.width / 1024);
@@ -28,19 +34,32 @@ void _iconArt(Canvas c, Size s, {required bool background, required double face,
 
 void _iconBackground(Canvas c, Size s) {
   midnightBackground(c, s, glow: const Alignment(0, -0.05), glowAlpha: 0.30);
-  // A thin lime halo behind the face.
   final k = s.width / 1024;
+  final centre = Offset(s.width / 2, s.height / 2 - 15 * k);
+  // A soft lime bloom behind the face (no hard ring): premium, not busy.
   c.drawCircle(
-    Offset(s.width / 2, s.height / 2 - 15 * k),
-    372 * k,
+    centre,
+    430 * k,
     Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 5 * k
-      ..shader = SweepGradient(
-        colors: [Brand.lime.withValues(alpha: 0.0), Brand.lime.withValues(alpha: 0.55), Brand.lime.withValues(alpha: 0.0)],
-        stops: const [0.05, 0.45, 0.95],
-        transform: const GradientRotation(-math.pi / 2),
-      ).createShader(Rect.fromCircle(center: Offset(s.width / 2, s.height / 2), radius: 372 * k)),
+      ..shader = RadialGradient(
+        colors: [
+          Brand.lime.withValues(alpha: 0.22),
+          Brand.lime.withValues(alpha: 0.07),
+          Brand.lime.withValues(alpha: 0),
+        ],
+        stops: const [0, 0.55, 1],
+      ).createShader(Rect.fromCircle(center: centre, radius: 430 * k)),
+  );
+  // Top-left sheen, like light on glass.
+  final r = Offset.zero & s;
+  c.drawRect(
+    r,
+    Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: const Alignment(0.2, 0.1),
+        colors: [Colors.white.withValues(alpha: 0.07), Colors.white.withValues(alpha: 0)],
+      ).createShader(r),
   );
 }
 
@@ -70,9 +89,25 @@ void _featureGraphic(Canvas c, Size s) {
         colors: [Colors.white.withValues(alpha: 0.35), Colors.white.withValues(alpha: 0)],
       ).createShader(r),
   );
-  dotGrid(c, Rect.fromLTWH(s.width * 0.52, 0, s.width * 0.48, s.height), gap: 26, r: 1.5, color: const Color(0x1A111114));
+  dotGrid(
+    c,
+    Rect.fromLTWH(s.width * 0.52, 0, s.width * 0.48, s.height),
+    gap: 26,
+    r: 1.5,
+    color: const Color(0x1A111114),
+  );
   const left = 84.0;
-  pill(c, const Offset(left, 92), 'PTA  ·  IMEI  ·  TAX', size: 17, padX: 16, padY: 8, tracking: 1.6, fill: Brand.midnight, ink: Brand.lime);
+  pill(
+    c,
+    const Offset(left, 92),
+    'PTA  ·  IMEI  ·  TAX',
+    size: 17,
+    padX: 16,
+    padY: 8,
+    tracking: 1.6,
+    fill: Brand.midnight,
+    ink: Brand.lime,
+  );
   final word = textPainter('Approved Hai?', size: 74, tracking: -2, height: 1, color: Brand.midnight);
   word.paint(c, const Offset(left - 3, 148));
   textPainter(
@@ -84,7 +119,8 @@ void _featureGraphic(Canvas c, Size s) {
   ).paint(c, Offset(left, 148 + word.height + 18));
   var x = left;
   for (final chip in ['PTA status', 'Tax calculator', 'IMEI scan']) {
-    x += pill(
+    x +=
+        pill(
           c,
           Offset(x, 330),
           chip,
@@ -195,6 +231,19 @@ void main() {
         c.translate(-1024 * 18 / 108, -1024 * 18 / 108);
         _iconBackground(c, const Size(1024, 1024));
         _iconArt(c, const Size(1024, 1024), background: false, face: 470, badge: const Offset(150, 150), badgeR: 88);
+      });
+    });
+  });
+
+  testWidgets('native splash marks', (tester) async {
+    await tester.runAsync(() async {
+      // Legacy / iOS launch image: the 192 dp mark at 4x.
+      await paintPng('assets/brand/splash_mark.png', 768, 768, SplashMark.paintMark);
+      // Android 12+: a 288 dp icon box at 4x, shown through a 192 dp circle,
+      // so the same 768 px mark sits in the middle of 1152 px.
+      await paintPng('assets/brand/splash_mark_android12.png', 1152, 1152, (c, s) {
+        c.translate(192, 192);
+        SplashMark.paintMark(c, const Size.square(768));
       });
     });
   });

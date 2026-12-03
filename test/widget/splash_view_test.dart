@@ -73,7 +73,7 @@ void main() {
     }
   }
 
-  testWidgets('frame one paints the native launch mark: 96 pt, exact screen centre', (tester) async {
+  testWidgets('frame one paints the native launch mark (Billo): 192 pt, exact screen centre', (tester) async {
     await boot(tester, await testPrefs({'onboarded': true}));
     final mark = find.byType(SplashMark);
     expect(mark, findsOneWidget);
@@ -188,7 +188,7 @@ void main() {
       return (b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19]; // PNG IHDR width
     }
 
-    expect(width('assets/brand/splash_mark.png'), 384); // 96 dp at 4x
+    expect(width('assets/brand/splash_mark.png'), 768); // 192 dp at 4x
     expect(width('assets/brand/splash_mark_android12.png'), 1152); // 288 dp icon box at 4x
     final yaml = File('flutter_native_splash.yaml').readAsStringSync();
     expect(yaml, contains('color: "#111114"'));

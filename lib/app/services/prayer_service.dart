@@ -12,8 +12,7 @@ enum Prayer {
   final String label;
 
   /// Friday's Zuhr is Jumu'ah.
-  String labelOn(DateTime localDate) =>
-      this == Prayer.zuhr && localDate.weekday == DateTime.friday ? "Jumu'ah" : label;
+  String labelOn(DateTime localDate) => this == Prayer.zuhr && localDate.weekday == DateTime.friday ? "Jumu'ah" : label;
 }
 
 /// How Asr is calculated. Most of Pakistan follows Hanafi (later Asr).

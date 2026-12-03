@@ -11,6 +11,7 @@ import '../../../config/app_strings.dart';
 import '../../../config/app_routes.dart';
 import '../../../config/app_text_styles.dart';
 import '../../../config/app_tokens.dart';
+import '../../../custom_widgets/surfaces/canvas_pattern.dart';
 import '../../../custom_widgets/animations/app_animations.dart';
 import '../../../custom_widgets/buttons/app_buttons.dart';
 import '../../../custom_widgets/feedback/states.dart';
@@ -154,53 +155,55 @@ class _BatchViewState extends ConsumerState<BatchView> {
       value: p.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: p.canvas,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(gutter, Space.xs, gutter, Space.xs),
-                child: Row(
-                  children: [
-                    IconDisc(icon: LucideIcons.chevronLeft, onTap: () => context.pop(), semanticLabel: 'Wapas'),
-                    Expanded(
-                      child: Text(
-                        'Batch scan',
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.headline.copyWith(color: p.text),
-                      ),
-                    ),
-                    if (!s.isNew)
-                      IconDisc(
-                        key: const ValueKey('batch-delete'),
-                        icon: LucideIcons.trash2,
-                        onTap: s.running ? null : _delete,
-                        semanticLabel: 'Batch delete karein',
-                        foreground: p.blocked.solid,
-                      )
-                    else
-                      const SizedBox(width: 44),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: Space.contentMaxWidth),
-                    child: CustomScrollView(
-                      slivers: [
-                        SliverPadding(
-                          padding: EdgeInsets.fromLTRB(gutter, Space.sm, gutter, bottom + Space.xxl),
-                          sliver: body,
+        body: CanvasBackground(
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(gutter, Space.xs, gutter, Space.xs),
+                  child: Row(
+                    children: [
+                      IconDisc(icon: LucideIcons.chevronLeft, onTap: () => context.pop(), semanticLabel: 'Wapas'),
+                      Expanded(
+                        child: Text(
+                          'Batch scan',
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.headline.copyWith(color: p.text),
                         ),
-                      ],
+                      ),
+                      if (!s.isNew)
+                        IconDisc(
+                          key: const ValueKey('batch-delete'),
+                          icon: LucideIcons.trash2,
+                          onTap: s.running ? null : _delete,
+                          semanticLabel: 'Batch delete karein',
+                          foreground: p.blocked.solid,
+                        )
+                      else
+                        const SizedBox(width: 44),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: Space.contentMaxWidth),
+                      child: CustomScrollView(
+                        slivers: [
+                          SliverPadding(
+                            padding: EdgeInsets.fromLTRB(gutter, Space.sm, gutter, bottom + Space.xxl),
+                            sliver: body,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -241,23 +244,33 @@ class _Hero extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('BATCH', style: AppTextStyles.micro.copyWith(color: white.withValues(alpha: 0.7))),
+                    Text(s.isNew ? 'BATCH KA NAAM' : 'BATCH', style: AppTextStyles.micro.copyWith(color: accent)),
                     if (s.isNew)
                       TextField(
                         key: const ValueKey('batch-name'),
                         controller: name,
                         onChanged: onName,
                         maxLength: 40,
+                        maxLines: 1,
+                        textCapitalization: TextCapitalization.words,
                         style: AppTextStyles.title.copyWith(color: white),
                         cursorColor: accent,
+                        // The app theme fills inputs white; on the midnight
+                        // hero that hid the (white) name completely.
                         decoration: InputDecoration(
                           isDense: true,
+                          filled: false,
                           counterText: '',
-                          contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                          hintText: 'Jaise: Hall Road stock',
+                          hintStyle: AppTextStyles.title.copyWith(color: white.withValues(alpha: 0.35)),
+                          contentPadding: const EdgeInsets.only(top: 4, bottom: 6),
+                          suffixIcon: Icon(LucideIcons.pencil, size: 16, color: white.withValues(alpha: 0.55)),
+                          suffixIconConstraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+                          border: UnderlineInputBorder(borderSide: BorderSide(color: white.withValues(alpha: 0.25))),
                           enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: white.withValues(alpha: 0.3)),
+                            borderSide: BorderSide(color: white.withValues(alpha: 0.25)),
                           ),
-                          focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: accent)),
+                          focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: accent, width: 1.6)),
                         ),
                       )
                     else

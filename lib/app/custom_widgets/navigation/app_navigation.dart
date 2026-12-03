@@ -7,7 +7,6 @@ import '../../config/app_colors.dart';
 import '../../config/app_text_styles.dart';
 import '../../config/app_tokens.dart';
 import '../animations/app_animations.dart';
-import '../animations/sonar_rings.dart';
 import '../buttons/pressable.dart';
 
 @immutable
@@ -25,8 +24,8 @@ double navBarClearance(BuildContext context) => MediaQuery.viewPaddingOf(context
 
 /// Floating white pill (ported from AntiBott): two discs each side of the lime
 /// Scan disc. One midnight disc (lime in dark mode) slides between tabs like
-/// liquid, carrying a lime (dark: midnight) icon; the Scan disc breathes lime
-/// sonar rings when [scanBreathing].
+/// liquid, carrying a lime (dark: midnight) icon; the Scan disc's lime glow
+/// breathes when [scanBreathing].
 class AppNavBar extends StatelessWidget {
   const AppNavBar({
     super.key,
@@ -235,68 +234,107 @@ class _NavDisc extends StatelessWidget {
   }
 }
 
-/// The lime Scan disc with a midnight glyph. With [breathing], two hairline
-/// lime rings swell out of it.
-class ScanDisc extends StatelessWidget {
+/// The lime Scan disc with a midnight glyph: no ring, just light. A soft
+/// lime glow always sits under it; with [breathing] the glow swells and
+/// fades on a slow loop (still under reduced motion), so the main action
+/// feels alive without any outline around it.
+class ScanDisc extends StatefulWidget {
   const ScanDisc({super.key, required this.onTap, this.size = 58, this.breathing = false});
   final VoidCallback onTap;
   final double size;
   final bool breathing;
 
   @override
+  State<ScanDisc> createState() => _ScanDiscState();
+}
+
+class _ScanDiscState extends State<ScanDisc> with SingleTickerProviderStateMixin {
+  late final AnimationController _glow = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+    value: 0.5,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(ScanDisc old) {
+    super.didUpdateWidget(old);
+    if (old.breathing != widget.breathing) _sync();
+  }
+
+  void _sync() {
+    if (widget.breathing && !Motion.reduced(context)) {
+      if (!_glow.isAnimating) _glow.repeat(reverse: true);
+    } else {
+      _glow
+        ..stop()
+        ..value = 0.5;
+    }
+  }
+
+  @override
+  void dispose() {
+    _glow.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final disc = Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [p.primaryLight, p.primary, p.primaryDeep],
-        ),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.35), width: 0.8),
-        boxShadow: [
-          BoxShadow(
-            color: p.primaryDeep.withValues(alpha: p.isDark ? 0.3 : 0.5),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Icon(LucideIcons.scanLine, size: 25, color: p.onPrimary),
-    );
+    final size = widget.size;
+    final glyph = Icon(LucideIcons.scanLine, size: size * 0.43, color: p.onPrimary);
     return Tooltip(
       message: 'Scan karein',
       excludeFromSemantics: true,
       child: Pressable(
-        onTap: onTap,
+        onTap: widget.onTap,
         semanticLabel: 'IMEI scan karein',
         pressedScale: 0.9,
         borderRadius: BorderRadius.circular(Radii.pill),
         child: SizedBox.square(
           dimension: size,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              if (breathing)
-                Positioned(
-                  left: -size * 0.35,
-                  top: -size * 0.35,
-                  child: IgnorePointer(
-                    child: SonarRings(
-                      size: size * 1.7,
-                      inner: size,
-                      color: p.isDark ? p.primary : p.primaryDeep,
-                      rings: 2,
-                      maxAlpha: p.isDark ? 0.4 : 0.6,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _glow,
+              builder: (_, child) {
+                final t = Curves.easeInOut.transform(_glow.value);
+                final glowColor = p.isDark ? p.primary : p.primaryDeep;
+                return DecoratedBox(
+                  key: const Key('scanDiscGlow'),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      center: const Alignment(-0.35, -0.45),
+                      radius: 0.95,
+                      // No dark rim: the edge stays bright so nothing reads as a ring.
+                      colors: [p.primaryLight, p.primary, Color.lerp(p.primary, p.primaryDeep, 0.3)!],
+                      stops: const [0, 0.6, 1],
                     ),
+                    boxShadow: [
+                      // Wide halo: the "glow".
+                      BoxShadow(
+                        color: glowColor.withValues(alpha: (p.isDark ? 0.42 : 0.55) + 0.30 * t),
+                        blurRadius: 18 + 16 * t,
+                        spreadRadius: 1 + 4 * t,
+                      ),
+                      // Tight lift under the disc.
+                      BoxShadow(
+                        color: glowColor.withValues(alpha: p.isDark ? 0.35 : 0.5),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
-                ),
-              disc,
-            ],
+                  child: child,
+                );
+              },
+              child: Center(child: glyph),
+            ),
           ),
         ),
       ),

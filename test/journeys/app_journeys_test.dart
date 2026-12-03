@@ -39,6 +39,7 @@ void main() {
     expect(find.textContaining('Dawn exclusive', skipOffstage: false), findsOneWidget);
 
     await j.push(t, AppRoutes.settings);
+    await j.reveal(t, find.text('Dawn'));
     final row = find.ancestor(of: find.text('Dawn'), matching: find.byType(InfoRow));
     final toggle = find.descendant(of: row, matching: find.byType(Switch));
     await t.ensureVisible(toggle);

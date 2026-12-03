@@ -93,10 +93,7 @@ void _mark(Canvas c, Size s, {Color color = Colors.white}) {
   );
   c.drawRRect(
     handle,
-    Paint()
-      ..shader = LinearGradient(
-        colors: [color, color.withValues(alpha: 0.82)],
-      ).createShader(handle.outerRect),
+    Paint()..shader = LinearGradient(colors: [color, color.withValues(alpha: 0.82)]).createShader(handle.outerRect),
   );
   c.restore();
   // Glass tint and ring.
@@ -151,9 +148,7 @@ void main() {
           c.drawRect(Offset.zero & s, Paint()..color = const Color(0xFFF5F7FC));
           for (final (row, mood) in BilloMood.values.indexed) {
             for (var col = 0; col <= times.length; col++) {
-              final pose = col == times.length
-                  ? BilloPose.of(mood, 0, still: true)
-                  : BilloPose.of(mood, times[col]);
+              final pose = col == times.length ? BilloPose.of(mood, 0, still: true) : BilloPose.of(mood, times[col]);
               c.save();
               c.translate(col * cell, row * cell);
               BilloPainter(pose).paint(c, const Size.square(cell));

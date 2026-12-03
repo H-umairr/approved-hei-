@@ -72,16 +72,20 @@ void main() {
           path: '/home',
           builder: (_, _) => Scaffold(
             body: Consumer(
-              builder: (context, ref, _) => TextButton(
-                onPressed: () => showNotificationPrimer(context, ref),
-                child: const Text('PRIMER'),
-              ),
+              builder: (context, ref, _) =>
+                  TextButton(onPressed: () => showNotificationPrimer(context, ref), child: const Text('PRIMER')),
             ),
           ),
         ),
         GoRoute(path: '/settings', builder: (_, _) => const SettingsView()),
-        GoRoute(path: '/developer', builder: (_, _) => const Scaffold(body: Text('DEV PAGE'))),
-        GoRoute(path: '/about', builder: (_, _) => const Scaffold(body: Text('ABOUT PAGE'))),
+        GoRoute(
+          path: '/developer',
+          builder: (_, _) => const Scaffold(body: Text('DEV PAGE')),
+        ),
+        GoRoute(
+          path: '/about',
+          builder: (_, _) => const Scaffold(body: Text('ABOUT PAGE')),
+        ),
       ],
     );
     await tester.pumpWidget(

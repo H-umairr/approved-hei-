@@ -208,7 +208,7 @@ void main() {
     testWidgets('reduce motion: developer page is fully drawn and still', (tester) async {
       await pump(tester, const DeveloperView(), reduceMotion: true);
       expect(tester.takeException(), isNull);
-      expect(find.byType(Monogram), findsWidgets);
+      expect(find.byType(DeveloperAvatar), findsWidgets);
     });
   });
 

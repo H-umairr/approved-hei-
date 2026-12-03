@@ -6,6 +6,7 @@ import '../../../config/app_colors.dart';
 import '../../../config/app_text_styles.dart';
 import '../../../config/app_tokens.dart';
 import '../../../config/app_urls.dart';
+import '../../../custom_widgets/surfaces/canvas_pattern.dart';
 import '../../../custom_widgets/animations/app_animations.dart';
 import '../../../custom_widgets/buttons/app_buttons.dart';
 import '../../../custom_widgets/buttons/pressable.dart';
@@ -44,69 +45,82 @@ class AboutAppView extends StatelessWidget {
     final gutter = Space.gutter(context);
     return Scaffold(
       backgroundColor: p.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: Space.contentMaxWidth),
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(gutter, Space.xs, gutter, Space.xxxl + MediaQuery.paddingOf(context).bottom),
-              children: [
-                Row(
-                  children: [
-                    IconDisc(
-                      icon: LucideIcons.chevronLeft,
-                      semanticLabel: 'Wapas',
-                      onTap: () => Navigator.of(context).maybePop(),
-                    ),
-                    const SizedBox(width: Space.sm),
-                    Semantics(
-                      header: true,
-                      child: Text('About', style: AppTextStyles.headline.copyWith(color: p.text)),
-                    ),
-                  ],
+      body: CanvasBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: Space.contentMaxWidth),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  gutter,
+                  Space.xs,
+                  gutter,
+                  Space.xxxl + MediaQuery.paddingOf(context).bottom,
                 ),
-                const SizedBox(height: Space.lg),
-                StaggeredColumn(
-                  spacing: Space.md,
-                  children: [
-                    const _MissionCard(),
-                    const _Header(label: 'In one place', title: 'Ek jagah kya milta hai'),
-                    _Group(
-                      children: [
-                        for (var i = 0; i < AppAbout.sources.length; i++)
-                          _SourceRow(source: AppAbout.sources[i], icon: _sourceIcons[i % _sourceIcons.length]),
-                      ],
-                    ),
-                    const _Header(label: 'Our promise', title: 'Hamara wada'),
-                    for (var i = 0; i < AppAbout.points.length; i++)
-                      _PointCard(point: AppAbout.points[i], icon: _pointIcons[i % _pointIcons.length]),
-                    const _Header(label: 'Official sources', title: 'Khud bhi check karein'),
-                    const _Group(
-                      children: [
-                        _LinkRow(
-                          key: Key('aboutDirbs'),
-                          title: 'PTA DIRBS',
-                          url: AppUrls.dirbs,
-                          host: 'dirbs.pta.gov.pk',
-                        ),
-                        _LinkRow(
-                          key: Key('aboutWeboc'),
-                          title: 'Pakistan Customs WeBOC',
-                          url: AppUrls.weboc,
-                          host: 'weboc.gov.pk',
-                        ),
-                      ],
-                    ),
-                    Text(
-                      'Last updated: ${AppAbout.lastUpdated}',
-                      style: AppTextStyles.caption.copyWith(color: p.textTertiary),
-                    ),
-                    const _Header(label: 'Made by', title: 'Developer'),
-                    DeveloperCreditCard(onTap: () => Navigator.of(context).push(DeveloperView.route())),
-                  ],
-                ),
-              ],
+                children: [
+                  Row(
+                    children: [
+                      IconDisc(
+                        icon: LucideIcons.chevronLeft,
+                        semanticLabel: 'Wapas',
+                        onTap: () => Navigator.of(context).maybePop(),
+                      ),
+                      const SizedBox(width: Space.sm),
+                      Semantics(
+                        header: true,
+                        child: Text('About', style: AppTextStyles.headline.copyWith(color: p.text)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Space.lg),
+                  StaggeredColumn(
+                    spacing: Space.md,
+                    children: [
+                      const _MissionCard(),
+                      const _Header(label: 'In one place', title: 'Ek jagah kya milta hai'),
+                      _Group(
+                        children: [
+                          for (var i = 0; i < AppAbout.sources.length; i++)
+                            _SourceRow(source: AppAbout.sources[i], icon: _sourceIcons[i % _sourceIcons.length]),
+                        ],
+                      ),
+                      const _Header(label: 'Our promise', title: 'Hamara wada'),
+                      for (var i = 0; i < AppAbout.points.length; i++)
+                        _PointCard(point: AppAbout.points[i], icon: _pointIcons[i % _pointIcons.length]),
+                      const _Header(label: 'Official sources', title: 'Khud bhi check karein'),
+                      const _Group(
+                        children: [
+                          _LinkRow(
+                            key: Key('aboutDirbs'),
+                            title: 'PTA DIRBS',
+                            url: AppUrls.dirbs,
+                            host: 'dirbs.pta.gov.pk',
+                          ),
+                          _LinkRow(
+                            key: Key('aboutWeboc'),
+                            title: 'Pakistan Customs WeBOC',
+                            url: AppUrls.weboc,
+                            host: 'weboc.gov.pk',
+                          ),
+                          _LinkRow(
+                            key: Key('aboutPrivacy'),
+                            title: 'Privacy policy',
+                            url: AppUrls.privacyPolicy,
+                            host: 'h-umairr.github.io',
+                          ),
+                        ],
+                      ),
+                      Text(
+                        'Last updated: ${AppAbout.lastUpdated}',
+                        style: AppTextStyles.caption.copyWith(color: p.textTertiary),
+                      ),
+                      const _Header(label: 'Made by', title: 'Developer'),
+                      DeveloperCreditCard(onTap: () => Navigator.of(context).push(DeveloperView.route())),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

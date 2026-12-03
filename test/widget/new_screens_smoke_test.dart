@@ -107,7 +107,14 @@ void main() {
       testWidgets('Settings renders ($tag)', (tester) async {
         await pump(tester, (_) => const SettingsView(), textScale: scale, mode: mode);
         expect(find.text('Settings'), findsOneWidget);
+        // The shop name sits below the Notifications section: scroll to it.
+        await tester.scrollUntilVisible(find.text('Ali Mobiles'), 300, scrollable: find.byType(Scrollable).first);
         expect(find.text('Ali Mobiles'), findsOneWidget);
+        // Let the reveal animations of the scrolled-in rows (and any rows
+        // they lay out in turn) finish.
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
         expect(tester.takeException(), isNull);
       });
 

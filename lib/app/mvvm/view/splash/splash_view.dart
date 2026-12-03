@@ -12,6 +12,8 @@ import '../../../config/app_text_styles.dart';
 import '../../../config/app_tokens.dart';
 import '../../../custom_widgets/animations/sonar_rings.dart';
 import '../../../custom_widgets/mascot/billo.dart';
+import '../../../custom_widgets/mascot/billo_painter.dart';
+import '../../../custom_widgets/mascot/billo_pose.dart';
 import '../../../repository/localdb/app_database.dart';
 import '../../../repository/tax_repository.dart';
 import '../../../services/log_service.dart';
@@ -20,11 +22,11 @@ import '../../view_model/settings/app_settings_view_model.dart';
 
 /// Flutter splash (spec §7.2).
 ///
-/// The native launch screen (flutter_native_splash.yaml) is midnight with a
-/// 96-pt lime "?" disc at the exact screen centre. Frame one here paints the
-/// same disc in the same spot, so the hand-off is invisible; the disc then
-/// folds away as Billo springs out of it over lime sonar rings, and the
-/// wordmark + tagline fade up underneath.
+/// The native launch screen (flutter_native_splash.yaml) is midnight with
+/// Billo's face on a lime glow at the exact screen centre. Frame one here
+/// paints the same mark in the same spot, so the hand-off is invisible; the
+/// face then melts into the full Billo springing up over lime sonar rings,
+/// and the wordmark + tagline fade up underneath.
 ///
 /// Bootstrap runs alongside a 1.5 s floor (300 ms under reduce motion). A tap
 /// skips the floor (it still waits for bootstrap, which is quick). On the way
@@ -37,9 +39,10 @@ class SplashView extends ConsumerStatefulWidget {
   /// Splash and native launch screen background.
   static const Color background = AppColors.midnight;
 
-  /// Diameter of the centred "?" disc, in logical px. Must match
-  /// `assets/brand/splash_mark.png` (384 px at 4×).
-  static const double markSize = 96;
+  /// Edge of the centred Billo mark, in logical px. Must match
+  /// `assets/brand/splash_mark.png` (768 px at 4×) and the 192 dp circle
+  /// Android 12+ shows from `splash_mark_android12.png`.
+  static const double markSize = 192;
 
   /// Minimum time on screen; tests shorten it.
   static Duration floor = const Duration(milliseconds: 1500);
@@ -146,7 +149,7 @@ class _SplashViewState extends ConsumerState<SplashView> with TickerProviderStat
     final footerH = 16 * scale + Space.lg;
     final textH = (36 * 1.12 + Space.xs + 20 * 1.5) * scale;
     final roomBelow = half - pad.bottom - Space.sm;
-    final showFooter = roomBelow - footerH - textH - Space.md > SplashView.markSize / 2;
+    final showFooter = roomBelow - footerH - textH - Space.md > 48;
     final textRoom = roomBelow - (showFooter ? footerH : 0);
     final fit = 2 * (textRoom - textH - Space.md);
     final billo = math.max(72.0, math.min(math.min(size.width * 0.42, 200.0), fit));
@@ -329,12 +332,20 @@ class _SplashViewState extends ConsumerState<SplashView> with TickerProviderStat
   }
 }
 
-/// The brand mark on the native launch screen: a lime disc with a midnight
-/// "?". Geometry (96-unit box) matches `assets/brand/splash_mark.png`, which
-/// is rendered from the same numbers.
+/// The brand mark on the native launch screen: Billo's face, happy, over a
+/// soft lime glow, in a [SplashView.markSize] box (the face fills the centre
+/// [faceFraction]). `tool/store/render_brand_assets_test.dart` renders
+/// `assets/brand/splash_mark*.png` with this same painter, so the native
+/// screen and this widget match pixel for pixel.
 class SplashMark extends StatelessWidget {
   const SplashMark({super.key, this.size = SplashView.markSize});
   final double size;
+
+  /// Billo's face box as a share of the mark box (128 of 192 dp).
+  static const double faceFraction = 2 / 3;
+
+  /// Paints the mark into [size] at the canvas origin.
+  static void paintMark(Canvas canvas, Size size) => const _SplashMarkPainter().paint(canvas, size);
 
   @override
   Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: const _SplashMarkPainter());
@@ -345,24 +356,36 @@ class _SplashMarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final k = size.shortestSide / 96;
-    canvas.save();
-    canvas.scale(k);
-    canvas.drawCircle(const Offset(48, 48), 48, Paint()..color = AppColors.lime);
-    final ink = Paint()..color = AppColors.midnight;
-    final hook = Path()
-      ..addArc(Rect.fromCircle(center: const Offset(48, 38), radius: 13), 190 * math.pi / 180, 260 * math.pi / 180)
-      ..lineTo(48, 56);
-    canvas.drawPath(
-      hook,
+    final box = size.shortestSide;
+    final centre = Offset(size.width / 2, size.height / 2);
+    // Lime glow: fully faded before the edge of the box (Android 12 masks the
+    // icon to a circle of exactly this box).
+    canvas.drawCircle(
+      centre,
+      box / 2,
       Paint()
-        ..color = AppColors.midnight
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 10
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
+        ..shader = RadialGradient(
+          colors: [
+            AppColors.lime.withValues(alpha: 0.24),
+            AppColors.lime.withValues(alpha: 0.08),
+            AppColors.lime.withValues(alpha: 0),
+          ],
+          stops: const [0, 0.55, 1],
+        ).createShader(Rect.fromCircle(center: centre, radius: box / 2)),
     );
-    canvas.drawCircle(const Offset(48, 68), 6, ink);
+    final face = box * SplashMark.faceFraction;
+    final origin = centre - Offset(face / 2, face / 2);
+    // Contact shadow under the chin.
+    canvas.drawOval(
+      Rect.fromCenter(center: centre.translate(0, face * 0.47), width: face * 0.6, height: face * 0.08),
+      Paint()
+        ..color = const Color(0x80000000)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, face * 0.03),
+    );
+    canvas
+      ..save()
+      ..translate(origin.dx, origin.dy);
+    BilloPainter(BilloPose.of(BilloMood.happy, 0, still: true), headOnly: true).paint(canvas, Size.square(face));
     canvas.restore();
   }
 

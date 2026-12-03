@@ -46,3 +46,12 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Release signing: never commit the upload key or its passwords.
+*.jks
+*.keystore
+key.properties
+signing/
+
+# Built by tool/store/build_store.sh; shipped via GitHub releases, not git.
+store/approved-hai-play-assets.zip

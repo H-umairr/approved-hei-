@@ -10,6 +10,7 @@ import '../../config/app_colors.dart';
 import '../../config/app_text_styles.dart';
 import '../../config/app_tokens.dart';
 import '../buttons/pressable.dart';
+import 'sigma_avatar_painter.dart';
 
 /// Midnight surface with one slow-drifting lime glow and a faint dot grid —
 /// the "studio" light behind the developer hero and the credit card.
@@ -141,19 +142,26 @@ mixin _DrawIn<T extends StatefulWidget> on State<T>, SingleTickerProviderStateMi
   }
 }
 
-/// The "UH" monogram: a midnight squircle whose lime ring draws itself in
-/// around the initials.
-class Monogram extends StatefulWidget {
-  const Monogram({super.key, this.size = 88, this.animate = true, this.delay = const Duration(milliseconds: 150)});
+/// The developer's avatar: a midnight squircle holding a clay-style 3D bust
+/// ([SigmaAvatarPainter]). A lime ring draws itself in around it and the
+/// shades catch the light as it lands. Replaces the old "UH" initials tile.
+class DeveloperAvatar extends StatefulWidget {
+  const DeveloperAvatar({
+    super.key,
+    this.size = 88,
+    this.animate = true,
+    this.delay = const Duration(milliseconds: 150),
+  });
   final double size;
   final bool animate;
   final Duration delay;
 
   @override
-  State<Monogram> createState() => _MonogramState();
+  State<DeveloperAvatar> createState() => _DeveloperAvatarState();
 }
 
-class _MonogramState extends State<Monogram> with SingleTickerProviderStateMixin, _DrawIn<Monogram> {
+class _DeveloperAvatarState extends State<DeveloperAvatar>
+    with SingleTickerProviderStateMixin, _DrawIn<DeveloperAvatar> {
   @override
   Duration get drawDuration => const Duration(milliseconds: 1100);
   @override
@@ -190,23 +198,12 @@ class _MonogramState extends State<Monogram> with SingleTickerProviderStateMixin
             builder: (_, _) {
               final t = Motion.emphasized.transform(draw.value);
               return CustomPaint(
-                painter: _MonogramRingPainter(t, radius: s * 0.3, stroke: math.max(1.4, s * 0.024)),
-                child: Center(
-                  child: Opacity(
-                    opacity: Curves.easeOut.transform((draw.value * 1.6).clamp(0.0, 1.0)),
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          const TextSpan(text: AppDeveloper.initials),
-                          TextSpan(
-                            text: '.',
-                            style: TextStyle(color: AppColors.lime.withValues(alpha: t)),
-                          ),
-                        ],
-                      ),
-                      textScaler: TextScaler.noScaling,
-                      style: AppTextStyles.wordmark(s * 0.34).copyWith(color: Colors.white, height: 1),
-                    ),
+                foregroundPainter: _MonogramRingPainter(t, radius: s * 0.3, stroke: math.max(1.4, s * 0.024)),
+                child: ClipRRect(
+                  borderRadius: r,
+                  child: CustomPaint(
+                    size: Size.square(s),
+                    painter: SigmaAvatarPainter(shine: 0.35 + 0.65 * t),
                   ),
                 ),
               );
@@ -429,7 +426,7 @@ class DeveloperCreditCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Monogram(size: 52, animate: false),
+                  const DeveloperAvatar(size: 52, animate: false),
                   const SizedBox(width: Space.sm + 2),
                   Expanded(
                     child: Column(

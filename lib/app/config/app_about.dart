@@ -76,7 +76,7 @@ abstract final class AppAbout {
       'Private',
       'Aap ka data, aap ke phone par',
       'History aur IMEI sirf aap ke phone par save hote hain. IMEI sirf DIRBS aur WeBOC ko jaata hai, '
-          'aur sirf jab aap check karein. Koi tracking, analytics ya ads nahi.',
+          'aur sirf jab aap check karein. Koi account, ads ya tracking nahi.',
     ),
     AboutPoint(
       'Trademarks',

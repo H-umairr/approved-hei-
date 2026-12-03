@@ -75,14 +75,16 @@ void main() {
   });
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-    testWidgets('canvas background paints dots and glows behind pages ($mode)', (tester) async {
+    testWidgets('canvas background paints the doodle pattern and glows behind pages ($mode)', (tester) async {
       await pumpApp(tester, page(), themeMode: mode);
       await tester.pumpAndSettle();
       expect(find.byType(CanvasBackground), findsOneWidget);
-      final dots = tester.widget<CustomPaint>(find.byKey(const Key('canvasDots'))).painter! as DotGridPainter;
+      final pattern =
+          tester.widget<CustomPaint>(find.byKey(const Key('canvasPattern'))).painter! as DoodlePatternPainter;
       final glows = tester.widget<CustomPaint>(find.byKey(const Key('canvasGlows'))).painter! as GlowPainter;
-      // Quiet enough that text contrast is unaffected.
-      expect(dots.color.a, lessThanOrEqualTo(0.07));
+      // Visible texture, but quiet enough that text contrast is unaffected.
+      expect(pattern.ink.a, inInclusiveRange(0.04, 0.10));
+      expect(pattern.accent.a, lessThanOrEqualTo(0.30));
       expect(glows.lime.a, inInclusiveRange(0.08, 0.14));
       expect(glows.lime.withValues(alpha: 1), AppColors.lime);
       // The content still renders on top.

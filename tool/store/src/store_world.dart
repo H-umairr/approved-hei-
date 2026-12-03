@@ -126,10 +126,7 @@ class _BoxLabelPainter extends CustomPainter {
     );
     // White sticker filling the guide.
     final label = g.deflate(g.width * 0.03);
-    c.drawRRect(
-      RRect.fromRectAndRadius(label, const Radius.circular(6)),
-      Paint()..color = const Color(0xFFF4F4F1),
-    );
+    c.drawRRect(RRect.fromRectAndRadius(label, const Radius.circular(6)), Paint()..color = const Color(0xFFF4F4F1));
     final pad = label.width * 0.06;
     final lineH = label.height / 4.6;
     final rnd = math.Random(7);
@@ -144,8 +141,13 @@ class _BoxLabelPainter extends CustomPainter {
     }
 
     void text(String t, double top) {
-      textPainter(t, size: lineH * 0.30, weight: FontWeight.w700, color: const Color(0xFF151518), height: 1)
-          .paint(c, Offset(label.left + pad, top));
+      textPainter(
+        t,
+        size: lineH * 0.30,
+        weight: FontWeight.w700,
+        color: const Color(0xFF151518),
+        height: 1,
+      ).paint(c, Offset(label.left + pad, top));
     }
 
     final y0 = label.top + pad * 0.7;
@@ -203,10 +205,6 @@ final _storeRss = <String, String>{
     ('DIRBS explained: what a non-compliant phone means', 3),
     ('Mid-range phones launched in Pakistan this month', 10),
   ]),
-  'techjuice': _rss('TechJuice', [
-    ('Five things to check before you buy an imported phone', 5),
-  ]),
-  'tribune': _rss('Express Tribune', [
-    ('Mobile phone imports rise as handset tax changes', 2),
-  ]),
+  'techjuice': _rss('TechJuice', [('Five things to check before you buy an imported phone', 5)]),
+  'tribune': _rss('Express Tribune', [('Mobile phone imports rise as handset tax changes', 2)]),
 };

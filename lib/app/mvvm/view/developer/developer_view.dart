@@ -172,7 +172,7 @@ class _Hero extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(Space.lg, top + 60 + Space.md, Space.lg, Space.xxl + Space.xs),
           child: Column(
             children: [
-              const Monogram(size: 92),
+              const DeveloperAvatar(size: 92),
               const SizedBox(height: Space.xl),
               Text(
                 AppDeveloper.credit.toUpperCase(),
@@ -552,7 +552,7 @@ class _Footer extends StatelessWidget {
     final p = context.palette;
     return Column(
       children: [
-        const Monogram(size: 34, animate: false),
+        const DeveloperAvatar(size: 34, animate: false),
         const SizedBox(height: Space.sm),
         Text(
           '${AppDeveloper.credit} ${AppDeveloper.name}',
