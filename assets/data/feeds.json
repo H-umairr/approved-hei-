@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "note": "News sources (spec §5.8). Feeds tested live on 2026-12-03 (docs/research_notes/.../news_and_prices_sources.md). We show headline, source, time, thumbnail and a link only — never article text. 'filter': true keeps only items whose title or categories match a keyword; a feed's own 'keywords' replace the shared list when not empty.",
+  "keywords": ["PTA", "DIRBS", "IMEI", "FBR", "mobile", "phone", "smartphone", "handset", "tax", "iPhone", "Samsung", "Infinix", "Vivo", "Oppo", "Xiaomi", "Redmi", "Tecno", "Realme"],
+  "feeds": [
+    {
+      "id": "propakistani",
+      "name": "ProPakistani",
+      "url": "https://propakistani.pk/category/tech-and-telecom/feed/",
+      "homepage": "https://propakistani.pk/",
+      "filter": true,
+      "enabledByDefault": true,
+      "keywords": []
+    },
+    {
+      "id": "phoneworld-pta",
+      "name": "PhoneWorld PTA",
+      "url": "https://www.phoneworld.com.pk/tag/pta/feed/",
+      "homepage": "https://www.phoneworld.com.pk/",
+      "filter": false,
+      "enabledByDefault": true,
+      "keywords": []
+    },
+    {
+      "id": "phoneworld-devices",
+      "name": "PhoneWorld",
+      "url": "https://www.phoneworld.com.pk/category/news/devices/feed/",
+      "homepage": "https://www.phoneworld.com.pk/",
+      "filter": false,
+      "enabledByDefault": true,
+      "keywords": []
+    },
+    {
+      "id": "techjuice",
+      "name": "TechJuice",
+      "url": "https://www.techjuice.pk/category/mobile/feed/",
+      "homepage": "https://www.techjuice.pk/",
+      "filter": false,
+      "enabledByDefault": true,
+      "keywords": []
+    },
+    {
+      "id": "tribune",
+      "name": "Express Tribune",
+      "url": "https://tribune.com.pk/feed/technology",
+      "homepage": "https://tribune.com.pk/",
+      "filter": true,
+      "enabledByDefault": true,
+      "keywords": []
+    },
+    {
+      "id": "dawn",
+      "name": "Dawn",
+      "url": "https://www.dawn.com/feeds/tech",
+      "homepage": "https://www.dawn.com/",
+      "filter": true,
+      "enabledByDefault": true,
+      "keywords": []
+    }
+  ]
+}

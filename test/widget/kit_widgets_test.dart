@@ -115,7 +115,7 @@ void main() {
         const Center(child: Float3D(size: 100, phase: 0.25, gyro: true, child: SizedBox.square(dimension: 100))),
         reduceMotion: true,
       );
-      expect(find.byType(Transform), findsNothing);
+      expect(find.descendant(of: find.byType(Float3D), matching: find.byType(Transform)), findsNothing);
     });
   });
 

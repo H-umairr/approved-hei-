@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Mobile Archives - TechJuice</title>
+<link>https://www.techjuice.pk/category/mobile/</link>
+<description>Pakistan tech news</description>
+<item>
+<title>Infinix Hot 60 Launched in Pakistan: Price &amp; Specs</title>
+<link>https://www.techjuice.pk/infinix-hot-60-launched-in-pakistan/</link>
+<dc:creator><![CDATA[Fixture Writer]]></dc:creator>
+<pubDate>Wed, 02 Dec 2026 07:13:00 +0000</pubDate>
+<category><![CDATA[Mobile]]></category>
+<guid isPermaLink="false">https://www.techjuice.pk/?p=333331</guid>
+<description><![CDATA[Fixture excerpt of about six hundred characters.]]></description>
+<media:content url="https://www.techjuice.pk/wp-content/uploads/2026/12/infinix-hot-60-320x180.jpg" width="320" height="180" medium="image" type="image/jpeg"/>
+</item>
+<item>
+<title>Samsung Galaxy A57 Arrives</title>
+<link>https://www.techjuice.pk/samsung-galaxy-a57-arrives/</link>
+<pubDate>Tue, 01 Dec 2026 14:00:00 GMT</pubDate>
+<guid isPermaLink="false">https://www.techjuice.pk/?p=333332</guid>
+<description><![CDATA[Fixture excerpt.]]></description>
+<media:group><media:content url="https://www.techjuice.pk/clip.mp4" medium="video" type="video/mp4"/><media:thumbnail url="https://www.techjuice.pk/wp-content/uploads/2026/12/a57-thumb.jpg"/></media:group>
+</item>
+</channel>
+</rss>

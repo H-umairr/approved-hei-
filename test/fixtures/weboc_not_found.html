@@ -1,0 +1,72 @@
+
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>
+	Mobile Device Duty Information
+</title><meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10" /><link href="../App_Themes/Glo/login.css" rel="stylesheet" /><link href="../App_Themes/Glo/bootstrap.min.css" rel="stylesheet" /></head>
+<body>
+    <script language="javascript" src='../Javascript/jquery.js' type="text/javascript"></script>
+    <form name="form1" method="post" action="./MobileDeviceDutyInformation.aspx" id="form1">
+<div>
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="q4Zd+opqHRYUn45QWTTGkBP7Y4t6cTl9F4Lt65gfqH6+n++Rz20IjIr++yfBaTlCPnAA3SiObZmbOVzVT4wdlf0Elgng0z3Q+dGeugSCLeR+vQzoZygOVySryNbSbGBpVaAfo0kLtOSNJsKGiWMA1UVIZoLOX3Gp+39Pha63CUDpe3tI2JU+pw2RuK0a7p7t" />
+</div>
+
+<div>
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="AFFD74A6" />
+	<input type="hidden" name="__VIEWSTATEENCRYPTED" id="__VIEWSTATEENCRYPTED" value="" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="vwOmnMKIjMKIpz8RG+Xy6j/HQupjxSaDOLOoTe8CVtgPJf5OC9YB2qtDGXKxDpxtI5Ci227mQFrQIMnmGjTsnDIAiyP1r0vwO71Qjbb8Q46/jOx6a6LDagJyDwU4ex9FjhWkc5Y5JxdrGnVJF08nAwNlfEvJSPHnEwL3zjuHUMg=" />
+</div>
+        <div>
+            
+<div class="container-fluid  my-4  ">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 ">
+                <img src="../images/login/logo.png" />
+                <hr />
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-4">
+    <div class="form-inline mb-4">
+        <div class="form-group">
+            
+            <input name="MobileDeviceDutyInformation$IMEI_Search" type="text" value="123456789012345" maxlength="16" id="MobileDeviceDutyInformation_IMEI_Search" class="form-control form-control-sm" autocomplete="off" required="required" placeholder="IMEI Number" />
+        </div>
+        <input type="submit" name="MobileDeviceDutyInformation$IMEI_Search_btn" value="Search" id="MobileDeviceDutyInformation_IMEI_Search_btn" class="btn btn-success btn-sm mx-1" />
+        <input type="submit" name="MobileDeviceDutyInformation$Clear_Btn" value="Clear" id="MobileDeviceDutyInformation_Clear_Btn" class="btn btn-success btn-sm mx-1" />
+    </div>
+
+    <span id="MobileDeviceDutyInformation_lblContainerStatus" class="alert-danger d-block my-3 rounded px-2">No Record Found.</span>
+
+</div>
+
+<div class="container">
+
+     
+
+    
+</div>
+
+
+
+
+        </div>
+    </form>
+    <script>
+        $(document).ready(function () {
+            $("#MobileDeviceDutyInformation_IMEI_Search").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#errmsg").html("Digits Only").show().fadeOut("slow");
+                    return false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

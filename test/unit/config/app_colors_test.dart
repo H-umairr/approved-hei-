@@ -42,7 +42,7 @@ void main() {
     expect(p.isDark, isTrue);
     // Status solids stay; tints drop to 16% alpha of the solid.
     expect(p.approved.solid, AppPalette.light.approved.solid);
-    expect(p.blocked.tint, AppPalette.light.blocked.solid.withValues(alpha: 0.16));
+    expect(p.blocked.tint.toARGB32(), AppPalette.light.blocked.solid.withValues(alpha: 0.16).toARGB32());
   });
 
   test('lerp hits both ends', () {

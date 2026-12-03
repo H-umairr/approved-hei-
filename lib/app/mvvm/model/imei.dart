@@ -2,7 +2,13 @@
 /// The app never reads the device's own IMEI.
 abstract final class Imei {
   static final _nonDigit = RegExp(r'\D');
-  static final _label = RegExp(r'\b(imei|meid|sv)\s*\d?\s*[:#=]?', caseSensitive: false);
+
+  /// `IMEI1:`, `IMEI 2`, `IMEI(1):`, `MEID:`, `SV:`. A slot digit is taken only
+  /// when it stands alone (1 or 2), so `IMEI 356…` keeps its first digit.
+  static final _label = RegExp(
+    r'\b(?:imei\s*sv|imei|meid|sv)(?:\s*\(\s*[12]\s*\)|\s*[12]\b)?\s*[:#=]?',
+    caseSensitive: false,
+  );
 
   /// Digits only. Strips labels like `IMEI1:` first so their "1" is not kept.
   static String clean(String raw) => raw.replaceAll(_label, ' ').replaceAll(_nonDigit, '');
@@ -53,19 +59,23 @@ abstract final class Imei {
   /// Allows spaces, dashes, slashes and dots between digits.
   static List<String> findAll(String text) {
     final found = <String>[];
-    final runs = RegExp(r'\d(?:[\s\-/.]?\d){13,}').allMatches(text);
+    // Labels become line breaks so "IMEI1 3569…" never glues the "1" onto a run.
+    final runs = RegExp(r'\d(?:[\s\-/.]?\d){13,}').allMatches(text.replaceAll(_label, '\n'));
     for (final m in runs) {
       final digits = m.group(0)!.replaceAll(_nonDigit, '');
       if (digits.length == 15 && isValid(digits)) {
         if (!found.contains(digits)) found.add(digits);
         continue;
       }
-      // A longer run may hold a valid 15-digit window (e.g. joined lines).
-      for (var i = 0; i + 15 <= digits.length; i++) {
+      // A longer run may hold valid 15-digit windows (e.g. two IMEI lines joined).
+      var i = 0;
+      while (i + 15 <= digits.length) {
         final w = digits.substring(i, i + 15);
-        if (isValid(w) && !found.contains(w)) {
-          found.add(w);
-          break;
+        if (isValid(w)) {
+          if (!found.contains(w)) found.add(w);
+          i += 15;
+        } else {
+          i++;
         }
       }
     }

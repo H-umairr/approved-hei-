@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../mvvm/model/tax.dart';
 
@@ -13,9 +14,14 @@ import '../mvvm/model/tax.dart';
 /// CNIC non-filers pay income tax × [nonFilerIncomeTaxMultiplier] (provisional).
 /// Only the final total and each displayed line are rounded to whole rupees.
 class TaxCalculator {
-  TaxCalculator(this.slabs, {this.effectiveFrom, this.source})
-    : assert(slabs.isNotEmpty, 'at least one slab'),
-      assert(slabs.last.maxUsdInclusive == null, 'top slab must be open-ended');
+  TaxCalculator(
+    this.slabs, {
+    this.effectiveFrom,
+    this.source,
+    this.fallbackRate = defaultFallbackRate,
+    this.fallbackRateDate,
+  }) : assert(slabs.isNotEmpty, 'at least one slab'),
+       assert(slabs.last.maxUsdInclusive == null, 'top slab must be open-ended');
 
   final List<TaxSlab> slabs;
 
@@ -24,6 +30,15 @@ class TaxCalculator {
 
   /// Where the figures come from (`source` in the JSON), if known.
   final String? source;
+
+  /// PKR per US\$ bundled with the app (`fallbackRate` in the JSON), used when no live rate was ever fetched.
+  final double fallbackRate;
+
+  /// The day [fallbackRate] was taken (`fallbackRateDate` in the JSON).
+  final DateTime? fallbackRateDate;
+
+  /// Used when the JSON carries no `fallbackRate`.
+  static const double defaultFallbackRate = 276.42;
 
   /// Provisional: one calculator doubles s.148 tax for non-filers, another source says filers get no discount.
   static const int nonFilerIncomeTaxMultiplier = 2;
@@ -136,10 +151,16 @@ abstract final class TaxRepository {
     final slabs = [for (final s in json['slabs'] as List<dynamic>) TaxSlab.fromJson(s as Map<String, dynamic>)]
       ..sort((a, b) => a.minUsdExclusive.compareTo(b.minUsdExclusive));
     final effective = json['effectiveFrom'] as String?;
+    final rateDate = json['fallbackRateDate'] as String?;
     return TaxCalculator(
       slabs,
       effectiveFrom: effective == null ? null : DateTime.tryParse(effective),
       source: json['source'] as String?,
+      fallbackRate: (json['fallbackRate'] as num?)?.toDouble() ?? TaxCalculator.defaultFallbackRate,
+      fallbackRateDate: rateDate == null ? null : DateTime.tryParse(rateDate),
     );
   }
 }
+
+/// The bundled slab table, loaded once.
+final taxCalculatorProvider = FutureProvider<TaxCalculator>((ref) => TaxRepository.load(rootBundle));

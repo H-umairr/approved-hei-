@@ -25,14 +25,22 @@ enum PtaStatus {
     final m = message.toLowerCase();
     bool has(String s) => m.contains(s);
     if (has('duplicated') || has('cloned') || has('duplicate')) return cloned;
-    if (has('non-compliant') || has('non compliant') || has('non complaint') || has('non-complaint')) {
+    if (has('non-compliant') ||
+        has('non compliant') ||
+        has('non complaint') ||
+        has('non-complaint') ||
+        has('not compliant')) {
       return nonCompliant;
     }
     if (has('blocked') || has('stolen') || has('lost')) return blocked;
     if (has('fraud')) return fraud;
-    if (has('not registered') || has('unregistered') || (has('valid') && !has('compliant'))) {
+    // "valid" as a word only, so "invalid" never reads as valid-unregistered.
+    final valid = RegExp(r'\bvalid\b').hasMatch(m);
+    if (has('not registered') || has('unregistered') || (valid && !has('compliant'))) {
       return validUnregistered;
     }
+    // A negated "approved" must never show a green stamp; show the message instead.
+    if (has('not approved') || has('unapproved') || has('disapproved')) return unknown;
     if (has('compliant') || has('approved')) return approved;
     return unknown;
   }

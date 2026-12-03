@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 
 /// One news source from `assets/data/feeds.json` (spec §5.8).
 class NewsFeed {
@@ -11,16 +12,31 @@ class NewsFeed {
     required this.homepage,
     this.filter = true,
     this.enabledByDefault = true,
+    this.keywords = const [],
   });
 
-  factory NewsFeed.fromJson(Map<String, dynamic> json) => NewsFeed(
-    id: json['id'] as String,
-    name: json['name'] as String,
-    url: json['url'] as String,
-    homepage: json['homepage'] as String? ?? '',
-    filter: json['filter'] as bool? ?? true,
-    enabledByDefault: json['enabledByDefault'] as bool? ?? true,
-  );
+  /// [defaultKeywords] (the catalog's shared list) apply when the feed lists none of its own.
+  factory NewsFeed.fromJson(Map<String, dynamic> json, {List<String> defaultKeywords = const []}) {
+    final own = [for (final k in json['keywords'] as List<dynamic>? ?? const []) k as String];
+    return NewsFeed(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      url: json['url'] as String,
+      homepage: json['homepage'] as String? ?? '',
+      filter: json['filter'] as bool? ?? true,
+      enabledByDefault: json['enabledByDefault'] as bool? ?? true,
+      keywords: own.isNotEmpty ? own : defaultKeywords,
+    );
+  }
+
+  /// Every feed in a decoded `feeds.json` (`{keywords: [...], feeds: [...]}`).
+  static List<NewsFeed> listFromJson(Map<String, dynamic> json) {
+    final shared = [for (final k in json['keywords'] as List<dynamic>? ?? const []) k as String];
+    return [
+      for (final f in json['feeds'] as List<dynamic>)
+        NewsFeed.fromJson(f as Map<String, dynamic>, defaultKeywords: shared),
+    ];
+  }
 
   /// Stable key, used for the per-source switch and the cache.
   final String id;
@@ -39,6 +55,9 @@ class NewsFeed {
 
   final bool enabledByDefault;
 
+  /// Words an item must mention when [filter] is on (case-insensitive, matched at a word start).
+  final List<String> keywords;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
@@ -46,6 +65,7 @@ class NewsFeed {
     'homepage': homepage,
     'filter': filter,
     'enabledByDefault': enabledByDefault,
+    'keywords': keywords,
   };
 
   @override
@@ -56,10 +76,11 @@ class NewsFeed {
       other.url == url &&
       other.homepage == homepage &&
       other.filter == filter &&
-      other.enabledByDefault == enabledByDefault;
+      other.enabledByDefault == enabledByDefault &&
+      listEquals(other.keywords, keywords);
 
   @override
-  int get hashCode => Object.hash(id, name, url, homepage, filter, enabledByDefault);
+  int get hashCode => Object.hash(id, name, url, homepage, filter, enabledByDefault, Object.hashAll(keywords));
 
   @override
   String toString() => 'NewsFeed($id)';
